@@ -28,15 +28,6 @@ flowchart TD
   A --> DB[(SQLite)]
 ```
 
-## Status (Daily Build Log)
-
-- [x] **Phase 0 (25 Dec 2026):** Reviewed Sarvam docs (caught `/doc-ai/v1/job/parse` replacing deprecated digitise route, `saaras:v4` `timestamp_granularity="word"`, Prism `/v2/systemone` rules, `bulbul:v4-flash` persona IDs).
-- [x] **Phase 1 (25 Dec 2026):** Repo setup, `.gitignore`, `.env.example`, config, PII masking, shared retry/backoff HTTP client, `SaarasClient`, `DocumentAIClient`, standalone verification scripts, fictional 4-page *Suraksha Plus* PDF, 30-second Hinglish role-play script, and Phase 1 unit tests.
-- [x] **Phase 2 (25 Dec 2026):** Live-verified Document AI Parse schema (`page_num`, `blocks`, HTML tables), SQLite session store, all 10 `/api/sessions` routes, Sarvam 105B claim extraction & questions, passage splitting + financial synonym top-3 retrieval, plain mobile-first React/TS/Vite UI.
-- [x] **Phase 3 (25 Dec 2026):** Live-verified Sarvam Prism (`POST /v2/systemone` with `criteria`), deterministic Python number/unit/negation checks (`numbers.py`), strict rules (f)/(g)/(h) safety gates (`evidence.py`), 40 labelled claim-passage pairs + `eval_40.py` real evaluation.
-- [ ] **Phase 4 (28 Dec 2026):** Tap-to-play evidence view, mobile design, Bulbul Hindi read-aloud, 30-day free-look letter, Docker.
-- [ ] **Phase 5 (29 Dec 2026):** Final polish, screenshots, measured evaluation numbers, 90s demo script, social posts.
-
 ## Measured Evaluation (Phase 3 — Live Sarvam Prism + Python Gates)
 
 Measured on `sample_data/eval_pairs_40.json` (40 synthetic claim-passage pairs, `review_status: needs_human_review`) using live `sarvam-prism` (`/v2/systemone`) + `numbers.py` + `evidence.py` gates (zero mocks):
