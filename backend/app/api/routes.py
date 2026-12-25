@@ -1,0 +1,433 @@
+"""FastAPI routes for BolaLikha sessions, audio, document, claims, and report."""
+
+from pathlib import Path
+from typing import Any
+import uuid
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from app.core.config import Settings, get_settings
+from app.core.db import SessionStore, validate_session_id
+from app.core.masking import mask_sensitive_text
+from app.core.pipeline import run_claim_check_pipeline
+from app.models.schemas import (
+    Claim,
+    ClaimSource,
+    ClaimsResponse,
+    ClaimsUpdateRequest,
+    LanguageCode,
+    LetterRequest,
+    ParsedDocument,
+    ReportResponse,
+    SessionResponse,
+    SpeakRequest,
+    TranscriptResult,
+)
+from app.sarvam.chat import SarvamChatClient
+from app.sarvam.doc_ai import DocumentAIClient
+from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
+from app.sarvam.saaras import ALLOWED_CONTENT_TYPES, SaarasClient
+
+router = APIRouter(prefix="/api")
+
+ALLOWED_DOC_EXTS = {".pdf", ".jpg", ".jpeg", ".png"}
+
+
+class CreateSessionRequest(BaseModel):
+    language: LanguageCode = "hi"
+    permission_confirmed: bool = False
+
+
+def get_store(settings: Settings = Depends(get_settings)) -> SessionStore:
+    return SessionStore(settings.db_path, settings.uploads_dir)
+
+
+def _make_sarvam_http(settings: Settings) -> SarvamHTTPClient:
+    return SarvamHTTPClient(
+        api_key=settings.require_api_key(),
+        base_url=settings.sarvam_base_url,
+        timeout_seconds=settings.sarvam_timeout_seconds,
+        max_retries=settings.sarvam_max_retries,
+        retry_base_seconds=settings.sarvam_retry_base_seconds,
+    )
+
+
+def _load_session_or_404(store: SessionStore, session_id: str) -> dict[str, Any]:
+    try:
+        session = store.get_session(session_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid session ID format.")
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found.")
+    return session
+
+
+def _to_session_response(s: dict[str, Any]) -> SessionResponse:
+    transcript = s.get("transcript") or {}
+    document = s.get("document") or {}
+    return SessionResponse(
+        id=s["id"],
+        language=s["language"],
+        permission_confirmed=bool(s["permission_confirmed"]),
+        has_audio=bool(s.get("audio_path") or transcript.get("transcript")),
+        has_document=bool(document.get("pages")),
+        audio_filename=s.get("audio_filename"),
+        audio_source=s.get("audio_source", "recording"),
+        transcript_text=transcript.get("transcript"),
+        document_pages=int(document.get("total_pages", 0)),
+        claims_count=len(s.get("claims") or []),
+        checked=bool(s.get("report")),
+    )
+
+
+def _safe_filename(original: str, fallback: str) -> str:
+    ext = Path(original or "").suffix.lower()
+    return f"{fallback}_{uuid.uuid4().hex[:8]}{ext}"
+
+
+@router.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "bolalikha"}
+
+
+@router.post("/sessions", response_model=SessionResponse, status_code=201)
+def create_session(
+    payload: CreateSessionRequest | None = None,
+    store: SessionStore = Depends(get_store),
+) -> SessionResponse:
+    req = payload or CreateSessionRequest()
+    session = store.create_session(
+        language=req.language,
+        permission_confirmed=req.permission_confirmed,
+    )
+    return _to_session_response(session)
+
+
+@router.get("/sessions/{session_id}", response_model=SessionResponse)
+def get_session(session_id: str, store: SessionStore = Depends(get_store)) -> SessionResponse:
+    return _to_session_response(_load_session_or_404(store, session_id))
+
+
+@router.post("/sessions/{session_id}/audio", response_model=ClaimsResponse)
+def upload_audio(
+    session_id: str,
+    file: UploadFile | None = File(default=None),
+    memory_text: str | None = Form(default=None),
+    source: ClaimSource = Form(default="recording"),
+    permission_confirmed: bool = Form(default=False),
+    use_batch: bool = Form(default=False),
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> ClaimsResponse:
+    session = _load_session_or_404(store, session_id)
+    if source == "recording" and not (permission_confirmed or session["permission_confirmed"]):
+        raise HTTPException(
+            status_code=400,
+            detail="Please confirm you have permission to use this recording.",
+        )
+
+    if file is None and not (memory_text and memory_text.strip()):
+        raise HTTPException(
+            status_code=400,
+            detail="Upload an audio file or enter what you remember in memory_text.",
+        )
+
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    audio_path: Path | None = None
+    audio_filename: str | None = None
+
+    try:
+        with _make_sarvam_http(settings) as http:
+            if file is not None:
+                ext = Path(file.filename or "").suffix.lower()
+                if ext not in ALLOWED_CONTENT_TYPES:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Unsupported audio format '{ext}'. Use WAV, MP3, M4A, OGG, OPUS, or WebM.",
+                    )
+                raw_bytes = file.file.read()
+                if not raw_bytes:
+                    raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+                if len(raw_bytes) > max_bytes:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"Audio file exceeds {settings.max_upload_mb} MB limit.",
+                    )
+                folder = store.session_upload_dir(session_id)
+                audio_filename = _safe_filename(file.filename or "audio.wav", "audio")
+                audio_path = folder / audio_filename
+                audio_path.write_bytes(raw_bytes)
+
+                saaras = SaarasClient(
+                    http,
+                    model=settings.sarvam_stt_model,
+                    mode=settings.sarvam_stt_mode,
+                )
+                lang_hint = "unknown"
+                if use_batch:
+                    transcript = saaras.transcribe_batch(audio_path, language_code=lang_hint)
+                else:
+                    transcript = saaras.transcribe_sync(audio_path, language_code=lang_hint)
+                transcript.transcript = mask_sensitive_text(transcript.transcript)
+            else:
+                cleaned = mask_sensitive_text((memory_text or "").strip())
+                source = "memory"
+                transcript = TranscriptResult(
+                    transcript=cleaned,
+                    language_code=session["language"],
+                    language_probability=1.0,
+                )
+
+            chat = SarvamChatClient(http, model=settings.sarvam_chat_model)
+            claims = chat.extract_claims(transcript, source=source)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    store.update_session(
+        session_id,
+        permission_confirmed=bool(permission_confirmed or session["permission_confirmed"]),
+        audio_path=str(audio_path) if audio_path else session.get("audio_path"),
+        audio_filename=file.filename if file else None,
+        audio_source=source,
+        transcript=transcript.model_dump(),
+        claims=[c.model_dump() for c in claims],
+        report=None,
+    )
+    return ClaimsResponse(
+        session_id=session_id,
+        transcript_text=transcript.transcript,
+        language_code=transcript.language_code,
+        language_probability=transcript.language_probability,
+        source=source,
+        claims=claims,
+    )
+
+
+@router.get("/sessions/{session_id}/audio/stream")
+def stream_session_audio(session_id: str, store: SessionStore = Depends(get_store)) -> FileResponse:
+    """Stream the uploaded session audio so the UI can play claim segments."""
+    session = _load_session_or_404(store, session_id)
+    audio_path_str = session.get("audio_path")
+    if not audio_path_str:
+        raise HTTPException(status_code=404, detail="No audio file stored for this session.")
+    audio_path = Path(audio_path_str)
+    if not audio_path.exists():
+        raise HTTPException(status_code=404, detail="Audio file is no longer available.")
+    media_type = ALLOWED_CONTENT_TYPES.get(audio_path.suffix.lower(), "application/octet-stream")
+    return FileResponse(path=str(audio_path), media_type=media_type)
+
+
+@router.post("/sessions/{session_id}/document", response_model=SessionResponse)
+def upload_document(
+    session_id: str,
+    files: list[UploadFile] = File(...),
+    language: str = Form(default="en-IN"),
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> SessionResponse:
+    _load_session_or_404(store, session_id)
+    if not files:
+        raise HTTPException(status_code=400, detail="Upload at least one PDF, JPG, or PNG file.")
+    if len(files) > settings.max_doc_pages:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Maximum {settings.max_doc_pages} pages/images allowed.",
+        )
+
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    folder = store.session_upload_dir(session_id)
+    saved_paths: list[Path] = []
+    original_names: list[str] = []
+
+    for idx, upload in enumerate(files, start=1):
+        ext = Path(upload.filename or "").suffix.lower()
+        if ext not in ALLOWED_DOC_EXTS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported document format '{ext}'. Use PDF, JPG, JPEG, or PNG.",
+            )
+        raw = upload.file.read()
+        if not raw:
+            raise HTTPException(status_code=400, detail=f"Uploaded file '{upload.filename}' is empty.")
+        if len(raw) > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File '{upload.filename}' exceeds {settings.max_upload_mb} MB limit.",
+            )
+        dest = folder / _safe_filename(upload.filename or f"doc_{idx}{ext}", f"doc_{idx}")
+        dest.write_bytes(raw)
+        saved_paths.append(dest)
+        original_names.append(upload.filename or dest.name)
+
+    try:
+        with _make_sarvam_http(settings) as http:
+            doc_ai = DocumentAIClient(http)
+            parsed = doc_ai.parse_files(saved_paths, language=language)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    if parsed.total_pages > settings.max_doc_pages:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Document has {parsed.total_pages} pages; maximum allowed is {settings.max_doc_pages}.",
+        )
+
+    # Mask personal identifiers before persisting page text.
+    for page in parsed.pages:
+        page.full_text = mask_sensitive_text(page.full_text)
+        for block in page.blocks:
+            block.text = mask_sensitive_text(block.text)
+
+    updated = store.update_session(
+        session_id,
+        document=parsed.model_dump(),
+        doc_filenames=original_names,
+        report=None,
+    )
+    return _to_session_response(updated)
+
+
+@router.get("/sessions/{session_id}/claims", response_model=ClaimsResponse)
+def get_claims(session_id: str, store: SessionStore = Depends(get_store)) -> ClaimsResponse:
+    session = _load_session_or_404(store, session_id)
+    transcript = session.get("transcript") or {}
+    claims = [Claim.model_validate(c) for c in (session.get("claims") or [])]
+    return ClaimsResponse(
+        session_id=session_id,
+        transcript_text=transcript.get("transcript"),
+        language_code=transcript.get("language_code"),
+        language_probability=transcript.get("language_probability"),
+        source=session.get("audio_source", "recording"),
+        claims=claims,
+    )
+
+
+@router.put("/sessions/{session_id}/claims", response_model=ClaimsResponse)
+def update_claims(
+    session_id: str,
+    payload: ClaimsUpdateRequest,
+    store: SessionStore = Depends(get_store),
+) -> ClaimsResponse:
+    session = _load_session_or_404(store, session_id)
+    cleaned: list[Claim] = []
+    for c in payload.claims:
+        cid = c.id.strip() or f"c_{uuid.uuid4().hex[:8]}"
+        orig = mask_sensitive_text(c.text_original.strip())
+        eng = mask_sensitive_text(c.text_english.strip() or orig)
+        if not orig and not eng:
+            continue
+        cleaned.append(
+            c.model_copy(
+                update={
+                    "id": cid,
+                    "text_original": orig or eng,
+                    "text_english": eng or orig,
+                }
+            )
+        )
+
+    store.update_session(
+        session_id,
+        claims=[c.model_dump() for c in cleaned],
+        report=None,
+    )
+    transcript = session.get("transcript") or {}
+    return ClaimsResponse(
+        session_id=session_id,
+        transcript_text=transcript.get("transcript"),
+        language_code=transcript.get("language_code"),
+        language_probability=transcript.get("language_probability"),
+        source=session.get("audio_source", "recording"),
+        claims=cleaned,
+    )
+
+
+@router.post("/sessions/{session_id}/check", response_model=ReportResponse)
+def check_claims(
+    session_id: str,
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> ReportResponse:
+    session = _load_session_or_404(store, session_id)
+    raw_claims = session.get("claims") or []
+    raw_doc = session.get("document")
+    if not raw_claims:
+        raise HTTPException(status_code=400, detail="Add or confirm at least one claim before checking.")
+    if not raw_doc:
+        raise HTTPException(status_code=400, detail="Upload a policy document before checking claims.")
+
+    claims = [Claim.model_validate(c) for c in raw_claims]
+    document = ParsedDocument.model_validate(raw_doc)
+
+    try:
+        with _make_sarvam_http(settings) as http:
+            chat = SarvamChatClient(http, model=settings.sarvam_chat_model)
+            report = run_claim_check_pipeline(
+                session_id=session_id,
+                language=session["language"],
+                audio_source=session.get("audio_source", "recording"),
+                audio_available=bool(session.get("audio_path")),
+                claims=claims,
+                document=document,
+                chat_client=chat,
+            )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    store.update_session(session_id, report=report.model_dump())
+    return report
+
+
+@router.get("/sessions/{session_id}/report", response_model=ReportResponse)
+def get_report(session_id: str, store: SessionStore = Depends(get_store)) -> ReportResponse:
+    session = _load_session_or_404(store, session_id)
+    raw_report = session.get("report")
+    if not raw_report:
+        raise HTTPException(status_code=404, detail="No report generated yet. Run /check first.")
+    return ReportResponse.model_validate(raw_report)
+
+
+@router.post("/sessions/{session_id}/speak")
+def speak_text(
+    session_id: str,
+    payload: SpeakRequest,
+    store: SessionStore = Depends(get_store),
+) -> None:
+    _load_session_or_404(store, session_id)
+    raise HTTPException(
+        status_code=501,
+        detail="Hindi read-aloud via Bulbul TTS is implemented in Phase 4.",
+    )
+
+
+@router.post("/sessions/{session_id}/letter")
+def draft_letter(
+    session_id: str,
+    payload: LetterRequest,
+    store: SessionStore = Depends(get_store),
+) -> None:
+    _load_session_or_404(store, session_id)
+    raise HTTPException(
+        status_code=501,
+        detail="30-day free-look deadline and cancellation letter are implemented in Phase 4.",
+    )
+
+
+@router.delete("/sessions/{session_id}")
+def delete_session(session_id: str, store: SessionStore = Depends(get_store)) -> dict[str, Any]:
+    try:
+        sid = validate_session_id(session_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid session ID format.")
+    deleted = store.delete_session(sid)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Session not found.")
+    return {"deleted": True, "session_id": sid}
