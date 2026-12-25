@@ -35,6 +35,13 @@ export interface Evidence {
   verified_in_document: boolean;
 }
 
+export interface NumberCheckSummary {
+  status: "match" | "mismatch" | "inconclusive" | "not_applicable";
+  claim_values: string[];
+  passage_values: string[];
+  note: string;
+}
+
 export interface VerdictItem {
   claim_id: string;
   claim_text_original: string;
@@ -47,6 +54,9 @@ export interface VerdictItem {
   reason: string;
   evidence: Evidence | null;
   top_passages: Passage[];
+  confidence: number | null;
+  probability: number | null;
+  number_check: NumberCheckSummary | null;
 }
 
 export interface SellerQuestion {

@@ -28,6 +28,7 @@ from app.models.schemas import (
 from app.sarvam.chat import SarvamChatClient
 from app.sarvam.doc_ai import DocumentAIClient
 from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
+from app.sarvam.prism import SarvamPrismClient
 from app.sarvam.saaras import ALLOWED_CONTENT_TYPES, SaarasClient
 
 router = APIRouter(prefix="/api")
@@ -364,10 +365,13 @@ def check_claims(
 
     claims = [Claim.model_validate(c) for c in raw_claims]
     document = ParsedDocument.model_validate(raw_doc)
+    transcript = session.get("transcript") or {}
+    audio_prob = transcript.get("language_probability")
 
     try:
         with _make_sarvam_http(settings) as http:
             chat = SarvamChatClient(http, model=settings.sarvam_chat_model)
+            prism = SarvamPrismClient(http, model=settings.sarvam_prism_model)
             report = run_claim_check_pipeline(
                 session_id=session_id,
                 language=session["language"],
@@ -376,6 +380,8 @@ def check_claims(
                 claims=claims,
                 document=document,
                 chat_client=chat,
+                prism_client=prism,
+                audio_language_probability=float(audio_prob) if audio_prob is not None else None,
             )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))

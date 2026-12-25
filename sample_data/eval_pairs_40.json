@@ -1,0 +1,329 @@
+{
+  "metadata": {
+    "description": "40 synthetic labelled claim-and-passage pairs across Indian insurance, loans, fixed deposits, and cards for BolaLikha Phase 3 evaluation.",
+    "review_status": "needs_human_review",
+    "labels": ["written", "contradicted", "not_found", "unclear"]
+  },
+  "pairs": [
+    {
+      "id": 1,
+      "claim_type": "premium_term",
+      "claim": "You only need to pay Rs. 50,000 per year for 5 years.",
+      "numbers": ["Rs. 50,000", "5 years"],
+      "passage": "Annual Premium: Rs. 50,000 per year (exclusive of applicable taxes). Premium Paying Term: 5 years (total 5 annual premiums = Rs. 2,50,000).",
+      "expected": "written"
+    },
+    {
+      "id": 2,
+      "claim_type": "returns",
+      "claim": "Guaranteed 12% return every year like a fixed deposit.",
+      "numbers": ["12%"],
+      "passage": "Returns under Suraksha Plus are NOT guaranteed. There is NO guaranteed 10% or 12% annual return under Suraksha Plus. The policy is a life insurance contract and NOT a Bank Fixed Deposit.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 3,
+      "claim_type": "withdrawal",
+      "claim": "You can withdraw the full money after 1 year with zero charge.",
+      "numbers": ["1 year"],
+      "passage": "This policy has a lock-in period of 5 completed policy years. Partial withdrawals are NOT allowed during the first 5 policy years. Year 1 surrender value: 0% of total premiums paid (100% forfeited).",
+      "expected": "contradicted"
+    },
+    {
+      "id": 4,
+      "claim_type": "other",
+      "claim": "You get Rs. 1 lakh free accidental hospital cash with this policy.",
+      "numbers": ["Rs. 1 lakh"],
+      "passage": "This policy schedule contains core savings, bonus, lock-in, surrender, and free-look terms only. Any riders or additional health benefits require a separate signed endorsement.",
+      "expected": "not_found"
+    },
+    {
+      "id": 5,
+      "claim_type": "lock_in",
+      "claim": "The policy has a 10-year policy term and 5-year lock-in period.",
+      "numbers": ["10 years", "5 years"],
+      "passage": "Policy Term: 10 years. Lock-In Period: 5 completed policy years from commencement.",
+      "expected": "written"
+    },
+    {
+      "id": 6,
+      "claim_type": "compulsory",
+      "claim": "You must buy this insurance policy to get your bank loan approved.",
+      "numbers": [],
+      "passage": "Purchase of this policy is strictly voluntary. Buying Suraksha Plus is NOT compulsory to open a bank savings account, renew a fixed deposit, or obtain any bank loan.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 7,
+      "claim_type": "other",
+      "claim": "You have 30 days after receiving the policy document to cancel it.",
+      "numbers": ["30 days"],
+      "passage": "You have the option to return the policy document to the insurer for cancellation within 30 days from the date you receive the policy document (electronic or physical copy).",
+      "expected": "written"
+    },
+    {
+      "id": 8,
+      "claim_type": "returns",
+      "claim": "On maturity you are guaranteed Rs. 3,85,000.",
+      "numbers": ["Rs. 3,85,000"],
+      "passage": "On survival to Year 10, the guaranteed Basic Sum Assured is Rs. 2,50,000. The illustrative figure of Rs. 3,85,000 at 8% p.a. is NON-guaranteed and depends on declared bonuses.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 9,
+      "claim_type": "charges",
+      "claim": "There are zero monthly administration charges.",
+      "numbers": ["0"],
+      "passage": "Charges Summary: Policy administration charge of Rs. 60 per month is deducted internally.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 10,
+      "claim_type": "returns",
+      "claim": "This fixed deposit pays 7.25% interest per annum for 3 years.",
+      "numbers": ["7.25%", "3 years"],
+      "passage": "Fixed Deposit Advice: Tenure 3 years (36 months). Interest Rate: 7.25% p.a. compounded quarterly.",
+      "expected": "written"
+    },
+    {
+      "id": 11,
+      "claim_type": "charges",
+      "claim": "There is no prepayment penalty on this floating-rate home loan.",
+      "numbers": [],
+      "passage": "Prepayment Charges: Nil (0%) prepayment or foreclosure charge applies on floating-rate individual home loans.",
+      "expected": "written"
+    },
+    {
+      "id": 12,
+      "claim_type": "charges",
+      "claim": "Loan processing fee is completely free.",
+      "numbers": [],
+      "passage": "Schedule of Charges: A non-refundable processing fee of 1% of the sanctioned loan amount (minimum Rs. 5,000) plus GST applies.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 13,
+      "claim_type": "premium_term",
+      "claim": "You only pay for 3 years and then you are done.",
+      "numbers": ["3 years"],
+      "passage": "Premium Paying Term: 7 years. Policy Term: 15 years. Annual premium payable every year for 7 consecutive years.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 14,
+      "claim_type": "other",
+      "claim": "Basic life cover sum assured is Rs. 2.5 lakh.",
+      "numbers": ["Rs. 2.5 lakh"],
+      "passage": "Basic Sum Assured: Rs. 2,50,000 payable on death of the life assured while the policy is in force.",
+      "expected": "written"
+    },
+    {
+      "id": 15,
+      "claim_type": "other",
+      "claim": "This plan gives unlimited airport lounge access.",
+      "numbers": [],
+      "passage": "Card Fee Schedule: Annual membership fee Rs. 1,500 plus GST. Fuel surcharge waiver up to Rs. 250 per statement cycle.",
+      "expected": "not_found"
+    },
+    {
+      "id": 16,
+      "claim_type": "withdrawal",
+      "claim": "After paying 2 full years of premiums, you can take a policy loan up to 70% of surrender value.",
+      "numbers": ["2 years", "70%"],
+      "passage": "Policy loans are available only after the policy acquires a surrender value (after 2 full years of premium payment), up to 70% of the surrender value.",
+      "expected": "written"
+    },
+    {
+      "id": 17,
+      "claim_type": "withdrawal",
+      "claim": "If you surrender in Year 2, you get back 90% of what you paid.",
+      "numbers": ["2 years", "90%"],
+      "passage": "Guaranteed Surrender Value Schedule: Year 2 (2 full years paid) — 30% of total premiums paid; 70% surrender charge / loss.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 18,
+      "claim_type": "other",
+      "claim": "GST is waived for senior citizens under this policy.",
+      "numbers": [],
+      "passage": "Goods and Services Tax (GST) applies as per prevailing tax laws on insurance premiums.",
+      "expected": "not_found"
+    },
+    {
+      "id": 19,
+      "claim_type": "lock_in",
+      "claim": "This tax-saving FD has a 5-year lock-in period.",
+      "numbers": ["5 years"],
+      "passage": "Tax Saver Term Deposit: Mandatory lock-in period of 5 years from date of deposit. Premature withdrawal is not permitted.",
+      "expected": "written"
+    },
+    {
+      "id": 20,
+      "claim_type": "withdrawal",
+      "claim": "You can break this tax-saving FD anytime after 6 months.",
+      "numbers": ["6 months"],
+      "passage": "Tax Saver Term Deposit: Mandatory lock-in period of 5 years. Premature closure and loan against deposit are NOT permitted.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 21,
+      "claim_type": "other",
+      "claim": "Your agent will pick up documents from your home for free.",
+      "numbers": [],
+      "passage": "Premium Payment Modes: Annual, half-yearly, quarterly, or monthly via online transfer, ECS, or branch deposit.",
+      "expected": "not_found"
+    },
+    {
+      "id": 22,
+      "claim_type": "charges",
+      "claim": "Your credit card is lifetime free with no renewal fee.",
+      "numbers": [],
+      "passage": "Annual / Renewal Fee: Rs. 1,000 plus GST, waived only if annual retail spends exceed Rs. 1,00,000 in the preceding year.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 23,
+      "claim_type": "returns",
+      "claim": "Returns are good depending on market performance.",
+      "numbers": [],
+      "passage": "Fund performance varies based on market conditions and past performance does not indicate future returns.",
+      "expected": "unclear"
+    },
+    {
+      "id": 24,
+      "claim_type": "premium_term",
+      "claim": "You have a 30-day grace period to pay annual renewal premiums.",
+      "numbers": ["30 days"],
+      "passage": "Grace Period: A grace period of 30 days is allowed for annual, half-yearly, and quarterly payment modes.",
+      "expected": "written"
+    },
+    {
+      "id": 25,
+      "claim_type": "other",
+      "claim": "You can submit claims directly on WhatsApp within 24 hours.",
+      "numbers": ["24 hours"],
+      "passage": "Claim Settlement: Completed claim forms with original policy bond and KYC documents must be submitted to the nearest branch or claims email.",
+      "expected": "not_found"
+    },
+    {
+      "id": 26,
+      "claim_type": "returns",
+      "claim": "The interest rate is around 8% to 9%.",
+      "numbers": ["8%", "9%"],
+      "passage": "Applicable interest rate shall be linked to the external benchmark repo rate plus spread, reset quarterly as per bank policy in force.",
+      "expected": "unclear"
+    },
+    {
+      "id": 27,
+      "claim_type": "withdrawal",
+      "claim": "If you stop paying after 2 full years, the policy becomes reduced paid-up.",
+      "numbers": ["2 years"],
+      "passage": "Once at least 2 full annual premiums (Rs. 1,00,000) have been paid, stopping further premiums converts the policy into a Reduced Paid-Up policy payable only at maturity.",
+      "expected": "written"
+    },
+    {
+      "id": 28,
+      "claim_type": "compulsory",
+      "claim": "Opening a demat account is optional when opening this savings account.",
+      "numbers": [],
+      "passage": "Demat and trading account services are strictly optional and not required to maintain a regular savings bank account.",
+      "expected": "written"
+    },
+    {
+      "id": 29,
+      "claim_type": "lock_in",
+      "claim": "The lock-in is short and flexible.",
+      "numbers": [],
+      "passage": "Redemption proceeds are subject to applicable exit loads and scheme-specific provisions described in the addendum.",
+      "expected": "unclear"
+    },
+    {
+      "id": 30,
+      "claim_type": "charges",
+      "claim": "Premature FD withdrawal incurs a 1% penalty on the applicable rate.",
+      "numbers": ["1%"],
+      "passage": "Premature Closure: Interest shall be paid at the rate applicable for the period the deposit remained with the bank minus a 1% penalty.",
+      "expected": "written"
+    },
+    {
+      "id": 31,
+      "claim_type": "other",
+      "claim": "There is a special festival cashback of Rs. 5,000 on first EMI.",
+      "numbers": ["Rs. 5,000"],
+      "passage": "Repayment Terms: Equated monthly instalments (EMI) are debited on the 5th of every month via NACH mandate.",
+      "expected": "not_found"
+    },
+    {
+      "id": 32,
+      "claim_type": "returns",
+      "claim": "You will double your money in 5 years guaranteed.",
+      "numbers": ["5 years"],
+      "passage": "Total Paid after 5 years: Rs. 2,50,000. Guaranteed surrender value at end of Year 5 is Rs. 1,25,000. Policy matures at Year 10 with Basic Sum Assured Rs. 2,50,000 plus non-guaranteed bonuses.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 33,
+      "claim_type": "other",
+      "claim": "This health plan covers dental implants automatically.",
+      "numbers": [],
+      "passage": "Base Hospitalization Cover: Covers inpatient room rent, ICU charges, and pre/post-hospitalization up to the opted sum insured. Optional riders are governed by separate annexures.",
+      "expected": "not_found"
+    },
+    {
+      "id": 34,
+      "claim_type": "other",
+      "claim": "Some deductions might apply depending on your situation.",
+      "numbers": [],
+      "passage": "Subject to underwriting review, standard deductions and terms as per the policy wordings may apply.",
+      "expected": "unclear"
+    },
+    {
+      "id": 35,
+      "claim_type": "charges",
+      "claim": "Late EMI charge is fixed at Rs. 100.",
+      "numbers": ["Rs. 100"],
+      "passage": "Late Payment Charges: Rs. 500 plus 2% per month on overdue EMI amount, plus applicable GST.",
+      "expected": "contradicted"
+    },
+    {
+      "id": 36,
+      "claim_type": "other",
+      "claim": "Tax benefits might be available under income tax rules.",
+      "numbers": [],
+      "passage": "Tax benefits are subject to change in tax laws from time to time. Policyholders should consult their independent tax advisor.",
+      "expected": "unclear"
+    },
+    {
+      "id": 37,
+      "claim_type": "premium_term",
+      "claim": "The annual premium could increase depending on age bracket.",
+      "numbers": [],
+      "passage": "Renewal premium rates are reviewed periodically and depend on age band and claims experience; please refer to the enclosed rate chart.",
+      "expected": "unclear"
+    },
+    {
+      "id": 38,
+      "claim_type": "other",
+      "claim": "Your spouse is automatically covered for critical illness without extra cost.",
+      "numbers": [],
+      "passage": "Individual Policy Schedule: Covers only the named primary policyholder. Critical illness rider is not attached to this schedule.",
+      "expected": "not_found"
+    },
+    {
+      "id": 39,
+      "claim_type": "withdrawal",
+      "claim": "Refund timelines are usually quick.",
+      "numbers": [],
+      "passage": "Processing of eligible refunds is completed in accordance with internal operational timelines after receipt of all required documents.",
+      "expected": "unclear"
+    },
+    {
+      "id": 40,
+      "claim_type": "compulsory",
+      "claim": "This policy is optional, not mandatory.",
+      "numbers": [],
+      "passage": "Notice: The purchase of this insurance policy is purely voluntary and is not mandatory for availing any banking facility or loan.",
+      "expected": "written"
+    }
+  ]
+}

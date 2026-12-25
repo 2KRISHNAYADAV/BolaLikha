@@ -15,13 +15,13 @@ from app.models.schemas import (
     Claim,
     DocumentBlock,
     DocumentPage,
-    Evidence,
     ParsedDocument,
     SellerQuestion,
     TranscriptSegment,
     TranscriptWord,
 )
 from app.sarvam.chat import align_quote_to_timestamps
+from app.sarvam.prism import PrismDecision
 
 
 def _sample_doc() -> ParsedDocument:
@@ -211,11 +211,13 @@ def test_api_routes_memory_flow_permissions_and_cleanup(tmp_path: Path) -> None:
         r_put = client.put(f"/api/sessions/{sid}/claims", json={"claims": [fake_claim.model_dump()]})
         assert r_put.status_code == 200
 
-        # 5. Check + Report
-        fake_ev = Evidence(
-            quote="There is NO guaranteed 10% or 12% annual return under Suraksha Plus.",
-            page_num=2,
-            verified_in_document=True,
+        # 5. Check + Report (Prism mocked strictly in unit test)
+        fake_decision = PrismDecision(
+            verdict="contradicted",
+            probability=0.91,
+            confidence=0.88,
+            probabilities={"contradicted": 0.91, "written": 0.03, "not_found": 0.03, "unclear": 0.03},
+            selected_passage_index=0,
         )
         fake_q = [
             SellerQuestion(
@@ -226,8 +228,8 @@ def test_api_routes_memory_flow_permissions_and_cleanup(tmp_path: Path) -> None:
         ]
         with (
             patch(
-                "app.sarvam.chat.SarvamChatClient.assess_claim_with_chat",
-                return_value=("contradicted", "Paper says returns are not guaranteed.", fake_ev),
+                "app.sarvam.prism.SarvamPrismClient.decide_verdict",
+                return_value=fake_decision,
             ),
             patch(
                 "app.sarvam.chat.SarvamChatClient.generate_questions",
@@ -238,6 +240,8 @@ def test_api_routes_memory_flow_permissions_and_cleanup(tmp_path: Path) -> None:
         assert r_check.status_code == 200
         rep = client.get(f"/api/sessions/{sid}/report").json()
         assert rep["verdicts"][0]["verdict"] == "contradicted"
+        assert rep["verdicts"][0]["number_check"]["status"] == "mismatch"
+        assert rep["verdicts"][0]["evidence"]["verified_in_document"] is True
         assert "not legal or financial advice" in rep["disclaimer"]
 
         # 6. Phase 4 stubs return honest 501 (never fake audio/letter)

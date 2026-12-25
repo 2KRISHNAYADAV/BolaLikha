@@ -462,6 +462,15 @@ export default function App() {
                       <p>{v.evidence.quote}</p>
                     </blockquote>
                   )}
+                  {v.number_check && v.number_check.status !== "not_applicable" && (
+                    <p className="meta-small">
+                      Number check: <strong>{v.number_check.status}</strong>
+                      {v.number_check.claim_values.length > 0 && ` (said: ${v.number_check.claim_values.join(", ")})`}
+                    </p>
+                  )}
+                  {v.probability !== null && (
+                    <p className="meta-small">Model probability: {Math.round(v.probability * 100)}%</p>
+                  )}
                   {v.audio_start !== null && v.audio_end !== null && (
                     <p className="meta-small">
                       Audio time: {v.audio_start.toFixed(1)}s – {v.audio_end.toFixed(1)}s
