@@ -31,11 +31,7 @@ flowchart TD
 ## Status (Daily Build Log)
 
 - [x] **Phase 0 (25 Dec 2026):** Reviewed Sarvam docs (caught `/doc-ai/v1/job/parse` replacing deprecated digitise route, `saaras:v4` `timestamp_granularity="word"`, Prism `/v2/systemone` rules, `bulbul:v4-flash` persona IDs).
-- [x] **Phase 1 (25 Dec 2026):** Repo setup, `.gitignore`, `.env.example`, config, PII masking, shared retry/backoff HTTP client, `SaarasClient`, `DocumentAIClient`, standalone verification scripts, fictional 4-page *Suraksha Plus* PDF, 30-second Hinglish role-play script, and Phase 1 unit tests.
-- [ ] **Phase 2 (26 Dec 2026):** SQLite sessions, FastAPI routes, Sarvam 105B claim extraction, passage search, end-to-end plain React UI.
-- [ ] **Phase 3 (27 Dec 2026):** Sarvam Prism verdicts, Python number comparison, exact line+page evidence verifier, 40-pair evaluation script.
-- [ ] **Phase 4 (28 Dec 2026):** Tap-to-play evidence view, mobile design, Bulbul Hindi read-aloud, 30-day free-look letter, Docker.
-- [ ] **Phase 5 (29 Dec 2026):** Final polish, screenshots, measured evaluation numbers, 90s demo script, social posts.
+- [x] **Phase 1 (25 Dec 2026):** Repo setup, `.gitignore`, `.env.example`, config, PII masking, shared retry/backoff HTTP client, `SaarasClient`, `DocumentAIClient`, standalone verification scripts, fictional 4-page 
 
 ## Quick Setup (Phase 1)
 
