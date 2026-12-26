@@ -731,6 +731,311 @@ select {
   gap: 8px;
 }
 
+.shell-wide {
+  max-width: 960px;
+}
+
+.map-card {
+  padding: 18px;
+  background: linear-gradient(160deg, #061b24 0%, #0b2d3b 52%, #071e28 100%);
+  border-color: #164759;
+  color: #f1f5f9;
+  box-shadow: 0 22px 55px rgba(4, 18, 25, 0.28);
+}
+
+.map3d-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map3d-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.map3d-title {
+  margin: 0;
+  font-size: 1.45rem;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.map3d-sub {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  color: #9dc0cf;
+}
+
+.map3d-toggle {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2f1f7;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  font-size: 0.85rem;
+  backdrop-filter: blur(8px);
+}
+
+.map3d-toggle:hover {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.map3d-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 18px 12px 26px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(20, 120, 150, 0.32), transparent 62%),
+    linear-gradient(180deg, #04131a 0%, #07202b 100%);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.map3d-grid {
+  position: absolute;
+  inset: -40%;
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+  transform: perspective(600px) rotateX(62deg) translateY(38%);
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 72%);
+}
+
+.map3d-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(68px);
+  pointer-events: none;
+  transition: background 0.45s ease;
+}
+
+.map3d-orb-1 {
+  width: 280px;
+  height: 280px;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.34;
+  animation: orbFloat 7s ease-in-out infinite;
+}
+
+.map3d-orb-2 {
+  width: 220px;
+  height: 220px;
+  bottom: -40px;
+  right: 12%;
+  background: rgba(14, 165, 233, 0.25);
+  animation: orbFloat 9s ease-in-out infinite reverse;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(-50%, 0px) scale(1); }
+  50% { transform: translate(-50%, -18px) scale(1.08); }
+}
+
+.map3d-hud {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: rgba(5, 24, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.map3d-hud-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.map3d-hud-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.map3d-hud-eng {
+  font-size: 0.85rem;
+  color: #9ec5d6;
+}
+
+.map3d-hud-tagline {
+  font-size: 0.86rem;
+  color: #cbe3ed;
+}
+
+.map3d-hud-cta {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+@media (max-width: 540px) {
+  .map3d-hud-cta {
+    display: none;
+  }
+}
+
+.map3d-plane {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 590px;
+  transform-style: preserve-3d;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mapHoverBob 6s ease-in-out infinite;
+}
+
+@keyframes mapHoverBob {
+  0%, 100% { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45)); }
+  50% { filter: drop-shadow(0 28px 38px rgba(0, 0, 0, 0.56)); }
+}
+
+.map3d-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.map3d-state {
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 0.8;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease;
+}
+
+.map3d-state.active {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.map3d-pin {
+  cursor: pointer;
+}
+
+.map3d-pin-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map3d-pin-inner.active {
+  transform: scale(1.12) translateY(-4px);
+}
+
+.map3d-pin-pulse {
+  animation: pinPulse 2.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes pinPulse {
+  0% { transform: scale(0.8); opacity: 0.85; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.map3d-ripple {
+  animation: clickRipple 0.45s ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes clickRipple {
+  0% { r: 8; opacity: 1; stroke-width: 5; }
+  100% { r: 68; opacity: 0; stroke-width: 1; }
+}
+
+.map3d-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 0.72rem;
+  color: rgba(186, 215, 228, 0.56);
+  z-index: 3;
+}
+
+.map3d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.map3d-chip {
+  min-height: 44px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.92rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.map3d-chip:hover:not(:disabled),
+.map3d-chip.active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.map3d-chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.map3d-chip-eng {
+  font-size: 0.78rem;
+  color: #a9cad9;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map3d-plane,
+  .map3d-orb-1,
+  .map3d-orb-2,
+  .map3d-pin-pulse,
+  .map3d-ripple {
+    animation: none;
+  }
+  .map3d-plane,
+  .map3d-state {
+    transition: none;
+  }
+}
+
 .lang-chip {
   font-size: 0.85rem;
   font-weight: 700;

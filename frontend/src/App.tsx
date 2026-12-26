@@ -15,10 +15,9 @@ import {
 } from "./api/client";
 import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
+import IndiaLanguageMap3D from "./components/IndiaLanguageMap3D";
 import {
   LANGUAGE_OPTIONS,
-  REGION_LABELS,
-  RegionKey,
   STEP_LABELS_EN,
   STEP_LABELS_HI,
   TAGLINES,
@@ -39,8 +38,6 @@ const CLAIM_TYPES: ClaimType[] = [
   "compulsory",
   "other",
 ];
-
-const REGION_ORDER: RegionKey[] = ["popular", "south", "east", "west_north"];
 
 export default function App() {
   const [step, setStep] = useState<Step>(1);
@@ -284,7 +281,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="shell">
+    <div className={step === 1 ? "shell shell-wide" : "shell"}>
       <header className="topbar">
         <div>
           <h1>BolaLikha</h1>
@@ -324,30 +321,8 @@ export default function App() {
       )}
 
       {step === 1 && (
-        <section className="card hero-card">
-          <h2>Choose your language / अपनी भाषा चुनें</h2>
-          <p className="muted">
-            Check spoken promises across 11 Indian languages — North, South, East, West &amp; English — with exact audio and document evidence.
-          </p>
-          {REGION_ORDER.map((region) => (
-            <div key={region} className="region-group">
-              <div className="region-label">{REGION_LABELS[region]}</div>
-              <div className="lang-grid">
-                {LANGUAGE_OPTIONS.filter((l) => l.region === region).map((l) => (
-                  <button
-                    key={l.code}
-                    type="button"
-                    className={region === "popular" ? "lang-btn lang-btn-popular" : "lang-btn"}
-                    disabled={!!loading}
-                    onClick={() => handleStart(l.code)}
-                  >
-                    <span className="lang-native">{l.nameNative}</span>
-                    <span className="lang-eng">{l.nameEnglish}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+        <section className="card map-card">
+          <IndiaLanguageMap3D disabled={!!loading} onSelect={handleStart} />
         </section>
       )}
 
