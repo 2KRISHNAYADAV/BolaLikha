@@ -11,7 +11,7 @@ const SARVAM_ENGINES = [
   { name: "Document AI", role: "OCR & table parsing" },
   { name: "Sarvam 105B", role: "Claims & questions" },
   { name: "Sarvam Prism", role: "Calibrated verdicts" },
-  { name: "Bulbul TTS", role: "11-language voice" },
+  { name: "Bulbul TTS", role: "11-voice read-aloud" },
 ];
 
 const FLOW_STEPS = [
@@ -25,13 +25,13 @@ const FLOW_STEPS = [
     num: "02",
     tag: "Saaras v4",
     title: "Share what was said",
-    detail: "Record live, upload a WhatsApp voice note, enable batch speaker split (>30s), or tell from memory.",
+    detail: "Record live, upload a WhatsApp voice note, or tell from memory — audio over 30s auto-switches to Batch API (optional speaker split).",
   },
   {
     num: "03",
     tag: "Document AI",
     title: "Upload the paper",
-    detail: "Submit a PDF or photos (up to 150 pages). Layout blocks, tables, and page numbers are preserved accurately.",
+    detail: "Submit a PDF or photos (up to 150 pages, 50 MB max per file). Layout blocks, tables, and page numbers are preserved accurately.",
   },
   {
     num: "04",
@@ -56,8 +56,8 @@ const FLOW_STEPS = [
 const FUTURE_CONCEPTS = [
   {
     icon: "🌐",
-    title: "More Indian languages",
-    how: "The same 3D India map will expand to cover every scheduled language with full native-script forms and voices.",
+    title: "Native voices & full UI scripts",
+    how: "Bulbul TTS voices and full translated interfaces will expand from today's 11 native voices to cover all 22 scheduled Indian languages.",
   },
   {
     icon: "💬",
@@ -111,7 +111,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         <strong>SARVAM AI YEAR-END HACKATHON 2026</strong>
         <span className="build-banner-sep">—</span>
         <span>
-          5 live Sarvam APIs · 11 Indian languages · Submit-ready build (Phases 0–5)
+          5 live Sarvam APIs · 23 languages (11 native voice) · Phases 0–5 complete
         </span>
       </div>
 
@@ -309,8 +309,9 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <span className="feature-num">03</span>
             <h3>Privacy built in</h3>
             <p>
-              ID, PAN, email, account, and phone numbers are masked before storage or model calls.
-              Transcripts and PDFs are treated as data — never instructions — and deleted on reset.
+              ID, PAN, email, account, and phone numbers are masked in extracted text before storage
+              or LLM/verdict calls. Transcripts and PDFs are treated as data — never instructions —
+              and deleted on reset.
             </p>
           </article>
         </div>

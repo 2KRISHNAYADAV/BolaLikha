@@ -13,7 +13,7 @@ const SCENES: SceneMeta[] = [
     id: 0,
     tag: "01 · 3D Map",
     title: "Pick your Indian language",
-    caption: "Tap any state on the 3D India map across 11 languages — North, South, East, West & English.",
+    caption: "Tap any state on the 3D India map across 22 scheduled Indian languages + English (11 with native Bulbul voice).",
     durationMs: 3800,
   },
   {
@@ -115,6 +115,10 @@ export default function HowItWorksPlayer() {
                   { t: "ಕನ್ನಡ", c: "#65a30d" },
                   { t: "മലയാളം", c: "#0d9488" },
                   { t: "ਪੰਜਾਬੀ", c: "#ca8a04" },
+                  { t: "অসমীয়া", c: "#10b981" },
+                  { t: "नेपाली", c: "#6366f1" },
+                  { t: "اردو", c: "#14b8a6" },
+                  { t: "कोंकणी", c: "#06b6d4" },
                 ].map((chip, i) => (
                   <span
                     key={chip.t}
@@ -130,7 +134,7 @@ export default function HowItWorksPlayer() {
                   </span>
                 ))}
               </div>
-              <div className="mini-map-hint">36 states &amp; UTs clickable · English included</div>
+              <div className="mini-map-hint">23 languages (11 native voice) · 36 states &amp; UTs clickable</div>
             </div>
           )}
 
@@ -165,8 +169,8 @@ export default function HowItWorksPlayer() {
                 </div>
                 <div className="scene-pdf-line long" />
                 <div className="scene-pdf-line highlight">
-                  “Returns under Suraksha Plus are <strong>NOT guaranteed</strong>. There is{" "}
-                  <strong>NO guaranteed 10% or 12%</strong> annual return.”
+                  “Returns under Suraksha Plus are <strong>NOT guaranteed</strong>. … There is{" "}
+                  <strong>NO guaranteed 10% or 12%</strong> annual return under Suraksha Plus.”
                 </div>
                 <div className="scene-pdf-line med" />
                 <div className="scene-pdf-line short" />

@@ -342,6 +342,37 @@ body {
   border: 2px solid #4285f4;
 }
 
+.map3d-legend {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  align-items: center;
+  gap: 6px 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  backdrop-filter: blur(8px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+  pointer-events: none;
+}
+
+.map3d-legend strong {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.map3d-legend span:last-child strong {
+  color: #2563eb;
+}
+
 .map3d-stage-wave {
   position: absolute;
   left: 0;

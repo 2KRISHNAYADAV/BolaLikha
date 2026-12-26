@@ -114,7 +114,7 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
   const [hoveredLang, setHoveredLang] = useState<LanguageCode | null>(null);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [is3D, setIs3D] = useState(true);
-  const [tab, setTab] = useState<"voice" | "all">("voice");
+  const [tab, setTab] = useState<"voice" | "all">("all");
   const [tilt, setTilt] = useState({ rx: 14, ry: -4 });
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number; color: string } | null>(null);
   const [pins, setPins] = useState<PinPoint[]>([]);
@@ -238,17 +238,8 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
           </button>
         </div>
 
-        {/* Clean Tab Toggle: Voice (11) vs All 23 */}
+        {/* Clean Tab Toggle: All 23 vs Voice (11) */}
         <div className="map3d-subtabs" role="tablist" aria-label="Language filter">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "voice"}
-            className={tab === "voice" ? "map3d-subtab active" : "map3d-subtab"}
-            onClick={() => setTab("voice")}
-          >
-            Voice + Text (11)
-          </button>
           <button
             type="button"
             role="tab"
@@ -257,6 +248,15 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
             onClick={() => setTab("all")}
           >
             All 23 Languages
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "voice"}
+            className={tab === "voice" ? "map3d-subtab active" : "map3d-subtab"}
+            onClick={() => setTab("voice")}
+          >
+            Voice + Text (11)
           </button>
         </div>
 
@@ -318,6 +318,10 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
         <div className="map3d-aura-blue" aria-hidden="true" />
         <div className="map3d-aura-green" aria-hidden="true" />
         <div className="map3d-dots" aria-hidden="true" />
+        <div className="map3d-legend" aria-label="Language support legend">
+          <span><strong>●</strong> 11 Voice + Text</span>
+          <span><strong>○</strong> 12 Speech + Text (Hindi audio)</span>
+        </div>
 
         {/* Subtle flowing wave ribbon at bottom of map stage */}
         <svg

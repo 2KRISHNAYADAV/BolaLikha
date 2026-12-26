@@ -26,6 +26,17 @@ if settings.app_env == "dev":
 
 app.include_router(api_router)
 
+
+@app.middleware("http")
+async def disable_html_cache(request, call_next):
+    # Prevent browsers from serving a stale index.html that points at old hashed JS/CSS.
+    response = await call_next(request)
+    content_type = response.headers.get("content-type", "")
+    if "text/html" in content_type:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # Serve built React frontend at / so http://localhost:8000 works directly
 # (both locally after `npm run build` and inside the single Docker container).
 FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"

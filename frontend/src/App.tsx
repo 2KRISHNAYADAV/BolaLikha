@@ -204,7 +204,7 @@ export default function App() {
     setError(null);
     if (docFiles.length === 0) {
       setError(
-        hi ? "कृपया PDF या फ़ोटो अपलोड करें।" : "Please upload a PDF or image (max 10 pages)."
+        hi ? "कृपया PDF या फ़ोटो अपलोड करें।" : "Please upload a PDF or image (max 150 pages)."
       );
       return;
     }
