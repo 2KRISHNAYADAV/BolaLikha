@@ -75,7 +75,7 @@ All 5 clients live in separate files under `backend/app/sarvam/` using direct `h
 
 | Sarvam Product | Client File | Endpoint & Model | Role in BolaLikha | Status |
 |---|---|---|---|---|
-| **Saaras STT** | [`saaras.py`](backend/app/sarvam/saaras.py) | `POST /speech-to-text` (`saaras:v4`, `mode="codemix"`, `timestamp_granularity="word"`) + Batch `/speech-to-text/job/v1` | Transcribes Hinglish/regional audio and provides word-level timestamps (`words[]`) for tap-to-play clips. Batch mode handles >30s audio & speaker diarization. | Live-verified |
+| **Saaras STT** | [`saaras.py`](backend/app/sarvam/saaras.py) | `POST /speech-to-text` (`saaras:v4`, `mode="codemix"`, `timestamp_granularity="word"`) + Batch `/speech-to-text/job/v1` | Transcribes Hinglish/regional audio with word timestamps (`words[]`). **Auto-switches to Batch API (`>30s`)** with speaker diarization if sync returns HTTP `400`. | Live-verified (sync + batch) |
 | **Document AI** | [`doc_ai.py`](backend/app/sarvam/doc_ai.py) | `POST /doc-ai/v1/job/parse` → poll `/status` → `/results` | Parses PDF/JPG/PNG (up to 150 pages), preserves reading order, layout blocks, HTML tables, and `page_num`. | Live-verified |
 | **Sarvam 105B** | [`chat.py`](backend/app/sarvam/chat.py) | `POST /v2/chat/completions` (`sarvam-105b`, JSON mode) | Extracts structured `Claim` items (with Python timestamp alignment) and writes polite follow-up questions in English + the user's selected Indian language. | Live-verified |
 | **Sarvam Prism** | [`prism.py`](backend/app/sarvam/prism.py) | `POST /v2/systemone` (`sarvam-prism`, `criteria` map, `output_tokens=0`) | Single-pass calibrated verdict (`written`, `contradicted`, `not_found`, `unclear`) + supporting `passage_index` with probabilities. | Live-verified |
@@ -132,13 +132,15 @@ unclear        0        0             2          5
 
 **Zero cross-confusion between `written` and `contradicted`.**  
 *Automated tests:* **`24 passed`** (`pytest` across Phases 1–4 + multilingual routing; mocks confined strictly to unit tests).  
-*End-to-end live speech test:* Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
+*End-to-end live speech tests:*
+- Sync: Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
+- Batch (`>30s`): Bulbul MP3 (`668,316 bytes`) → Saaras Batch API (`used_batch=True`, `lang=hi-IN`, diarized segments returned cleanly).
 
 ---
 
 ## Engineering Decisions & Privacy
 
-- **Why no Vector DB?** Max document size is 10 pages (~25–40 passages). Embeddings are weak on exact numbers (`12%` vs `8%`). Plain Python keyword + Hinglish/English financial synonym matching runs in `<1 ms` with inspectable scores.
+- **Why no Vector DB?** Even 89–150 page policy booklets (~250–600 passages) search in milliseconds with plain Python keyword + Hinglish/English financial synonym matching — zero embedding cost, fully inspectable ranking, and accurate on exact numbers (`12%` vs `8%`).
 - **Why no LangChain?** Direct `httpx` keeps all 5 API integrations transparent, made live schema fixes instantaneous, shrinks the Docker image, and keeps retry/429 handling explicit.
 - **Why no live call interception, product recommendations, or auto-complaint filing?** Consent/legal boundaries, neutrality (never regulated financial advice), and human-in-the-loop safety (`87.5%` is an information aid, not an autonomous legal filer).
 - **Privacy by design:**
@@ -157,7 +159,7 @@ unclear        0        0             2          5
 | `GET` | `/api/health` | Container/dev health check |
 | `GET` | `/api/languages` | 11 supported languages grouped by region |
 | `POST` | `/api/sessions` | Create session with chosen language |
-| `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync or batch) or submit `memory_text` |
+| `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync, auto-fallback to Batch API >30s) or `memory_text` |
 | `GET` | `/api/sessions/{id}/audio/stream` | Stream session audio for tap-to-play segment playback |
 | `POST` | `/api/sessions/{id}/document` | Upload PDF/JPG/PNG (max 150 pages) → Document AI Parse |
 | `GET` | `/api/sessions/{id}/claims` | Fetch extracted claims and transcript |
@@ -224,7 +226,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - **Phase 1:** Repo, `.gitignore`, `.env.example`, config, PII masking, shared retry/429 HTTP client, `SaarasClient`, `DocumentAIClient`, fictional *Suraksha Plus* PDF & Hinglish script.
 - **Phase 2:** SQLite store, all API routes, `Sarvam 105B` claim extraction & questions, keyword + synonym retrieval, React/TS/Vite flow.
 - **Phase 3:** `Sarvam Prism` decisions, Python unit/negation checks (including Devanagari units), safety gates `(f)/(g)/(h)`, 40-pair evaluation (**87.5% accuracy, 84.6% contradicted precision**).
-- **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
+- **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
 
 ### Remaining Plan (Phases 5–6)
 - **Phase 5 (Dec 27–28):** Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py`; live end-to-end test with a real human voice recording; capture final Evidence Drawer & Free-Look screenshots; write `docs/demo_script_90s.md`, `docs/social_posts.md` (`#SarvamYearEndHackathon`, `@SarvamForDevs`), and `docs/sarvam_feedback.md`; remove WIP preview banner before final demo.
@@ -237,7 +239,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - Draft `eval_pairs_40.json` labels are synthetic and awaiting independent human review (5 misses noted: `#18`, `#26`, `#29`, `#32`, `#38`).
 - Full UI form/button text is translated in Hindi & English; the other 9 regional languages currently localize taglines, verdict badges, seller questions, and voice read-aloud.
 - Uploaded documents are capped at 150 pages; scanned photos with heavy glare or skew reduce OCR accuracy.
-- Batch speaker diarization (`>30s`) is implemented and unit-tested, and should be validated on a long real two-speaker call.
+- Batch mode (`>30s`) is live-verified on a 668 KB synthetic Hinglish MP3 (auto-fallback works seamlessly); real noisy two-speaker phone calls should still be validated further.
 - `docker build` has not yet been executed locally because Docker is not installed on the development machine.
 - Local SQLite storage is single-node (suitable for demo/MVP; not yet multi-instance).
 
