@@ -14,23 +14,23 @@ _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 # Ordered patterns extract typed numeric quantities without confusing calendar years.
 _PERCENT_RE = re.compile(
-    r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:%|percent|per\s*cent|pratishat)",
+    r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:%|percent|per\s*cent|pratishat|प्रतिशत)",
     re.IGNORECASE,
 )
 _DURATION_YEAR_RE = re.compile(
-    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:(?:completed|policy|full|consecutive|more)\s+){0,2}(?:years?|yrs?|saal|sal|varsh)(?!\w)",
+    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:(?:completed|policy|full|consecutive|more)\s+){0,2}(?:years?|yrs?|saal|sal|varsh|साल|वर्ष)(?!\w)",
     re.IGNORECASE,
 )
 _DURATION_MONTH_RE = re.compile(
-    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:months?|mahine|mahina|maah)(?!\w)",
+    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:months?|mahine|mahina|maah|महीने|महीना|माह)(?!\w)",
     re.IGNORECASE,
 )
 _DURATION_DAY_RE = re.compile(
-    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:days?|din)(?!\w)",
+    r"(?<!\w)(\d+(?:\.\d+)?)\s*[-\s]?(?:days?|din|दिन)(?!\w)",
     re.IGNORECASE,
 )
 _AMOUNT_UNIT_RE = re.compile(
-    r"(?:(?:₹|rs\.?|inr)\s*)?(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(crores?|cr\.?|lakhs?|lacs?|thousand|hazaar|hazar|k)\b",
+    r"(?:(?:₹|rs\.?|inr)\s*)?(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(crores?|cr\.?|lakhs?|lacs?|thousand|hazaar|hazar|करोड़|लाख|हज़ार|हजार|k)(?![A-Za-z0-9_])",
     re.IGNORECASE,
 )
 _CURRENCY_RE = re.compile(
@@ -73,6 +73,10 @@ _UNIT_MULT = {
     "thousand": 1_000.0,
     "hazaar": 1_000.0,
     "hazar": 1_000.0,
+    "करोड़": 10_000_000.0,
+    "लाख": 100_000.0,
+    "हज़ार": 1_000.0,
+    "हजार": 1_000.0,
     "k": 1_000.0,
 }
 

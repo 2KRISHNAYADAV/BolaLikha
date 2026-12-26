@@ -130,6 +130,30 @@ def test_phase4_speak_and_letter_routes(tmp_path: Path) -> None:
         )
         assert r_bad.status_code == 400
 
+        # Editing a claim refreshes numbers instead of keeping stale values
+        r_edit = client.put(
+            f"/api/sessions/{sid}/claims",
+            json={
+                "claims": [
+                    {
+                        "id": "c_edit",
+                        "text_original": "Guaranteed 8% return",
+                        "text_english": "Guaranteed 8% return",
+                        "type": "returns",
+                        "numbers": ["12%"],
+                        "source": "memory",
+                    }
+                ]
+            },
+        )
+        assert r_edit.status_code == 200
+        assert r_edit.json()["claims"][0]["numbers"] == ["8%"]
+
+        # Relative DATA_DIR resolves against repo root, not cwd
+        rel = Settings(_env_file=None, sarvam_api_key="sk_x", data_dir=Path("data"))
+        assert rel.data_dir.is_absolute()
+        assert rel.data_dir.name == "data"
+
         # Ensure DB cleanup works cleanly
         store = SessionStore(test_settings.db_path, test_settings.uploads_dir)
         assert store.delete_session(sid) is True

@@ -27,6 +27,12 @@ def test_number_extraction_units_and_negation() -> None:
     pcts = [q for q in neg_qs if q.kind == "percent"]
     assert all(q.negated for q in pcts)
 
+    hi_qs = extract_quantities("5 साल में 1 लाख और 12 प्रतिशत")
+    hi_by_kind = {(q.kind, q.value) for q in hi_qs}
+    assert ("years", 5.0) in hi_by_kind
+    assert ("amount", 100000.0) in hi_by_kind
+    assert ("percent", 12.0) in hi_by_kind
+
 
 def test_number_compare_catches_negated_12_percent_and_zero_charge() -> None:
     r1 = compare_claim_and_passage(

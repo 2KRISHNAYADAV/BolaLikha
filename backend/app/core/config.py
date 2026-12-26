@@ -6,7 +6,7 @@ never leaks into logs or tracebacks.
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -43,6 +43,13 @@ class Settings(BaseSettings):
     sarvam_timeout_seconds: float = 60.0
     sarvam_max_retries: int = 3
     sarvam_retry_base_seconds: float = 1.0
+
+    @field_validator("data_dir", mode="after")
+    @classmethod
+    def resolve_data_dir(cls, value: Path) -> Path:
+        # Resolve relative DATA_DIR (e.g. DATA_DIR=data in .env) against repo root
+        # so running uvicorn from backend/ and scripts from root share one folder.
+        return value if value.is_absolute() else (REPO_ROOT / value).resolve()
 
     @property
     def db_path(self) -> Path:

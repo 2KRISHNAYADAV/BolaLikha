@@ -77,6 +77,13 @@ export default function EvidenceDrawer({
     };
   }, [clipEnd, playingClip]);
 
+  useEffect(() => {
+    const el = audioRef.current;
+    return () => {
+      if (el) el.pause();
+    };
+  }, []);
+
   async function playSegment(full = false) {
     setAudioErr(null);
     const el = audioRef.current;
@@ -86,6 +93,16 @@ export default function EvidenceDrawer({
         el.pause();
         setPlayingClip(false);
         return;
+      }
+      if (el.readyState < 1) {
+        await new Promise<void>((resolve) => {
+          const onMeta = () => {
+            el.removeEventListener("loadedmetadata", onMeta);
+            resolve();
+          };
+          el.addEventListener("loadedmetadata", onMeta);
+          el.load();
+        });
       }
       el.currentTime = full ? 0 : clipStart;
       setPlayingClip(!full);

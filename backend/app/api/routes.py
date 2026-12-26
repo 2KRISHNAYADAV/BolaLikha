@@ -12,6 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import SessionStore, validate_session_id
 from app.core.freelook import build_free_look_letter
 from app.core.masking import mask_sensitive_text
+from app.core.numbers import extract_quantities
 from app.core.pipeline import run_claim_check_pipeline
 from app.models.schemas import (
     Claim,
@@ -251,14 +252,20 @@ def upload_document(
     for idx, upload in enumerate(files, start=1):
         ext = Path(upload.filename or "").suffix.lower()
         if ext not in ALLOWED_DOC_EXTS:
+            for p in saved_paths:
+                p.unlink(missing_ok=True)
             raise HTTPException(
                 status_code=400,
                 detail=f"Unsupported document format '{ext}'. Use PDF, JPG, JPEG, or PNG.",
             )
         raw = upload.file.read()
         if not raw:
+            for p in saved_paths:
+                p.unlink(missing_ok=True)
             raise HTTPException(status_code=400, detail=f"Uploaded file '{upload.filename}' is empty.")
         if len(raw) > max_bytes:
+            for p in saved_paths:
+                p.unlink(missing_ok=True)
             raise HTTPException(
                 status_code=413,
                 detail=f"File '{upload.filename}' exceeds {settings.max_upload_mb} MB limit.",
@@ -320,6 +327,7 @@ def update_claims(
     store: SessionStore = Depends(get_store),
 ) -> ClaimsResponse:
     session = _load_session_or_404(store, session_id)
+    prev_by_id = {c["id"]: c for c in (session.get("claims") or []) if isinstance(c, dict) and "id" in c}
     cleaned: list[Claim] = []
     for c in payload.claims:
         cid = c.id.strip() or f"c_{uuid.uuid4().hex[:8]}"
@@ -327,12 +335,26 @@ def update_claims(
         eng = mask_sensitive_text(c.text_english.strip() or orig)
         if not orig and not eng:
             continue
+        # Re-extract numbers whenever the user edits claim text or adds a new claim
+        # so stale numbers from before the edit never corrupt Python number checks.
+        prev = prev_by_id.get(cid)
+        text_changed = (
+            prev is None
+            or orig != prev.get("text_original", "")
+            or eng != prev.get("text_english", "")
+        )
+        numbers = (
+            list(dict.fromkeys(q.raw for q in extract_quantities(f"{orig} {eng}")))
+            if text_changed or not c.numbers
+            else c.numbers
+        )
         cleaned.append(
             c.model_copy(
                 update={
                     "id": cid,
                     "text_original": orig or eng,
                     "text_english": eng or orig,
+                    "numbers": numbers,
                 }
             )
         )

@@ -105,8 +105,10 @@ export default function App() {
         if (ev.data.size > 0) chunksRef.current.push(ev.data);
       };
       rec.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setAudioFile(new File([blob], "recording.webm", { type: "audio/webm" }));
+        const mime = rec.mimeType || "audio/webm";
+        const ext = mime.includes("mp4") ? ".mp4" : mime.includes("ogg") ? ".ogg" : ".webm";
+        const blob = new Blob(chunksRef.current, { type: mime });
+        setAudioFile(new File([blob], `recording${ext}`, { type: mime }));
         stream.getTracks().forEach((t) => t.stop());
       };
       mediaRef.current = rec;
@@ -415,8 +417,10 @@ export default function App() {
             </div>
           )}
 
-          <button className="btn-primary" disabled={!!loading} onClick={handleAudioSubmit}>
-            {hi ? "आगे बढ़ें" : "Extract Claims & Continue"}
+          <button className="btn-primary" disabled={!!loading || recording} onClick={handleAudioSubmit}>
+            {recording
+              ? (hi ? "पहले रिकॉर्डिंग रोकें" : "Stop recording first")
+              : (hi ? "आगे बढ़ें" : "Extract Claims & Continue")}
           </button>
         </section>
       )}
@@ -445,6 +449,9 @@ export default function App() {
           )}
           <button className="btn-primary" disabled={!!loading} onClick={handleDocSubmit}>
             {hi ? "कागज़ पढ़ें" : "Read Document"}
+          </button>
+          <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => setStep(2)}>
+            ← {hi ? "वापस जाएं" : "Back to Audio"}
           </button>
         </section>
       )}
@@ -506,6 +513,9 @@ export default function App() {
             </button>
             <button className="btn-primary" disabled={!!loading} onClick={handleConfirmAndCheck}>
               {hi ? "कागज़ से जाँच करें" : "Confirm & Check Against Paper"}
+            </button>
+            <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => setStep(3)}>
+              ← {hi ? "दस्तावेज़ बदलें" : "Back to Document"}
             </button>
           </div>
         </section>
