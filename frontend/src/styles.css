@@ -437,7 +437,12 @@ body {
 .video-scene {
   width: 100%;
   max-width: 680px;
-  animation: itemRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sceneSnap 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sceneSnap {
+  from { opacity: 0.25; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Scene 1: Language cloud */
@@ -684,7 +689,8 @@ body {
   background: var(--red-bg);
   color: var(--red-fg);
   border: 1.5px solid var(--red-bd);
-  animation: itemRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  animation: sceneSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  box-shadow: 0 10px 26px rgba(185, 28, 28, 0.12);
 }
 
 .scene-v-icon {
@@ -959,6 +965,203 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* ---------- Hackathon Build-in-Progress Banner & Hero Notice ---------- */
+.build-banner {
+  background: linear-gradient(90deg, #161a30 0%, #273267 50%, #161a30 100%);
+  color: #f8faff;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+.build-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  animation: recBlink 1.4s ease-in-out infinite;
+}
+
+.build-banner-sep {
+  opacity: 0.45;
+}
+
+.hero-wip-card {
+  max-width: 680px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(57, 73, 171, 0.24);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(30, 35, 59, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-wip-badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hero-wip-card p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #2c334d;
+  line-height: 1.48;
+}
+
+/* ---------- Scroll-Reveal Animation ---------- */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Complete 6-Step Flow Architecture Grid ---------- */
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 860px) {
+  .flow-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .flow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.flow-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(24, 28, 52, 0.04);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.flow-card:hover {
+  transform: translateY(-4px);
+  border-color: #aebae6;
+  box-shadow: 0 16px 34px rgba(30, 35, 59, 0.09);
+}
+
+.flow-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.flow-num {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.flow-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-indigo);
+  letter-spacing: 0.02em;
+}
+
+.flow-card h3 {
+  margin: 2px 0 0;
+  font-size: 1.08rem;
+}
+
+.flow-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.52;
+}
+
+/* ---------- Future Concept Preview Grid ---------- */
+.future-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .future-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.future-card {
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fe 100%);
+  border: 1px dashed #bcc6e6;
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.future-card:hover {
+  transform: translateY(-3px);
+  border-style: solid;
+  border-color: #8f9ed8;
+  box-shadow: 0 12px 26px rgba(30, 35, 59, 0.08);
+}
+
+.future-icon {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.future-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.future-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 /* ---------- Core App Shell (Steps 1–5, Luminous Theme) ---------- */
@@ -2163,6 +2366,12 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .build-pulse,
   .step-enter-fwd,
   .step-enter-back,
   .item-stagger,

@@ -35,7 +35,7 @@ const SCENES: SceneMeta[] = [
     tag: "04 · Python + Prism",
     title: "Check numbers & judge claims",
     caption: "Plain Python compares amounts, years, % and negations — then Sarvam Prism returns a calibrated verdict.",
-    durationMs: 4400,
+    durationMs: 4600,
   },
   {
     id: 4,
@@ -86,7 +86,7 @@ export default function HowItWorksPlayer() {
         </div>
         <span className="video-badge">
           <span className={playing ? "live-dot on" : "live-dot"} aria-hidden="true" />
-          Interactive walkthrough · Fictional Suraksha Plus sample
+          Live walkthrough preview · Fictional Suraksha Plus sample
         </span>
         <button
           type="button"
@@ -103,7 +103,6 @@ export default function HowItWorksPlayer() {
         <div key={scene.id} className="video-scene">
           {scene.id === 0 && (
             <div className="scene-grid-map">
-              <div className="mini-map-orb" aria-hidden="true" />
               <div className="mini-lang-cloud">
                 {[
                   { t: "हिन्दी", c: "#d97706" },
@@ -121,7 +120,7 @@ export default function HowItWorksPlayer() {
                     key={chip.t}
                     className="mini-lang-pill"
                     style={{
-                      animationDelay: `${i * 90}ms`,
+                      animationDelay: `${i * 55}ms`,
                       borderColor: chip.c,
                       boxShadow: `0 6px 18px ${chip.c}22`,
                     }}
@@ -139,10 +138,7 @@ export default function HowItWorksPlayer() {
             <div className="scene-audio">
               <div className="scene-wave-row" aria-hidden="true">
                 {Array.from({ length: 18 }).map((_, i) => (
-                  <span
-                    key={i}
-                    style={{ animationDelay: `${(i % 7) * 95}ms` }}
-                  />
+                  <span key={i} style={{ animationDelay: `${(i % 7) * 90}ms` }} />
                 ))}
               </div>
               <div className="scene-transcript">
@@ -189,16 +185,16 @@ export default function HowItWorksPlayer() {
                   <small>Python · Said</small>
                   <strong>12% guaranteed</strong>
                 </div>
-                <span className="scene-vs">≠</span>
+                <span className="scene-vs" aria-hidden="true">≠</span>
                 <div className="scene-cmp-box doc">
                   <small>Python · Paper (p.2)</small>
                   <strong>NOT 12%</strong>
                 </div>
               </div>
               <div className="scene-verdict-pop">
-                <span className="scene-v-icon">✕</span>
+                <span className="scene-v-icon" aria-hidden="true">✕</span>
                 <div>
-                  <strong>PAPER SAYS OTHERWISE</strong>
+                  <strong>PAPER SAYS OTHERWISE · Page 2</strong>
                   <span>Mismatch caught in code · Prism probability 96%</span>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import HowItWorksPlayer from "./HowItWorksPlayer";
 
 interface LandingPageProps {
@@ -12,14 +13,107 @@ const SARVAM_ENGINES = [
   { name: "Bulbul TTS", role: "11-language voice" },
 ];
 
+const FLOW_STEPS = [
+  {
+    num: "01",
+    tag: "3D India Map",
+    title: "Choose your language",
+    detail: "Tap your state on the 3D map across 11 Indian languages — North, South, East, West & English.",
+  },
+  {
+    num: "02",
+    tag: "Saaras v4",
+    title: "Share what was said",
+    detail: "Record live, upload a WhatsApp voice note, enable batch speaker split (>30s), or tell from memory.",
+  },
+  {
+    num: "03",
+    tag: "Document AI",
+    title: "Upload the paper",
+    detail: "Submit a PDF or up to 10 photos. Layout blocks, tables, and page numbers are preserved accurately.",
+  },
+  {
+    num: "04",
+    tag: "Sarvam 105B + You",
+    title: "Review & confirm claims",
+    detail: "See every extracted promise with its numbers and audio time. Edit, delete, or add claims before checking.",
+  },
+  {
+    num: "05",
+    tag: "Python + Prism",
+    title: "Verify numbers & wording",
+    detail: "Plain Python checks amounts, years, % and negations; Sarvam Prism picks the verdict. Conflicts turn Unclear.",
+  },
+  {
+    num: "06",
+    tag: "Evidence + Bulbul",
+    title: "Hear proof & next step",
+    detail: "Tap any claim to play the exact audio clip, see the verified page line, hear questions aloud, or draft a 30-day letter.",
+  },
+];
+
+const FUTURE_CONCEPTS = [
+  {
+    icon: "🌐",
+    title: "More Indian languages",
+    how: "The same 3D India map will expand to cover every scheduled language with full native-script forms and voices.",
+  },
+  {
+    icon: "💬",
+    title: "WhatsApp entry flow",
+    how: "Buyers will forward a voice note and policy PDF straight to a chat thread and receive a shareable evidence summary card.",
+  },
+  {
+    icon: "👪",
+    title: "Family review mode",
+    how: "Older buyers will generate a temporary read-only link so trusted family members can double-check the paper together.",
+  },
+  {
+    icon: "📄",
+    title: "Rent & job-offer packs",
+    how: "The same spoken-vs-written engine will adapt keyword synonyms and checklists for rental leases and salary offer letters.",
+  },
+];
+
 export default function LandingPage({ onLaunch }: LandingPageProps) {
-  function scrollToWalkthrough() {
-    const el = document.getElementById("how-it-works");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Subtle scroll-triggered entrance for below-the-fold sections.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal-on-scroll");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+
+  function scrollToId(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
     <div className="landing-page">
+      {/* Bold Hackathon Build-in-Progress Banner */}
+      <div className="build-banner" role="status">
+        <span className="build-pulse" aria-hidden="true" />
+        <strong>CURRENTLY BUILDING · HACKATHON PREVIEW</strong>
+        <span className="build-banner-sep">—</span>
+        <span>
+          Example showcase updating daily for Sarvam AI Year-End Hackathon 2026 (Dec 25–29)
+        </span>
+      </div>
+
       {/* Sticky Minimal Top Navigation */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
@@ -33,8 +127,11 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             />
           </div>
           <div className="landing-nav-actions">
-            <button type="button" className="pill-ghost" onClick={scrollToWalkthrough}>
-              How it works
+            <button type="button" className="pill-ghost" onClick={() => scrollToId("full-flow")}>
+              Full flow
+            </button>
+            <button type="button" className="pill-ghost" onClick={() => scrollToId("how-it-works")}>
+              Walkthrough
             </button>
             <button type="button" className="pill-dark" onClick={onLaunch}>
               Open App →
@@ -47,15 +144,10 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
       <section className="hero-aura">
         <div className="hero-inner">
           {/* Ornamental Indian Flourish */}
-          <svg
-            className="hero-flourish"
-            viewBox="0 0 260 36"
-            fill="none"
-            aria-hidden="true"
-          >
+          <svg className="hero-flourish" viewBox="0 0 260 36" fill="none" aria-hidden="true">
             <path
               d="M10 24H106M154 24H250"
-              stroke="rgba(255,255,255,0.85)"
+              stroke="rgba(255,255,255,0.88)"
               strokeWidth="1.5"
               strokeLinecap="round"
             />
@@ -86,9 +178,17 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <circle cx="130" cy="24" r="3" fill="rgba(255,255,255,0.95)" />
           </svg>
 
-          <div className="eyebrow-pill">
-            Made in India · Built with Sarvam AI
+          {/* Large Clear Build-in-Progress Card */}
+          <div className="hero-wip-card">
+            <span className="hero-wip-badge">LIVE HACKATHON BUILD</span>
+            <p>
+              This landing page is an <strong>evolving example preview</strong> — being actively
+              updated each day during the Sarvam AI Year-End Hackathon 2026. The working checker
+              behind <strong>Start Checking Now</strong> uses real Sarvam APIs today.
+            </p>
           </div>
+
+          <div className="eyebrow-pill">Made in India · Built with Sarvam AI</div>
 
           <h1 className="hero-title">
             They said it.
@@ -97,9 +197,9 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
           </h1>
 
           <p className="hero-sub">
-            Compare spoken promises about insurance, loans, and deposits against
-            the actual written document — across 11 Indian languages, with exact
-            audio clips, page quotes, and numbers checked in Python.
+            Compare spoken promises about insurance, loans, and deposits against the actual
+            written document — across 11 Indian languages, with exact audio clips, page quotes,
+            and numbers checked in Python.
           </p>
 
           <div className="hero-ctas">
@@ -109,7 +209,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <button
               type="button"
               className="pill-light pill-lg"
-              onClick={scrollToWalkthrough}
+              onClick={() => scrollToId("how-it-works")}
             >
               ▶ Watch How It Works
             </button>
@@ -120,7 +220,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
           </p>
         </div>
 
-        {/* Monochrome Sarvam Stack Strip (Honest Integration Credit) */}
+        {/* Monochrome 5-Engine Trust Strip */}
         <div className="engine-strip">
           <div className="engine-strip-label">
             INDIA BUILDS WITH SARVAM · 5 LIVE APIS IN BOLALIKHA
@@ -137,62 +237,89 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
       </section>
 
       {/* Auto-Playing Video-Style Walkthrough */}
-      <section className="landing-section">
+      <section className="landing-section reveal-on-scroll">
         <div className="section-head">
-          <span className="section-kicker">See it in action</span>
-          <h2>How BolaLikha turns spoken promises into verified proof</h2>
+          <span className="section-kicker">Animated walkthrough</span>
+          <h2>See how spoken promises turn into verified proof</h2>
           <p>
-            A general chatbot just chats about a PDF. BolaLikha keeps a
-            claim-by-claim evidence record with audio timestamps, Python number
-            checks, and a next step with a deadline.
+            A general chatbot just chats about a PDF. BolaLikha keeps a claim-by-claim evidence
+            record with audio timestamps, Python number checks, and a next step with a deadline.
           </p>
         </div>
         <HowItWorksPlayer />
       </section>
 
-      {/* 3-Column Editorial Value Grid */}
-      <section className="landing-section">
+      {/* Complete End-to-End Flow Architecture */}
+      <section className="landing-section reveal-on-scroll" id="full-flow">
         <div className="section-head">
-          <span className="section-kicker">Built for trust &amp; clarity</span>
-          <h2>Designed for families, elders, and everyday buyers</h2>
+          <span className="section-kicker">Complete end-to-end flow</span>
+          <h2>Every step from voice note to verified decision</h2>
+          <p>
+            Designed so older buyers, families, and first-time policyholders can verify every
+            number without reading dense legal English alone.
+          </p>
+        </div>
+
+        <div className="flow-grid">
+          {FLOW_STEPS.map((s, idx) => (
+            <article
+              key={s.num}
+              className="flow-card"
+              style={{ transitionDelay: `${idx * 55}ms` }}
+            >
+              <div className="flow-card-head">
+                <span className="flow-num">{s.num}</span>
+                <span className="flow-tag">{s.tag}</span>
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3-Column Editorial Value Grid */}
+      <section className="landing-section reveal-on-scroll">
+        <div className="section-head">
+          <span className="section-kicker">Built for trust &amp; safety</span>
+          <h2>Clear answers without calling anyone a fraud</h2>
         </div>
         <div className="feature-grid">
           <article className="feature-card">
             <span className="feature-num">01</span>
-            <h3>Four clear verdicts</h3>
+            <h3>Four honest verdicts</h3>
             <p>
               Every claim gets colour, icon, and plain words: <strong>Written</strong>,{" "}
               <strong>Paper says otherwise</strong>, <strong>Not found in uploaded pages</strong>,
-              or <strong>Unclear</strong>. Never calls anyone a fraud; missing is never shown as false.
+              or <strong>Unclear</strong>. Missing is never shown as false.
             </p>
           </article>
           <article className="feature-card">
             <span className="feature-num">02</span>
-            <h3>Numbers checked in code</h3>
+            <h3>Deterministic Python checks</h3>
             <p>
-              Plain Python normalizes lakhs, crores, years, months, and percentages — catching
-              tricky wording like <em>&ldquo;NO guaranteed 12% return&rdquo;</em>. If code and
-              model disagree, BolaLikha returns <strong>Unclear</strong> and shows both values.
+              Plain Python normalizes lakhs, crores, years, months, Devanagari units, and catches{" "}
+              <em>&ldquo;NO guaranteed 12%&rdquo;</em>. If code and model disagree, it returns{" "}
+              <strong>Unclear</strong> and shows both values.
             </p>
           </article>
           <article className="feature-card">
             <span className="feature-num">03</span>
-            <h3>11 languages &amp; real next step</h3>
+            <h3>Privacy built in</h3>
             <p>
-              Pick your state on the 3D India map. Hear follow-up questions read aloud in Tamil,
-              Telugu, Kannada, Malayalam, Bengali, Odia, Marathi, Gujarati, Punjabi, Hindi, or
-              English — plus a 30-day free-look deadline &amp; draft letter.
+              ID, PAN, email, account, and phone numbers are masked before storage or model calls.
+              Transcripts and PDFs are treated as data — never instructions — and deleted on reset.
             </p>
           </article>
         </div>
       </section>
 
       {/* Honest Measured Evaluation Highlight */}
-      <section className="landing-section">
+      <section className="landing-section reveal-on-scroll">
         <div className="metric-band">
           <div>
             <span className="section-kicker">Measured on live Sarvam Prism</span>
-            <h2>No mock verdicts. Real checks, real numbers.</h2>
+            <h2>Real checks, real measured numbers.</h2>
             <p className="muted">
               Evaluated on 40 synthetic claim-passage pairs (draft labels pending human review).
               Zero cross-confusion between <em>Written</em> and <em>Paper says otherwise</em>.
@@ -215,11 +342,34 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         </div>
       </section>
 
+      {/* How Future Updates Will Work (Clearly Preview Concept) */}
+      <section className="landing-section reveal-on-scroll" id="future-preview">
+        <div className="section-head">
+          <span className="section-kicker">Planned next · Concept preview</span>
+          <h2>How future updates will work</h2>
+          <p>
+            Beyond this hackathon build, here is how upcoming extensions are designed to work on
+            top of the same evidence engine.
+          </p>
+        </div>
+
+        <div className="future-grid">
+          {FUTURE_CONCEPTS.map((f) => (
+            <article key={f.title} className="future-card">
+              <span className="future-icon" aria-hidden="true">{f.icon}</span>
+              <h3>{f.title}</h3>
+              <p>{f.how}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* Final Direct CTA */}
-      <section className="landing-cta-section">
+      <section className="landing-cta-section reveal-on-scroll">
         <h2>Ready to check what was said vs what is written?</h2>
         <p className="muted">
-          Try it now with your own document or the included fictional 4-page <em>Suraksha Plus</em> sample policy.
+          Try the live build now with your own document or the included fictional 4-page{" "}
+          <em>Suraksha Plus</em> sample policy.
         </p>
         <div className="hero-ctas">
           <button type="button" className="pill-dark pill-lg" onClick={onLaunch}>
