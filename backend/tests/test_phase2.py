@@ -244,17 +244,7 @@ def test_api_routes_memory_flow_permissions_and_cleanup(tmp_path: Path) -> None:
         assert rep["verdicts"][0]["evidence"]["verified_in_document"] is True
         assert "not legal or financial advice" in rep["disclaimer"]
 
-        # 6. Phase 4 stubs return honest 501 (never fake audio/letter)
-        assert client.post(f"/api/sessions/{sid}/speak", json={"text": "नमस्ते"}).status_code == 501
-        assert (
-            client.post(
-                f"/api/sessions/{sid}/letter",
-                json={"policy_type": "life", "document_received_date": "2026-12-10"},
-            ).status_code
-            == 501
-        )
-
-        # 7. Delete session
+        # 6. Delete session
         assert client.delete(f"/api/sessions/{sid}").status_code == 200
         assert client.get(f"/api/sessions/{sid}").status_code == 404
     finally:

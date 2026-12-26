@@ -99,6 +99,28 @@ export interface ReportResponse {
   questions: SellerQuestion[];
 }
 
+export interface LetterRequest {
+  policy_type: "life" | "health";
+  document_received_date: string;
+  policyholder_name: string;
+  policy_number: string;
+  insurer_name: string;
+  reason: string;
+}
+
+export interface LetterResponse {
+  document_received_date: string;
+  free_look_deadline: string;
+  days_remaining: number;
+  within_window: boolean;
+  letter_text: string;
+  disclaimer: string;
+}
+
+export function audioStreamUrl(sessionId: string): string {
+  return `/api/sessions/${sessionId}/audio/stream`;
+}
+
 async function parseError(resp: Response): Promise<string> {
   try {
     const data = await resp.json();
@@ -175,6 +197,33 @@ export async function updateClaims(sessionId: string, claims: Claim[]): Promise<
 export async function runCheck(sessionId: string): Promise<ReportResponse> {
   const resp = await fetch(`/api/sessions/${sessionId}/check`, {
     method: "POST",
+  });
+  if (!resp.ok) throw new Error(await parseError(resp));
+  return resp.json();
+}
+
+export async function speakText(
+  sessionId: string,
+  text: string,
+  languageCode = "hi-IN"
+): Promise<Blob> {
+  const resp = await fetch(`/api/sessions/${sessionId}/speak`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language_code: languageCode }),
+  });
+  if (!resp.ok) throw new Error(await parseError(resp));
+  return resp.blob();
+}
+
+export async function draftLetter(
+  sessionId: string,
+  payload: LetterRequest
+): Promise<LetterResponse> {
+  const resp = await fetch(`/api/sessions/${sessionId}/letter`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
   if (!resp.ok) throw new Error(await parseError(resp));
   return resp.json();

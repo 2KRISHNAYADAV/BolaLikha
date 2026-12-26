@@ -5,11 +5,12 @@ from typing import Any
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
 from app.core.db import SessionStore, validate_session_id
+from app.core.freelook import build_free_look_letter
 from app.core.masking import mask_sensitive_text
 from app.core.pipeline import run_claim_check_pipeline
 from app.models.schemas import (
@@ -19,12 +20,15 @@ from app.models.schemas import (
     ClaimsUpdateRequest,
     LanguageCode,
     LetterRequest,
+    LetterResponse,
     ParsedDocument,
     ReportResponse,
     SessionResponse,
     SpeakRequest,
     TranscriptResult,
+    VerdictItem,
 )
+from app.sarvam.bulbul import BulbulTTSClient
 from app.sarvam.chat import SarvamChatClient
 from app.sarvam.doc_ai import DocumentAIClient
 from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
@@ -405,26 +409,48 @@ def get_report(session_id: str, store: SessionStore = Depends(get_store)) -> Rep
 def speak_text(
     session_id: str,
     payload: SpeakRequest,
+    settings: Settings = Depends(get_settings),
     store: SessionStore = Depends(get_store),
-) -> None:
+) -> Response:
     _load_session_or_404(store, session_id)
-    raise HTTPException(
-        status_code=501,
-        detail="Hindi read-aloud via Bulbul TTS is implemented in Phase 4.",
-    )
+    cleaned = mask_sensitive_text(payload.text.strip())
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Text to speak cannot be empty.")
+
+    try:
+        with _make_sarvam_http(settings) as http:
+            tts = BulbulTTSClient(
+                http,
+                model=settings.sarvam_tts_model,
+                speaker=settings.sarvam_tts_speaker,
+            )
+            audio_bytes, media_type = tts.synthesize(
+                cleaned,
+                language_code=payload.language_code,
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    return Response(content=audio_bytes, media_type=media_type)
 
 
-@router.post("/sessions/{session_id}/letter")
+@router.post("/sessions/{session_id}/letter", response_model=LetterResponse)
 def draft_letter(
     session_id: str,
     payload: LetterRequest,
     store: SessionStore = Depends(get_store),
-) -> None:
-    _load_session_or_404(store, session_id)
-    raise HTTPException(
-        status_code=501,
-        detail="30-day free-look deadline and cancellation letter are implemented in Phase 4.",
-    )
+) -> LetterResponse:
+    session = _load_session_or_404(store, session_id)
+    raw_report = session.get("report") or {}
+    verdicts = [VerdictItem.model_validate(v) for v in (raw_report.get("verdicts") or [])]
+    try:
+        return build_free_look_letter(payload, verdicts=verdicts)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.delete("/sessions/{session_id}")

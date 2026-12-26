@@ -1,0 +1,273 @@
+import { useEffect, useRef, useState } from "react";
+import { SellerQuestion, VerdictItem, VerdictLabel, audioStreamUrl } from "../api/client";
+
+interface EvidenceDrawerProps {
+  sessionId: string;
+  item: VerdictItem;
+  audioAvailable: boolean;
+  hi: boolean;
+  relatedQuestion?: SellerQuestion;
+  onPlayQuestion: (text: string, key: string) => void;
+  speakingKey: string | null;
+  onClose: () => void;
+}
+
+const VERDICT_META: Record<VerdictLabel, { icon: string; labelEn: string; labelHi: string; cls: string }> = {
+  written: { icon: "✓", labelEn: "WRITTEN", labelHi: "कागज़ में लिखा है", cls: "verdict-green" },
+  contradicted: { icon: "✕", labelEn: "PAPER SAYS OTHERWISE", labelHi: "कागज़ अलग बात कहता है", cls: "verdict-red" },
+  not_found: { icon: "?", labelEn: "NOT FOUND IN UPLOADED PAGES", labelHi: "अपलोड पन्नों में नहीं मिला", cls: "verdict-amber" },
+  unclear: { icon: "!", labelEn: "UNCLEAR", labelHi: "स्पष्ट नहीं है", cls: "verdict-grey" },
+};
+
+function cleanPassageHtml(raw: string): string {
+  return raw
+    .replace(/<\/tr>/gi, "\n")
+    .replace(/<\/t[dh]>/gi, "  |  ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s*\|\s*\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
+
+export default function EvidenceDrawer({
+  sessionId,
+  item,
+  audioAvailable,
+  hi,
+  relatedQuestion,
+  onPlayQuestion,
+  speakingKey,
+  onClose,
+}: EvidenceDrawerProps) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingClip, setPlayingClip] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioErr, setAudioErr] = useState<string | null>(null);
+
+  const meta = VERDICT_META[item.verdict];
+  const hasSlice = item.audio_start !== null && item.audio_end !== null && item.audio_end > item.audio_start;
+  const clipStart = hasSlice ? Math.max(0, (item.audio_start ?? 0) - 0.15) : 0;
+  const clipEnd = hasSlice ? (item.audio_end ?? 0) + 0.25 : null;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    const onTime = () => {
+      setAudioTime(el.currentTime);
+      if (clipEnd !== null && playingClip && el.currentTime >= clipEnd) {
+        el.pause();
+        setPlayingClip(false);
+      }
+    };
+    const onEnded = () => setPlayingClip(false);
+    el.addEventListener("timeupdate", onTime);
+    el.addEventListener("ended", onEnded);
+    return () => {
+      el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("ended", onEnded);
+    };
+  }, [clipEnd, playingClip]);
+
+  async function playSegment(full = false) {
+    setAudioErr(null);
+    const el = audioRef.current;
+    if (!el) return;
+    try {
+      if (playingClip) {
+        el.pause();
+        setPlayingClip(false);
+        return;
+      }
+      el.currentTime = full ? 0 : clipStart;
+      setPlayingClip(!full);
+      await el.play();
+    } catch {
+      setPlayingClip(false);
+      setAudioErr(hi ? "ऑडियो चलाने में समस्या आई।" : "Could not play audio segment.");
+    }
+  }
+
+  return (
+    <div className="drawer-backdrop" onClick={onClose} role="presentation">
+      <div
+        className="drawer-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="evidence-drawer-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={`drawer-header ${meta.cls}`}>
+          <div>
+            <div className="verdict-pill" id="evidence-drawer-title">
+              <span aria-hidden="true">{meta.icon}</span>{" "}
+              <strong>{hi ? meta.labelHi : meta.labelEn}</strong>
+            </div>
+            <p className="drawer-subtitle">{item.reason}</p>
+          </div>
+          <button className="drawer-close" onClick={onClose} aria-label={hi ? "बंद करें" : "Close"}>
+            ✕
+          </button>
+        </div>
+
+        <div className="drawer-body">
+          {/* 1. What was SAID */}
+          <section className="ev-section">
+            <div className="ev-section-head">
+              <h3>{hi ? "क्या कहा गया (Said)" : "What was said"}</h3>
+              <span className="badge">
+                {item.source === "memory"
+                  ? hi ? "आपकी याददाश्त" : "Your recollection"
+                  : hi ? "रिकॉर्डिंग" : "Recording"}
+              </span>
+            </div>
+            <p className="ev-said-quote">“{item.claim_text_original}”</p>
+            {item.claim_text_english && item.claim_text_english !== item.claim_text_original && (
+              <p className="muted">{item.claim_text_english}</p>
+            )}
+
+            {audioAvailable ? (
+              <div className="audio-player-box">
+                <audio ref={audioRef} src={audioStreamUrl(sessionId)} preload="metadata" />
+                <div className="audio-btn-row">
+                  {hasSlice ? (
+                    <button className="btn-primary btn-play" type="button" onClick={() => playSegment(false)}>
+                      {playingClip
+                        ? (hi ? "रोकें ⏸" : "Pause segment ⏸")
+                        : `▶ ${hi ? "विक्रेता का वाक्य सुनें" : "Play seller's sentence"} (${item.audio_start!.toFixed(1)}s–${item.audio_end!.toFixed(1)}s)`}
+                    </button>
+                  ) : (
+                    <button className="btn-secondary btn-play" type="button" onClick={() => playSegment(true)}>
+                      ▶ {hi ? "पूरी रिकॉर्डिंग सुनें" : "Play full recording"}
+                    </button>
+                  )}
+                </div>
+                {hasSlice && (
+                  <p className="meta-small muted">
+                    {hi ? "वर्तमान समय" : "Current position"}: {audioTime.toFixed(1)}s
+                  </p>
+                )}
+                {audioErr && <p className="meta-small text-red">{audioErr}</p>}
+              </div>
+            ) : (
+              <p className="meta-small muted">
+                {hi
+                  ? "कोई ऑडियो उपलब्ध नहीं — यह दावा आपकी याददाश्त से लिया गया है।"
+                  : "No audio stored — this claim came from your written recollection."}
+              </p>
+            )}
+          </section>
+
+          {/* 2. What is WRITTEN */}
+          <section className="ev-section">
+            <div className="ev-section-head">
+              <h3>{hi ? "कागज़ क्या कहता है (Written)" : "What the paper says"}</h3>
+              {item.evidence && (
+                <span className="page-pill">Page {item.evidence.page_num}</span>
+              )}
+            </div>
+
+            {item.evidence ? (
+              <blockquote className={`ev-doc-quote ${meta.cls}`}>
+                <p>“{item.evidence.quote}”</p>
+                {item.evidence.verified_in_document && (
+                  <span className="verified-tag">
+                    ✓ {hi ? "पन्ने में अक्षरशः सत्यापित" : "Verified verbatim on page"} {item.evidence.page_num}
+                  </span>
+                )}
+              </blockquote>
+            ) : (
+              <p className="muted">
+                {item.verdict === "not_found"
+                  ? (hi
+                      ? "अपलोड किए गए पन्नों में यह दावा नहीं मिला। 'नहीं मिला' का मतलब 'झूठा' नहीं है।"
+                      : "This claim was not found in the uploaded pages. Not found does not mean false.")
+                  : (hi
+                      ? "सत्यापित उद्धरण उपलब्ध नहीं है। नीचे सबसे मिलते-जुलते अंश देखें।"
+                      : "No single verbatim line was verified. Inspect the closest passages below.")}
+              </p>
+            )}
+          </section>
+
+          {/* 3. Deterministic Python Number Check */}
+          {item.number_check && item.number_check.status !== "not_applicable" && (
+            <section className="ev-section">
+              <div className="ev-section-head">
+                <h3>{hi ? "पायथन नंबर जाँच" : "Number check (Python)"}</h3>
+                <span className={`num-badge num-${item.number_check.status}`}>
+                  {item.number_check.status.toUpperCase()}
+                </span>
+              </div>
+              <div className="compare-grid">
+                <div className="compare-box">
+                  <span className="meta-small muted">{hi ? "कहा गया" : "Said"}</span>
+                  <strong>{item.number_check.claim_values.join(", ") || "—"}</strong>
+                </div>
+                <div className="compare-box">
+                  <span className="meta-small muted">{hi ? "कागज़ में" : "Document"}</span>
+                  <strong>{item.number_check.passage_values.join(", ") || "—"}</strong>
+                </div>
+              </div>
+              <p className="meta-small muted">{item.number_check.note}</p>
+            </section>
+          )}
+
+          {/* 4. Transparency: Model Probability + Related Passages */}
+          {item.probability !== null && (
+            <p className="meta-small muted">
+              {hi ? "मॉडल विश्वास (Sarvam Prism)" : "Model probability (Sarvam Prism)"}:{" "}
+              <strong>{Math.round(item.probability * 100)}%</strong>
+            </p>
+          )}
+
+          {relatedQuestion && (
+            <section className="ev-section ev-question-box">
+              <h3>{hi ? "यह सवाल पूछें" : "Question to ask the seller"}</h3>
+              <p><strong>{relatedQuestion.question_hindi}</strong></p>
+              <p className="muted">{relatedQuestion.question_english}</p>
+              <button
+                className="btn-secondary"
+                type="button"
+                disabled={speakingKey === `drawer_${item.claim_id}`}
+                onClick={() => onPlayQuestion(relatedQuestion.question_hindi, `drawer_${item.claim_id}`)}
+              >
+                {speakingKey === `drawer_${item.claim_id}`
+                  ? (hi ? "आवाज़ बन रही है..." : "Loading Hindi audio...")
+                  : (hi ? "🔊 हिन्दी में सुनें" : "🔊 Read aloud in Hindi")}
+              </button>
+            </section>
+          )}
+
+          {item.top_passages.length > 0 && (
+            <details className="transcript-box">
+              <summary>
+                {hi
+                  ? `सबसे मिलते-जुलते अंश देखें (${item.top_passages.length})`
+                  : `View top ${item.top_passages.length} matching passage(s)`}
+              </summary>
+              <div className="stack passage-list">
+                {item.top_passages.map((p) => (
+                  <div key={p.id} className="passage-item">
+                    <div className="ev-section-head">
+                      <span className="page-pill">Page {p.page_num}</span>
+                      <span className="meta-small muted">score {p.score.toFixed(1)}</span>
+                    </div>
+                    <pre className="passage-pre">{cleanPassageHtml(p.text)}</pre>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

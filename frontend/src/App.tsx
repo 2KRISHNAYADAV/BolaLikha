@@ -1,17 +1,21 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Claim,
   ClaimType,
   LanguageCode,
   ReportResponse,
+  VerdictItem,
   VerdictLabel,
   createSession,
   deleteSession,
   runCheck,
+  speakText,
   updateClaims,
   uploadAudio,
   uploadDocument,
 } from "./api/client";
+import EvidenceDrawer from "./components/EvidenceDrawer";
+import FreeLookPanel from "./components/FreeLookPanel";
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -32,6 +36,11 @@ const VERDICT_META: Record<VerdictLabel, { icon: string; labelEn: string; labelH
   unclear: { icon: "!", labelEn: "UNCLEAR", labelHi: "स्पष्ट नहीं है", cls: "verdict-grey" },
 };
 
+const STEP_LABELS = {
+  en: ["Language", "Said", "Paper", "Confirm", "Report"],
+  hi: ["भाषा", "कहा गया", "कागज़", "पुष्टि", "रिपोर्ट"],
+};
+
 export default function App() {
   const [step, setStep] = useState<Step>(1);
   const [lang, setLang] = useState<LanguageCode>("hi");
@@ -45,13 +54,26 @@ export default function App() {
   const [transcript, setTranscript] = useState<string | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [report, setReport] = useState<ReportResponse | null>(null);
+  const [selectedVerdict, setSelectedVerdict] = useState<VerdictItem | null>(null);
+  const [showFreeLook, setShowFreeLook] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [ttsError, setTtsError] = useState<string | null>(null);
+
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
+  const ttsUrlRef = useRef<string | null>(null);
 
   const hi = lang === "hi";
+
+  useEffect(() => {
+    return () => {
+      if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
+    };
+  }, []);
 
   async function handleStart(chosenLang: LanguageCode) {
     setError(null);
@@ -112,7 +134,7 @@ export default function App() {
       return;
     }
 
-    setLoading(hi ? "ऑडियो सुना और समझा जा रहा है..." : "Transcribing and extracting claims...");
+    setLoading(hi ? "ऑडियो सुना और दावे निकाले जा रहे हैं..." : "Transcribing and extracting claims...");
     try {
       const res = await uploadAudio(sessionId, {
         file: audioMode === "upload" ? audioFile ?? undefined : undefined,
@@ -181,11 +203,12 @@ export default function App() {
       setError(hi ? "कम से कम एक दावा जोड़ें।" : "Please keep or add at least one claim.");
       return;
     }
-    setLoading(hi ? "कागज़ से मिलान हो रहा है..." : "Checking each claim against the document...");
+    setLoading(hi ? "नंबर और कागज़ से मिलान हो रहा है..." : "Checking numbers and evidence against the paper...");
     try {
       await updateClaims(sessionId, valid);
       const rep = await runCheck(sessionId);
       setReport(rep);
+      setSelectedVerdict(null);
       setStep(5);
     } catch (e) {
       setError((e as Error).message);
@@ -194,13 +217,41 @@ export default function App() {
     }
   }
 
+  async function handlePlayHindi(text: string, key: string) {
+    if (!sessionId) return;
+    setTtsError(null);
+    setSpeakingKey(key);
+    try {
+      const blob = await speakText(sessionId, text, "hi-IN");
+      if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
+      const url = URL.createObjectURL(blob);
+      ttsUrlRef.current = url;
+      const audio = ttsAudioRef.current ?? new Audio();
+      ttsAudioRef.current = audio;
+      audio.src = url;
+      audio.onended = () => setSpeakingKey(null);
+      await audio.play();
+    } catch (e) {
+      setSpeakingKey(null);
+      setTtsError((e as Error).message);
+    }
+  }
+
   async function handleResetAndDelete() {
     setError(null);
+    setTtsError(null);
+    if (ttsAudioRef.current) {
+      ttsAudioRef.current.pause();
+    }
+    if (ttsUrlRef.current) {
+      URL.revokeObjectURL(ttsUrlRef.current);
+      ttsUrlRef.current = null;
+    }
     if (sessionId) {
       try {
         await deleteSession(sessionId);
       } catch {
-        // Ignore if already deleted
+        // Already removed or unreachable
       }
     }
     setSessionId(null);
@@ -211,15 +262,29 @@ export default function App() {
     setTranscript(null);
     setClaims([]);
     setReport(null);
+    setSelectedVerdict(null);
+    setShowFreeLook(false);
+    setSpeakingKey(null);
     setStep(1);
   }
+
+  const counts = report
+    ? {
+        written: report.verdicts.filter((v) => v.verdict === "written").length,
+        contradicted: report.verdicts.filter((v) => v.verdict === "contradicted").length,
+        not_found: report.verdicts.filter((v) => v.verdict === "not_found").length,
+        unclear: report.verdicts.filter((v) => v.verdict === "unclear").length,
+      }
+    : null;
 
   return (
     <div className="shell">
       <header className="topbar">
         <div>
           <h1>BolaLikha</h1>
-          <p className="tagline">{hi ? "जो कहा गया, क्या वह कागज़ में लिखा है?" : "They said it. Is it written?"}</p>
+          <p className="tagline">
+            {hi ? "जो कहा गया, क्या वह कागज़ में लिखा है?" : "They said it. Is it written?"}
+          </p>
         </div>
         {sessionId && (
           <button className="btn-ghost" onClick={handleResetAndDelete}>
@@ -228,13 +293,17 @@ export default function App() {
         )}
       </header>
 
-      <div className="progress" aria-label="Progress">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <span key={n} className={n <= step ? "dot active" : "dot"}>
-            {n}
-          </span>
-        ))}
-      </div>
+      <nav className="progress" aria-label="Progress">
+        {STEP_LABELS[lang].map((label, idx) => {
+          const n = idx + 1;
+          return (
+            <div key={label} className={n <= step ? "step-pill active" : "step-pill"}>
+              <span className="step-num">{n}</span>
+              <span className="step-txt">{label}</span>
+            </div>
+          );
+        })}
+      </nav>
 
       {error && (
         <div className="banner banner-error" role="alert">
@@ -248,10 +317,10 @@ export default function App() {
       )}
 
       {step === 1 && (
-        <section className="card">
+        <section className="card hero-card">
           <h2>Choose language / भाषा चुनें</h2>
           <p className="muted">
-            Check spoken promises about insurance, loans, or deposits against the written paper.
+            Check spoken promises about insurance, loans, or deposits against the written paper — with exact audio and page evidence.
           </p>
           <div className="stack">
             <button className="btn-primary" disabled={!!loading} onClick={() => handleStart("hi")}>
@@ -298,7 +367,9 @@ export default function App() {
               </label>
 
               <button className="btn-secondary" type="button" onClick={toggleRecording}>
-                {recording ? (hi ? "रिकॉर्डिंग रोकें ■" : "Stop Recording ■") : (hi ? "अभी रिकॉर्ड करें ●" : "Record Audio ●")}
+                {recording
+                  ? (hi ? "रिकॉर्डिंग रोकें ■" : "Stop Recording ■")
+                  : (hi ? "अभी रिकॉर्ड करें ●" : "Record Audio ●")}
               </button>
 
               <label className="file-box">
@@ -328,7 +399,7 @@ export default function App() {
             <div className="stack">
               <p className="muted">
                 {hi
-                  ? "यह आपकी याददाश्त के रूप में चिह्नित रहेगा।"
+                  ? "यह आपकी याददाश्त के रूप में स्पष्ट चिह्नित रहेगा।"
                   : "This will be clearly labelled as your recollection."}
               </p>
               <textarea
@@ -395,7 +466,11 @@ export default function App() {
               <div key={c.id} className="claim-edit">
                 <div className="claim-edit-head">
                   <strong>#{idx + 1}</strong>
-                  <span className="badge">{c.source === "memory" ? "Memory" : "Recording"}</span>
+                  <span className="badge">
+                    {c.source === "memory"
+                      ? (hi ? "याददाश्त" : "Recollection")
+                      : (hi ? "रिकॉर्डिंग" : "Recording")}
+                  </span>
                   <button className="btn-danger-sm" onClick={() => removeClaim(c.id)}>
                     {hi ? "हटाएं" : "Delete"}
                   </button>
@@ -436,69 +511,135 @@ export default function App() {
         </section>
       )}
 
-      {step === 5 && report && (
+      {step === 5 && report && sessionId && (
         <section className="card">
-          <h2>{hi ? "4. जाँच रिपोर्ट" : "4. Evidence Report"}</h2>
-          <p className="muted">
-            {hi
-              ? `${report.document_pages} पन्नों की जाँच की गई।`
-              : `Checked against ${report.document_pages} uploaded page(s).`}
-          </p>
+          <div>
+            <h2>{hi ? "4. जाँच रिपोर्ट" : "4. Evidence Report"}</h2>
+            <p className="muted">
+              {hi
+                ? `${report.document_pages} पन्नों की जाँच की गई। ऑडियो और सबूत देखने के लिए किसी भी दावे पर टैप करें।`
+                : `Checked against ${report.document_pages} page(s). Tap any claim to hear audio & inspect the exact line.`}
+            </p>
+          </div>
+
+          {counts && (
+            <div className="summary-strip" aria-label="Verdict counts">
+              <span className="sum-chip verdict-green">✓ {counts.written}</span>
+              <span className="sum-chip verdict-red">✕ {counts.contradicted}</span>
+              <span className="sum-chip verdict-amber">? {counts.not_found}</span>
+              <span className="sum-chip verdict-grey">! {counts.unclear}</span>
+            </div>
+          )}
 
           <div className="stack">
             {report.verdicts.map((v) => {
               const meta = VERDICT_META[v.verdict];
               return (
-                <article key={v.claim_id} className={`verdict-card ${meta.cls}`}>
-                  <div className="verdict-pill">
-                    <span aria-hidden="true">{meta.icon}</span>{" "}
-                    <strong>{hi ? meta.labelHi : meta.labelEn}</strong>
+                <button
+                  key={v.claim_id}
+                  type="button"
+                  className={`verdict-card ${meta.cls}`}
+                  onClick={() => setSelectedVerdict(v)}
+                >
+                  <div className="verdict-top">
+                    <span className="verdict-pill">
+                      <span aria-hidden="true">{meta.icon}</span>{" "}
+                      <strong>{hi ? meta.labelHi : meta.labelEn}</strong>
+                    </span>
+                    {v.evidence && <span className="page-pill">p.{v.evidence.page_num}</span>}
                   </div>
-                  <p className="claim-quote">"{v.claim_text_original}"</p>
+                  <p className="claim-quote">“{v.claim_text_original}”</p>
                   <p className="reason">{v.reason}</p>
-                  {v.evidence && (
-                    <blockquote className="evidence-box">
-                      <span className="page-tag">Page {v.evidence.page_num}</span>
-                      <p>{v.evidence.quote}</p>
-                    </blockquote>
-                  )}
-                  {v.number_check && v.number_check.status !== "not_applicable" && (
-                    <p className="meta-small">
-                      Number check: <strong>{v.number_check.status}</strong>
-                      {v.number_check.claim_values.length > 0 && ` (said: ${v.number_check.claim_values.join(", ")})`}
-                    </p>
-                  )}
-                  {v.probability !== null && (
-                    <p className="meta-small">Model probability: {Math.round(v.probability * 100)}%</p>
-                  )}
-                  {v.audio_start !== null && v.audio_end !== null && (
-                    <p className="meta-small">
-                      Audio time: {v.audio_start.toFixed(1)}s – {v.audio_end.toFixed(1)}s
-                    </p>
-                  )}
-                </article>
+                  <div className="verdict-footer">
+                    <span className="meta-small">
+                      {v.audio_start !== null && v.audio_end !== null
+                        ? `🎧 ${v.audio_start.toFixed(1)}s–${v.audio_end.toFixed(1)}s`
+                        : (v.source === "memory" ? (hi ? "याददाश्त" : "Recollection") : (hi ? "रिकॉर्डिंग" : "Recording"))}
+                    </span>
+                    <span className="tap-cue">
+                      {hi ? "सबूत देखें →" : "Tap for proof →"}
+                    </span>
+                  </div>
+                </button>
               );
             })}
           </div>
 
           {report.questions.length > 0 && (
             <div className="questions-box">
-              <h3>{hi ? "विक्रेता से पूछने वाले सवाल" : "Questions to ask the seller"}</h3>
-              <ul>
-                {report.questions.map((q, i) => (
-                  <li key={i}>
-                    <strong>{q.question_hindi}</strong>
-                    <div className="muted">{q.question_english}</div>
-                  </li>
-                ))}
+              <div className="ev-section-head">
+                <h3>{hi ? "विक्रेता से पूछने वाले सवाल" : "Questions to ask the seller"}</h3>
+                <button
+                  className="btn-secondary btn-sm"
+                  type="button"
+                  disabled={speakingKey === "all_q"}
+                  onClick={() =>
+                    handlePlayHindi(
+                      report.questions.map((q) => q.question_hindi).join(" "),
+                      "all_q"
+                    )
+                  }
+                >
+                  {speakingKey === "all_q"
+                    ? (hi ? "चल रहा है..." : "Loading...")
+                    : (hi ? "🔊 सब सुनें" : "🔊 Read all in Hindi")}
+                </button>
+              </div>
+              {ttsError && <p className="meta-small text-red">{ttsError}</p>}
+              <ul className="q-list">
+                {report.questions.map((q, i) => {
+                  const key = `q_${i}`;
+                  return (
+                    <li key={i} className="q-item">
+                      <div>
+                        <strong>{q.question_hindi}</strong>
+                        <div className="muted meta-small">{q.question_english}</div>
+                      </div>
+                      <button
+                        className="btn-speak"
+                        type="button"
+                        disabled={speakingKey === key}
+                        onClick={() => handlePlayHindi(q.question_hindi, key)}
+                        aria-label={hi ? "हिन्दी में सुनें" : "Play in Hindi"}
+                      >
+                        {speakingKey === key ? "…" : "🔊"}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
 
-          <button className="btn-secondary" onClick={() => setStep(4)}>
-            {hi ? "दावे संपादित करें" : "Edit Claims & Re-check"}
+          <button
+            className="btn-secondary"
+            type="button"
+            onClick={() => setShowFreeLook((s) => !s)}
+          >
+            {showFreeLook
+              ? (hi ? "फ़्री-लुक पत्र छुपाएं" : "Hide Free-Look Letter")
+              : (hi ? "जीवन / स्वास्थ्य बीमा: 30-दिन फ़्री-लुक पत्र" : "Life / Health Insurance: 30-Day Free-Look Letter")}
+          </button>
+
+          {showFreeLook && <FreeLookPanel sessionId={sessionId} hi={hi} />}
+
+          <button className="btn-ghost-wide" onClick={() => setStep(4)}>
+            {hi ? "दावे संपादित करें और फिर से जाँचें" : "Edit Claims & Re-check"}
           </button>
         </section>
+      )}
+
+      {selectedVerdict && sessionId && (
+        <EvidenceDrawer
+          sessionId={sessionId}
+          item={selectedVerdict}
+          audioAvailable={report?.audio_available ?? false}
+          hi={hi}
+          relatedQuestion={report?.questions.find((q) => q.related_claim_id === selectedVerdict.claim_id)}
+          onPlayQuestion={handlePlayHindi}
+          speakingKey={speakingKey}
+          onClose={() => setSelectedVerdict(null)}
+        />
       )}
 
       <footer className="disclaimer">
