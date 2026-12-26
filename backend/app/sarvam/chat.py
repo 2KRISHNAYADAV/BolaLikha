@@ -295,11 +295,17 @@ class SarvamChatClient:
         *,
         target_language_name: str = "Hindi (Devanagari script)",
         target_language_bcp47: str = "hi-IN",
+        include_hindi_fallback: bool = False,
     ) -> list[SellerQuestion]:
         """Generate calm, respectful follow-up questions in English and user's language."""
         if not verdict_summaries:
             return []
 
+        hindi_line = (
+            '- "question_hindi": natural respectful Hindi (Devanagari) translation for voice playback\n'
+            if include_hindi_fallback
+            else ""
+        )
         system_prompt = (
             "You write 3 to 5 short, calm, polite questions a buyer can ask a bank employee or agent "
             "to clarify differences between spoken claims and the written document. "
@@ -308,12 +314,13 @@ class SarvamChatClient:
             "Return ONLY a JSON object with key `questions`, an array of objects:\n"
             '- "question_english": clear plain English question\n'
             f'- "question_local": natural respectful translation in {target_language_name}\n'
+            f"{hindi_line}"
             '- "related_claim_id": matching claim_id string or null'
         )
         parsed = self._complete_json(
             system_prompt=system_prompt,
             user_payload={"findings": verdict_summaries, "target_language": target_language_bcp47},
-            max_completion_tokens=1000,
+            max_completion_tokens=1100,
         )
         questions: list[SellerQuestion] = []
         for item in (parsed.get("questions") or [])[:5]:
@@ -321,12 +328,19 @@ class SarvamChatClient:
                 continue
             q_en = str(item.get("question_english") or "").strip()
             q_local = str(item.get("question_local") or item.get("question_hindi") or "").strip()
+            q_hi_raw = str(item.get("question_hindi") or "").strip()
             if q_en or q_local:
                 local_text = q_local or q_en
+                if target_language_bcp47 == "hi-IN":
+                    hindi_text = local_text
+                elif include_hindi_fallback:
+                    hindi_text = q_hi_raw
+                else:
+                    hindi_text = ""
                 questions.append(
                     SellerQuestion(
                         question_english=q_en or local_text,
-                        question_hindi=local_text if target_language_bcp47 == "hi-IN" else "",
+                        question_hindi=hindi_text,
                         question_local=local_text,
                         language_code=target_language_bcp47,
                         related_claim_id=(

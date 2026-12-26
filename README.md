@@ -21,7 +21,7 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 3. **Human confirmation:** Review, edit, delete, or add every extracted claim before verification.
 4. **Evidence-backed verdicts:** Every claim receives one of four clear verdicts (colour + icon + plain words): **Written**, **Paper says otherwise**, **Not found in uploaded pages**, or **Unclear**.
 5. **Main demo moment:** Tap a red claim → **hear the seller's exact spoken sentence** (`audio_start → audio_end`), read the **verified verbatim line with page number**, and inspect the **Python number check** (`Said` vs `Document`).
-6. **Next step with a deadline:** Hear calm follow-up questions read aloud in **11 Indian languages**, and for life/health insurance compute the **30-day free-look deadline** with an editable draft cancellation letter.
+6. **Next step with a deadline:** Hear calm follow-up questions read aloud in **11 native Indian-language voices** (across **22 scheduled languages + English** supported for speech & text), and for life/health insurance compute the **30-day free-look deadline** with an editable draft cancellation letter.
 
 > **Why not a generic chatbot?** A chatbot can chat about a PDF. BolaLikha maintains a claim-by-claim evidence record with audio timestamps, deterministic Python number checks, strict quote verification, and a concrete deadline.
 
@@ -95,9 +95,11 @@ All 5 clients live in separate files under `backend/app/sarvam/` using direct `h
 
 ---
 
-## 11 Live-Verified Indian Languages
+## All 22 Scheduled Indian Languages + English (23 Total)
 
-Users pick their state on the interactive 3D India Map (36 states & UTs) or use quick-pick chips. Every `(model, speaker)` pair below was live-verified against Sarvam Bulbul TTS:
+Users tap their state on the light 3D India Map (36 states & UTs) or switch between **`Voice + Text (11)`** and **`All 23 Languages`**.
+
+### 11 Languages with Live-Verified Native Bulbul TTS (`Voice + Speech + Text`)
 
 | Region | Language | Code | Bulbul Model & Speaker | Live Test Output |
 |---|---|---|---|---|
@@ -113,7 +115,16 @@ Users pick their state on the interactive 3D India Map (36 states & UTs) or use 
 | **West & North** | ગુજરાતી (Gujarati) | `gu-IN` | `bulbul:v3` / `shubh` | 55,170 bytes |
 | **West & North** | ਪੰਜਾਬੀ (Punjabi) | `pa-IN` | `bulbul:v3` / `shubh` | 50,991 bytes |
 
-*(Scope note: full form/button prose is translated in Hindi & English; the 9 additional regional languages get native-script taglines, verdict labels, language chips, seller questions, and Bulbul TTS read-aloud.)*
+### 12 Additional Scheduled Languages (`Saaras v4 Speech + Native-Script Text`)
+
+Supported for **Saaras v4** transcription and **Sarvam 105B** native-script follow-up questions; Bulbul TTS currently supports 11 languages only, so voice read-aloud honestly falls back to **Hindi (`hi-IN`)** audio:
+
+- **North-East:** Assamese (`as-IN`), Manipuri (`mni-IN`), Bodo (`brx-IN`), Nepali (`ne-IN`)
+- **North & West:** Urdu (`ur-IN`), Kashmiri (`ks-IN`), Dogri (`doi-IN`), Konkani (`kok-IN`)
+- **East:** Maithili (`mai-IN`), Santali (`sat-IN`)
+- **Classical & Other:** Sindhi (`sd-IN`), Sanskrit (`sa-IN`)
+
+*(Scope note: full form/button prose is translated in Hindi & English; regional languages localize taglines, verdict labels where added, seller questions, and speech routing.)*
 
 ---
 
@@ -175,7 +186,7 @@ unclear        0        0             2          5
 | Method | Route | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Readiness check (`db_ok`, `sarvam_key_configured` — never exposes secret) |
-| `GET` | `/api/languages` | 11 supported languages grouped by region |
+| `GET` | `/api/languages` | All 22 scheduled Indian languages + English (with `tts_supported` flag) |
 | `POST` | `/api/sessions` | Create session with chosen language |
 | `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync, auto-fallback to Batch API >30s) or `memory_text` |
 | `GET` | `/api/sessions/{id}/audio/stream` | Stream session audio for tap-to-play segment playback |
@@ -245,7 +256,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - **Phase 2:** SQLite store, all API routes, `Sarvam 105B` claim extraction & questions, keyword + synonym retrieval, React/TS/Vite flow.
 - **Phase 3:** `Sarvam Prism` decisions, Python unit/negation checks (including Devanagari units), safety gates `(f)/(g)/(h)`, 40-pair evaluation (**87.5% accuracy, 84.6% contradicted precision**).
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
-- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
+- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
 ### Remaining Plan (Phase 6 — Launch & Submit, Dec 27–29)
 - Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.

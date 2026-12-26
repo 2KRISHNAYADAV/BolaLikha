@@ -131,6 +131,7 @@ def run_claim_check_pipeline(
             focus,
             target_language_name=f"{lang_info.name_english} ({lang_info.name_native} native script)",
             target_language_bcp47=lang_info.bcp47,
+            include_hindi_fallback=not lang_info.tts_supported,
         )
         if focus
         else []

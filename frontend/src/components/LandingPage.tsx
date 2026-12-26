@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import HowItWorksPlayer from "./HowItWorksPlayer";
+import SilkWave from "./SilkWave";
 
 interface LandingPageProps {
   onLaunch: () => void;
@@ -18,7 +19,7 @@ const FLOW_STEPS = [
     num: "01",
     tag: "3D India Map",
     title: "Choose your language",
-    detail: "Tap your state on the 3D map across 11 Indian languages — North, South, East, West & English.",
+    detail: "Tap your state across 22 scheduled Indian languages + English (11 with native Bulbul voice).",
   },
   {
     num: "02",
@@ -198,8 +199,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
           <p className="hero-sub">
             Compare spoken promises about insurance, loans, and deposits against the actual
-            written document — across 11 Indian languages, with exact audio clips, page quotes,
-            and numbers checked in Python.
+            written document — 22 scheduled Indian languages + English (11 with native voice
+            read-aloud), exact audio clips, page quotes, and numbers checked in Python.
           </p>
 
           <div className="hero-ctas">
@@ -234,6 +235,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             ))}
           </div>
         </div>
+        <SilkWave className="hero-wave-bottom" />
       </section>
 
       {/* Auto-Playing Video-Style Walkthrough */}
@@ -335,8 +337,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               <span>Contradicted precision</span>
             </div>
             <div className="metric-stat">
-              <strong>11</strong>
-              <span>Indian languages</span>
+              <strong>23</strong>
+              <span>Languages (11 voice)</span>
             </div>
           </div>
         </div>

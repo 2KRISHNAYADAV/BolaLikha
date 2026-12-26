@@ -9,7 +9,19 @@ export type LanguageCode =
   | "od"
   | "mr"
   | "gu"
-  | "pa";
+  | "pa"
+  | "as"
+  | "mni"
+  | "brx"
+  | "ne"
+  | "ur"
+  | "ks"
+  | "doi"
+  | "kok"
+  | "mai"
+  | "sat"
+  | "sd"
+  | "sa";
 export type ClaimType =
   | "returns"
   | "lock_in"

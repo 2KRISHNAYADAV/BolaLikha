@@ -17,6 +17,8 @@ import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
 import IndiaLanguageMap3D from "./components/IndiaLanguageMap3D";
 import LandingPage from "./components/LandingPage";
+import LiveSoundWave from "./components/LiveSoundWave";
+import SilkWave from "./components/SilkWave";
 import {
   LANGUAGE_OPTIONS,
   STEP_LABELS_EN,
@@ -24,8 +26,8 @@ import {
   TAGLINES,
   VERDICT_CLASSES,
   VERDICT_ICONS,
-  VERDICT_LABELS,
   getLangOption,
+  getVerdictLabel,
 } from "./i18n/languages";
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5;
@@ -60,6 +62,7 @@ export default function App() {
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [ttsError, setTtsError] = useState<string | null>(null);
@@ -124,6 +127,7 @@ export default function App() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setLiveStream(stream);
       const rec = new MediaRecorder(stream);
       chunksRef.current = [];
       rec.ondataavailable = (ev) => {
@@ -135,6 +139,7 @@ export default function App() {
         const blob = new Blob(chunksRef.current, { type: mime });
         setAudioFile(new File([blob], `recording${ext}`, { type: mime }));
         stream.getTracks().forEach((t) => t.stop());
+        setLiveStream(null);
       };
       mediaRef.current = rec;
       rec.start();
@@ -269,7 +274,9 @@ export default function App() {
     setTtsError(null);
     setSpeakingKey(key);
     try {
-      const blob = await speakText(sessionId, text, langInfo.bcp47);
+      // Use native Bulbul voice when supported; fall back cleanly to hi-IN.
+      const ttsCode = langInfo.ttsSupported ? langInfo.bcp47 : "hi-IN";
+      const blob = await speakText(sessionId, text, ttsCode);
       if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
       const url = URL.createObjectURL(blob);
       ttsUrlRef.current = url;
@@ -452,6 +459,8 @@ export default function App() {
                       : "I confirm I have permission to use this recording."}
                   </span>
                 </label>
+
+                {recording && <LiveSoundWave active={recording} stream={liveStream} height={58} />}
 
                 <button
                   className={recording ? "btn-recording" : "btn-secondary"}
@@ -688,7 +697,7 @@ export default function App() {
             <div className="stack">
               {report.verdicts.map((v, idx) => {
                 const vIcon = VERDICT_ICONS[v.verdict];
-                const vLabel = VERDICT_LABELS[v.verdict][lang];
+                const vLabel = getVerdictLabel(v.verdict, lang);
                 const vCls = VERDICT_CLASSES[v.verdict];
                 return (
                   <button
@@ -738,7 +747,11 @@ export default function App() {
                     onClick={() =>
                       handlePlayLocal(
                         report.questions
-                          .map((q) => q.question_local || q.question_hindi || q.question_english)
+                          .map((q) =>
+                            langInfo.ttsSupported
+                              ? q.question_local || q.question_hindi || q.question_english
+                              : q.question_hindi || q.question_english
+                          )
                           .join(" "),
                         "all_q"
                       )
@@ -748,14 +761,28 @@ export default function App() {
                       ? hi
                         ? "चल रहा है..."
                         : "Loading..."
-                      : `🔊 ${hi ? "सब सुनें" : `Read all in ${langInfo.nameEnglish}`}`}
+                      : `🔊 ${
+                          hi
+                            ? "सब सुनें"
+                            : langInfo.ttsSupported
+                              ? `Read all in ${langInfo.nameEnglish}`
+                              : "Read all in Hindi"
+                        }`}
                   </button>
                 </div>
+                {!langInfo.ttsSupported && (
+                  <p className="meta-small muted">
+                    Questions are written in {langInfo.nameEnglish}; voice playback uses Hindi (Bulbul TTS currently covers 11 voices).
+                  </p>
+                )}
                 {ttsError && <p className="meta-small text-red">{ttsError}</p>}
                 <ul className="q-list">
                   {report.questions.map((q, i) => {
                     const key = `q_${i}`;
                     const localQ = q.question_local || q.question_hindi || q.question_english;
+                    const speakTextVal = langInfo.ttsSupported
+                      ? localQ
+                      : q.question_hindi || q.question_english;
                     return (
                       <li key={i} className="q-item">
                         <div>
@@ -768,8 +795,12 @@ export default function App() {
                           className="btn-speak"
                           type="button"
                           disabled={speakingKey === key}
-                          onClick={() => handlePlayLocal(localQ, key)}
-                          aria-label={`Play in ${langInfo.nameEnglish}`}
+                          onClick={() => handlePlayLocal(speakTextVal, key)}
+                          aria-label={
+                            langInfo.ttsSupported
+                              ? `Play in ${langInfo.nameEnglish}`
+                              : "Play in Hindi"
+                          }
                         >
                           {speakingKey === key ? "…" : "🔊"}
                         </button>
@@ -834,6 +865,7 @@ export default function App() {
           This is an information aid, not legal or financial advice.
         </footer>
       </div>
+      {step !== 1 && <SilkWave compact className="app-footer-wave" />}
     </div>
   );
 }

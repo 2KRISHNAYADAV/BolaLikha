@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LanguageCode, SellerQuestion, VerdictItem, audioStreamUrl } from "../api/client";
-import { VERDICT_CLASSES, VERDICT_ICONS, VERDICT_LABELS, getLangOption } from "../i18n/languages";
+import { VERDICT_CLASSES, VERDICT_ICONS, getLangOption, getVerdictLabel } from "../i18n/languages";
+import LiveSoundWave from "./LiveSoundWave";
 
 interface EvidenceDrawerProps {
   sessionId: string;
@@ -57,7 +58,7 @@ export default function EvidenceDrawer({
   const [audioErr, setAudioErr] = useState<string | null>(null);
 
   const vIcon = VERDICT_ICONS[item.verdict];
-  const vLabel = VERDICT_LABELS[item.verdict][lang];
+  const vLabel = getVerdictLabel(item.verdict, lang);
   const vCls = VERDICT_CLASSES[item.verdict];
   const hasSlice = item.audio_start !== null && item.audio_end !== null && item.audio_end > item.audio_start;
   const clipStart = hasSlice ? Math.max(0, (item.audio_start ?? 0) - 0.15) : 0;
@@ -193,6 +194,7 @@ export default function EvidenceDrawer({
                 </div>
                 {hasSlice && (
                   <>
+                    <LiveSoundWave active={playingClip} height={42} />
                     <div className="clip-progress-track" aria-hidden="true">
                       <div className="clip-progress-fill" style={{ width: `${clipPct}%` }} />
                     </div>
@@ -279,6 +281,14 @@ export default function EvidenceDrawer({
               relatedQuestion.question_local ||
               relatedQuestion.question_hindi ||
               relatedQuestion.question_english;
+            const ttsText = langInfo.ttsSupported
+              ? localQ
+              : relatedQuestion.question_hindi || relatedQuestion.question_english;
+            const ttsLabel = langInfo.ttsSupported
+              ? hi ? "हिन्दी में सुनें" : `Read aloud in ${langInfo.nameEnglish}`
+              : relatedQuestion.question_hindi
+                ? "Read aloud in Hindi"
+                : "Read aloud in English";
             return (
               <section className="ev-section ev-question-box">
                 <h3>{hi ? "यह सवाल पूछें" : "Question to ask the seller"}</h3>
@@ -290,11 +300,11 @@ export default function EvidenceDrawer({
                   className="btn-secondary"
                   type="button"
                   disabled={speakingKey === `drawer_${item.claim_id}`}
-                  onClick={() => onPlayQuestion(localQ, `drawer_${item.claim_id}`)}
+                  onClick={() => onPlayQuestion(ttsText, `drawer_${item.claim_id}`)}
                 >
                   {speakingKey === `drawer_${item.claim_id}`
-                    ? (hi ? "आवाज़ बन रही है..." : `Loading ${langInfo.nameEnglish} audio...`)
-                    : `🔊 ${hi ? "हिन्दी में सुनें" : `Read aloud in ${langInfo.nameEnglish}`}`}
+                    ? (hi ? "आवाज़ बन रही है..." : "Loading audio...")
+                    : `🔊 ${ttsLabel}`}
                 </button>
               </section>
             );

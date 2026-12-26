@@ -118,8 +118,8 @@ def health(
 
 
 @router.get("/languages")
-def list_languages() -> list[dict[str, str]]:
-    """Return all 11 supported Indian languages (+ English) grouped by region."""
+def list_languages() -> list[dict[str, Any]]:
+    """Return all 22 scheduled Indian languages + English (23 total)."""
     return [
         {
             "code": lang.code,
@@ -127,6 +127,7 @@ def list_languages() -> list[dict[str, str]]:
             "name_english": lang.name_english,
             "name_native": lang.name_native,
             "region": lang.region,
+            "tts_supported": lang.tts_supported,
         }
         for lang in SUPPORTED_LANGUAGES
     ]
@@ -486,6 +487,8 @@ def speak_text(
         raise HTTPException(status_code=400, detail="Text to speak cannot be empty.")
 
     lang_info = get_language_by_bcp47(payload.language_code)
+    # Use verified native voice when supported; fall back cleanly to hi-IN Bulbul v4-flash.
+    tts_bcp47 = lang_info.bcp47 if lang_info.tts_supported else "hi-IN"
     try:
         with _make_sarvam_http(settings) as http:
             tts = BulbulTTSClient(
@@ -495,7 +498,7 @@ def speak_text(
             )
             audio_bytes, media_type = tts.synthesize(
                 cleaned,
-                language_code=lang_info.bcp47,
+                language_code=tts_bcp47,
             )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

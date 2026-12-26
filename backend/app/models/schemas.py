@@ -15,7 +15,10 @@ ClaimType = Literal[
 ]
 ClaimSource = Literal["recording", "memory"]
 VerdictLabel = Literal["written", "contradicted", "not_found", "unclear"]
-LanguageCode = Literal["hi", "en", "ta", "te", "kn", "ml", "bn", "od", "mr", "gu", "pa"]
+LanguageCode = Literal[
+    "hi", "en", "ta", "te", "kn", "ml", "bn", "od", "mr", "gu", "pa",
+    "as", "mni", "brx", "ne", "ur", "ks", "doi", "kok", "mai", "sat", "sd", "sa",
+]
 
 DISCLAIMER_TEXT = "This is an information aid, not legal or financial advice."
 
