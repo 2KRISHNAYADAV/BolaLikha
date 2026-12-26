@@ -17,7 +17,7 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 **BolaLikha** compares what was **SAID** against what is **WRITTEN**:
 
 1. **What was said:** Upload a call/WhatsApp voice note, record directly in the browser, enable batch speaker separation for recordings > 30 seconds, or use **Tell from memory** (clearly labelled as your recollection).
-2. **What is written:** Upload the policy PDF or photos (up to 10 pages).
+2. **What is written:** Upload the policy PDF or photos (up to 150 pages).
 3. **Human confirmation:** Review, edit, delete, or add every extracted claim before verification.
 4. **Evidence-backed verdicts:** Every claim receives one of four clear verdicts (colour + icon + plain words): **Written**, **Paper says otherwise**, **Not found in uploaded pages**, or **Unclear**.
 5. **Main demo moment:** Tap a red claim → **hear the seller's exact spoken sentence** (`audio_start → audio_end`), read the **verified verbatim line with page number**, and inspect the **Python number check** (`Said` vs `Document`).
@@ -76,7 +76,7 @@ All 5 clients live in separate files under `backend/app/sarvam/` using direct `h
 | Sarvam Product | Client File | Endpoint & Model | Role in BolaLikha | Status |
 |---|---|---|---|---|
 | **Saaras STT** | [`saaras.py`](backend/app/sarvam/saaras.py) | `POST /speech-to-text` (`saaras:v4`, `mode="codemix"`, `timestamp_granularity="word"`) + Batch `/speech-to-text/job/v1` | Transcribes Hinglish/regional audio and provides word-level timestamps (`words[]`) for tap-to-play clips. Batch mode handles >30s audio & speaker diarization. | Live-verified |
-| **Document AI** | [`doc_ai.py`](backend/app/sarvam/doc_ai.py) | `POST /doc-ai/v1/job/parse` → poll `/status` → `/results` | Parses PDF/JPG/PNG (up to 10 pages), preserves reading order, layout blocks, HTML tables, and `page_num`. | Live-verified |
+| **Document AI** | [`doc_ai.py`](backend/app/sarvam/doc_ai.py) | `POST /doc-ai/v1/job/parse` → poll `/status` → `/results` | Parses PDF/JPG/PNG (up to 150 pages), preserves reading order, layout blocks, HTML tables, and `page_num`. | Live-verified |
 | **Sarvam 105B** | [`chat.py`](backend/app/sarvam/chat.py) | `POST /v2/chat/completions` (`sarvam-105b`, JSON mode) | Extracts structured `Claim` items (with Python timestamp alignment) and writes polite follow-up questions in English + the user's selected Indian language. | Live-verified |
 | **Sarvam Prism** | [`prism.py`](backend/app/sarvam/prism.py) | `POST /v2/systemone` (`sarvam-prism`, `criteria` map, `output_tokens=0`) | Single-pass calibrated verdict (`written`, `contradicted`, `not_found`, `unclear`) + supporting `passage_index` with probabilities. | Live-verified |
 | **Bulbul TTS** | [`bulbul.py`](backend/app/sarvam/bulbul.py) | `POST /text-to-speech` (`bulbul:v4-flash` for Hindi; `bulbul:v3` for the other 10 languages) | Reads seller follow-up questions aloud in the user's native Indian language as MP3 audio. | Live-verified (11/11) |
@@ -159,7 +159,7 @@ unclear        0        0             2          5
 | `POST` | `/api/sessions` | Create session with chosen language |
 | `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync or batch) or submit `memory_text` |
 | `GET` | `/api/sessions/{id}/audio/stream` | Stream session audio for tap-to-play segment playback |
-| `POST` | `/api/sessions/{id}/document` | Upload PDF/JPG/PNG (max 10 pages) → Document AI Parse |
+| `POST` | `/api/sessions/{id}/document` | Upload PDF/JPG/PNG (max 150 pages) → Document AI Parse |
 | `GET` | `/api/sessions/{id}/claims` | Fetch extracted claims and transcript |
 | `PUT` | `/api/sessions/{id}/claims` | Edit/delete/add claims (refreshes `numbers[]` automatically) |
 | `POST` | `/api/sessions/{id}/check` | Run retrieval, Python number checks, Prism verdict, safety gates, questions |
@@ -236,7 +236,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 
 - Draft `eval_pairs_40.json` labels are synthetic and awaiting independent human review (5 misses noted: `#18`, `#26`, `#29`, `#32`, `#38`).
 - Full UI form/button text is translated in Hindi & English; the other 9 regional languages currently localize taglines, verdict badges, seller questions, and voice read-aloud.
-- Uploaded documents are capped at 10 pages; scanned photos with heavy glare or skew reduce OCR accuracy.
+- Uploaded documents are capped at 150 pages; scanned photos with heavy glare or skew reduce OCR accuracy.
 - Batch speaker diarization (`>30s`) is implemented and unit-tested, and should be validated on a long real two-speaker call.
 - `docker build` has not yet been executed locally because Docker is not installed on the development machine.
 - Local SQLite storage is single-node (suitable for demo/MVP; not yet multi-instance).

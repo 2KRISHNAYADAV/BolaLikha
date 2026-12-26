@@ -541,7 +541,7 @@ export default function App() {
           <section key="step-3" className={`card step-enter-${stepDir}`}>
             <h2>{hi ? "2. दस्तावेज़ अपलोड करें" : "2. Upload the document"}</h2>
             <p className="muted">
-              {hi ? "PDF, JPG या PNG (अधिकतम 10 पन्ने)" : "Upload PDF, JPG, or PNG (maximum 10 pages)."}
+              {hi ? "PDF, JPG या PNG (अधिकतम 150 पन्ने)" : "Upload PDF, JPG, or PNG (maximum 150 pages)."}
             </p>
             <label className="file-box">
               <span>{hi ? "फ़ाइल चुनें" : "Choose PDF or photo(s)"}</span>

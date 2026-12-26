@@ -27,7 +27,7 @@ const SCENES: SceneMeta[] = [
     id: 2,
     tag: "03 · Document AI",
     title: "Scan the policy PDF or photo",
-    caption: "Document AI reads up to 10 pages, preserves tables, and keeps exact page numbers for every clause.",
+    caption: "Document AI reads up to 150 pages, preserves tables, and keeps exact page numbers for every clause.",
     durationMs: 4000,
   },
   {

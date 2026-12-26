@@ -30,7 +30,7 @@ const FLOW_STEPS = [
     num: "03",
     tag: "Document AI",
     title: "Upload the paper",
-    detail: "Submit a PDF or up to 10 photos. Layout blocks, tables, and page numbers are preserved accurately.",
+    detail: "Submit a PDF or photos (up to 150 pages). Layout blocks, tables, and page numbers are preserved accurately.",
   },
   {
     num: "04",

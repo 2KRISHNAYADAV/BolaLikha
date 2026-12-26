@@ -35,8 +35,8 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     data_dir: Path = REPO_ROOT / "data"
-    max_upload_mb: int = 25
-    max_doc_pages: int = 10
+    max_upload_mb: int = 50
+    max_doc_pages: int = 150
     sync_stt_max_seconds: int = 30
 
     # HTTP resilience

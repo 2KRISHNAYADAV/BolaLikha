@@ -44,7 +44,7 @@ class DocumentAIClient:
         content_type: str = "printed",
         digital_text: bool = True,
         poll_interval_seconds: float = 2.0,
-        max_wait_seconds: float = 180.0,
+        max_wait_seconds: float = 360.0,
     ) -> ParsedDocument:
         """Submit PDF/images, poll to completion, and return normalized pages."""
         if not file_paths:
@@ -123,7 +123,7 @@ class DocumentAIClient:
         job_id: str,
         *,
         poll_interval_seconds: float = 2.0,
-        max_wait_seconds: float = 180.0,
+        max_wait_seconds: float = 360.0,
     ) -> dict[str, Any]:
         """Poll GET /doc-ai/v1/job/{job_id}/status until a terminal state."""
         deadline = time.monotonic() + max_wait_seconds
