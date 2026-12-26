@@ -60,7 +60,9 @@ def align_quote_to_timestamps(
     if not q_tokens:
         return None, None
 
-    if words:
+    # Use word-level timestamps when real word tokens exist; Batch legacy timestamps
+    # sometimes contain only a couple of coarse chunks, so prefer diarized segments then.
+    if words and (len(words) >= 5 or not segments):
         w_tokens = [_norm_tok(w.text) for w in words]
         n = len(q_tokens)
         best_score = 0.0

@@ -81,7 +81,11 @@ export default function App() {
       return;
     }
     const timer = window.setInterval(() => {
-      setRecordSeconds((s) => s + 1);
+      setRecordSeconds((s) => {
+        const next = s + 1;
+        if (next >= 30) setUseBatch(true);
+        return next;
+      });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [recording]);
@@ -496,8 +500,8 @@ export default function App() {
                   />
                   <span>
                     {hi
-                      ? "ऑडियो 30 सेकंड से लंबा है (स्पीकर अलग करने वाला बैच मोड)"
-                      : "Audio is longer than 30 seconds (batch mode with speaker separation)"}
+                      ? "ऑडियो 30 सेकंड से लंबा है तो बैच मोड अपने-आप चालू होगा (स्पीकर अलग करने के लिए टिक करें)"
+                      : "Longer than 30s auto-switches to Batch API (tick upfront to separate speakers)"}
                   </span>
                 </label>
               </div>

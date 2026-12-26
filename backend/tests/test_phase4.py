@@ -14,9 +14,9 @@ from app.core.config import REPO_ROOT, Settings, get_settings
 from app.core.db import SessionStore
 from app.core.freelook import build_free_look_letter
 from app.main import FRONTEND_DIST, app
-from app.models.schemas import Evidence, LetterRequest, VerdictItem
+from app.models.schemas import Claim, Evidence, LetterRequest, TranscriptResult, VerdictItem
 from app.sarvam.bulbul import BulbulTTSClient
-from app.sarvam.http import SarvamHTTPClient
+from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
 
 
 def test_bulbul_client_posts_v4_flash_and_decodes_mp3() -> None:
@@ -160,6 +160,36 @@ def test_phase4_speak_and_letter_routes(tmp_path: Path) -> None:
             r_root = client.get("/")
             assert r_root.status_code == 200
             assert "BolaLikha" in r_root.text
+
+        # Audio > 30s automatically falls back from sync 400 to Batch API
+        too_long_err = SarvamAPIError(
+            "Audio duration exceeds 30 seconds",
+            status_code=400,
+            endpoint="/speech-to-text",
+            detail='{"error":{"message":"Audio duration exceeds the maximum limit of 30 seconds. Please use the batch API for longer audio files."}}',
+        )
+        batch_tr = TranscriptResult(transcript="Guaranteed 12% return.", used_batch=True)
+        batch_claim = Claim(
+            id="c_b1",
+            text_original="Guaranteed 12% return.",
+            text_english="Guaranteed 12% return.",
+            type="returns",
+            numbers=["12%"],
+            source="recording",
+        )
+        with (
+            patch("app.sarvam.saaras.SaarasClient.transcribe_sync", side_effect=too_long_err),
+            patch("app.sarvam.saaras.SaarasClient.transcribe_batch", return_value=batch_tr) as mock_batch,
+            patch("app.sarvam.chat.SarvamChatClient.extract_claims", return_value=[batch_claim]),
+        ):
+            r_long = client.post(
+                f"/api/sessions/{sid}/audio",
+                data={"source": "recording", "permission_confirmed": "true", "use_batch": "false"},
+                files={"file": ("long.mp3", b"ID3fakelongmp3", "audio/mpeg")},
+            )
+        assert r_long.status_code == 200
+        assert mock_batch.called is True
+        assert r_long.json()["claims"][0]["id"] == "c_b1"
 
         # Ensure DB cleanup works cleanly
         store = SessionStore(test_settings.db_path, test_settings.uploads_dir)

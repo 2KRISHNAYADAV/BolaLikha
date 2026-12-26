@@ -191,7 +191,19 @@ def upload_audio(
                 if use_batch:
                     transcript = saaras.transcribe_batch(audio_path, language_code=lang_hint)
                 else:
-                    transcript = saaras.transcribe_sync(audio_path, language_code=lang_hint)
+                    try:
+                        transcript = saaras.transcribe_sync(audio_path, language_code=lang_hint)
+                    except SarvamAPIError as exc:
+                        detail_low = (exc.detail or str(exc)).lower()
+                        is_too_long = exc.status_code == 400 and (
+                            "30 seconds" in detail_low
+                            or "batch api" in detail_low
+                            or "duration exceeds" in detail_low
+                        )
+                        if not is_too_long:
+                            raise
+                        # Automatically fall back to Batch API so users never hit a 30s error.
+                        transcript = saaras.transcribe_batch(audio_path, language_code=lang_hint)
                 transcript.transcript = mask_sensitive_text(transcript.transcript)
             else:
                 cleaned = mask_sensitive_text((memory_text or "").strip())
