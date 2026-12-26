@@ -38,8 +38,15 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 ### Step 2 — Record, Upload, Batch Mode, or Tell from Memory
 ![BolaLikha Audio Input Screen](docs/screenshots/audio-input.jpg)
 
-*(Add screenshots of Step 4 Confirm Claims, Step 5 Evidence Drawer, and the Free-Look Letter after your full live voice test.)*
+## 🎥 Demo Video & Proof of Work
 
+Watch the project demonstration to explore the application's
+functionality, workflow, implementation, and key features.
+
+[▶️ Watch Project Demo (V1)](https://drive.google.com/file/d/1o-41gS13lQVoDzbm1zLi0hhsncJzQJ8_/view?usp=sharing)
+
+**Video Documentation:** A practical walkthrough demonstrating
+the project in action.
 ---
 
 ## Architecture
@@ -229,9 +236,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
 
 ### Remaining Plan (Phases 5–6)
-- **Phase 5 (Dec 27–28):** Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py`; live end-to-end test with a real human voice recording; capture final Evidence Drawer & Free-Look screenshots; write `docs/demo_script_90s.md`, `docs/social_posts.md` (`#SarvamYearEndHackathon`, `@SarvamForDevs`), and `docs/sarvam_feedback.md`; remove WIP preview banner before final demo.
-- **Phase 6 (Dec 29):** Rotate API key, deploy Docker container publicly, verify live `/api/health` + full demo flow, record 90s demo video, publish 2+ social posts, submit Sarvam feedback, and submit final entry before night of 29 Dec 2026.
-
+- update will come...wait
 ---
 
 ## Limitations
