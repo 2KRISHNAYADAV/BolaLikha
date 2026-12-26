@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from app.core.config import Settings, get_settings
 from app.core.db import SessionStore, validate_session_id
 from app.core.freelook import build_free_look_letter
+from app.core.languages import SUPPORTED_LANGUAGES, get_language_by_bcp47
 from app.core.masking import mask_sensitive_text
 from app.core.numbers import extract_quantities
 from app.core.pipeline import run_claim_check_pipeline
@@ -96,6 +97,21 @@ def _safe_filename(original: str, fallback: str) -> str:
 @router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "bolalikha"}
+
+
+@router.get("/languages")
+def list_languages() -> list[dict[str, str]]:
+    """Return all 11 supported Indian languages (+ English) grouped by region."""
+    return [
+        {
+            "code": lang.code,
+            "bcp47": lang.bcp47,
+            "name_english": lang.name_english,
+            "name_native": lang.name_native,
+            "region": lang.region,
+        }
+        for lang in SUPPORTED_LANGUAGES
+    ]
 
 
 @router.post("/sessions", response_model=SessionResponse, status_code=201)
@@ -439,16 +455,17 @@ def speak_text(
     if not cleaned:
         raise HTTPException(status_code=400, detail="Text to speak cannot be empty.")
 
+    lang_info = get_language_by_bcp47(payload.language_code)
     try:
         with _make_sarvam_http(settings) as http:
             tts = BulbulTTSClient(
                 http,
-                model=settings.sarvam_tts_model,
-                speaker=settings.sarvam_tts_speaker,
+                model=lang_info.tts_model,
+                speaker=lang_info.tts_speaker,
             )
             audio_bytes, media_type = tts.synthesize(
                 cleaned,
-                language_code=payload.language_code,
+                language_code=lang_info.bcp47,
             )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

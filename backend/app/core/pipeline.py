@@ -14,6 +14,7 @@ Flow per claim:
 """
 
 from app.core.evidence import apply_safety_gates
+from app.core.languages import get_language_by_code
 from app.core.numbers import compare_claim_and_passage
 from app.core.passages import split_document_into_passages
 from app.core.retrieval import retrieve_top_passages
@@ -124,7 +125,16 @@ def run_claim_check_pipeline(
         for v in verdicts
         if v.verdict in {"contradicted", "not_found", "unclear"}
     ]
-    questions = chat_client.generate_questions(focus) if focus else []
+    lang_info = get_language_by_code(language)
+    questions = (
+        chat_client.generate_questions(
+            focus,
+            target_language_name=f"{lang_info.name_english} ({lang_info.name_native} native script)",
+            target_language_bcp47=lang_info.bcp47,
+        )
+        if focus
+        else []
+    )
 
     return ReportResponse(
         session_id=session_id,

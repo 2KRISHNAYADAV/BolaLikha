@@ -1,4 +1,15 @@
-export type LanguageCode = "hi" | "en";
+export type LanguageCode =
+  | "hi"
+  | "en"
+  | "ta"
+  | "te"
+  | "kn"
+  | "ml"
+  | "bn"
+  | "od"
+  | "mr"
+  | "gu"
+  | "pa";
 export type ClaimType =
   | "returns"
   | "lock_in"
@@ -62,6 +73,8 @@ export interface VerdictItem {
 export interface SellerQuestion {
   question_english: string;
   question_hindi: string;
+  question_local?: string;
+  language_code?: string;
   related_claim_id: string | null;
 }
 

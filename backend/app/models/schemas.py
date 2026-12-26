@@ -15,7 +15,7 @@ ClaimType = Literal[
 ]
 ClaimSource = Literal["recording", "memory"]
 VerdictLabel = Literal["written", "contradicted", "not_found", "unclear"]
-LanguageCode = Literal["hi", "en"]
+LanguageCode = Literal["hi", "en", "ta", "te", "kn", "ml", "bn", "od", "mr", "gu", "pa"]
 
 DISCLAIMER_TEXT = "This is an information aid, not legal or financial advice."
 
@@ -138,7 +138,9 @@ class SellerQuestion(BaseModel):
     """A calm, practical question to ask the seller."""
 
     question_english: str
-    question_hindi: str
+    question_hindi: str = ""
+    question_local: str = ""
+    language_code: str = "hi-IN"
     related_claim_id: str | None = None
 
 

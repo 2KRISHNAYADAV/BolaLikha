@@ -1,23 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { SellerQuestion, VerdictItem, VerdictLabel, audioStreamUrl } from "../api/client";
+import { LanguageCode, SellerQuestion, VerdictItem, audioStreamUrl } from "../api/client";
+import { VERDICT_CLASSES, VERDICT_ICONS, VERDICT_LABELS, getLangOption } from "../i18n/languages";
 
 interface EvidenceDrawerProps {
   sessionId: string;
   item: VerdictItem;
   audioAvailable: boolean;
-  hi: boolean;
+  lang: LanguageCode;
   relatedQuestion?: SellerQuestion;
   onPlayQuestion: (text: string, key: string) => void;
   speakingKey: string | null;
   onClose: () => void;
 }
-
-const VERDICT_META: Record<VerdictLabel, { icon: string; labelEn: string; labelHi: string; cls: string }> = {
-  written: { icon: "✓", labelEn: "WRITTEN", labelHi: "कागज़ में लिखा है", cls: "verdict-green" },
-  contradicted: { icon: "✕", labelEn: "PAPER SAYS OTHERWISE", labelHi: "कागज़ अलग बात कहता है", cls: "verdict-red" },
-  not_found: { icon: "?", labelEn: "NOT FOUND IN UPLOADED PAGES", labelHi: "अपलोड पन्नों में नहीं मिला", cls: "verdict-amber" },
-  unclear: { icon: "!", labelEn: "UNCLEAR", labelHi: "स्पष्ट नहीं है", cls: "verdict-grey" },
-};
 
 function cleanPassageHtml(raw: string): string {
   return raw
@@ -34,18 +28,22 @@ export default function EvidenceDrawer({
   sessionId,
   item,
   audioAvailable,
-  hi,
+  lang,
   relatedQuestion,
   onPlayQuestion,
   speakingKey,
   onClose,
 }: EvidenceDrawerProps) {
+  const hi = lang === "hi";
+  const langInfo = getLangOption(lang);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingClip, setPlayingClip] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioErr, setAudioErr] = useState<string | null>(null);
 
-  const meta = VERDICT_META[item.verdict];
+  const vIcon = VERDICT_ICONS[item.verdict];
+  const vLabel = VERDICT_LABELS[item.verdict][lang];
+  const vCls = VERDICT_CLASSES[item.verdict];
   const hasSlice = item.audio_start !== null && item.audio_end !== null && item.audio_end > item.audio_start;
   const clipStart = hasSlice ? Math.max(0, (item.audio_start ?? 0) - 0.15) : 0;
   const clipEnd = hasSlice ? (item.audio_end ?? 0) + 0.25 : null;
@@ -122,11 +120,10 @@ export default function EvidenceDrawer({
         aria-labelledby="evidence-drawer-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`drawer-header ${meta.cls}`}>
+        <div className={`drawer-header ${vCls}`}>
           <div>
             <div className="verdict-pill" id="evidence-drawer-title">
-              <span aria-hidden="true">{meta.icon}</span>{" "}
-              <strong>{hi ? meta.labelHi : meta.labelEn}</strong>
+              <span aria-hidden="true">{vIcon}</span> <strong>{vLabel}</strong>
             </div>
             <p className="drawer-subtitle">{item.reason}</p>
           </div>
@@ -193,7 +190,7 @@ export default function EvidenceDrawer({
             </div>
 
             {item.evidence ? (
-              <blockquote className={`ev-doc-quote ${meta.cls}`}>
+              <blockquote className={`ev-doc-quote ${vCls}`}>
                 <p>“{item.evidence.quote}”</p>
                 {item.evidence.verified_in_document && (
                   <span className="verified-tag">
@@ -245,23 +242,31 @@ export default function EvidenceDrawer({
             </p>
           )}
 
-          {relatedQuestion && (
-            <section className="ev-section ev-question-box">
-              <h3>{hi ? "यह सवाल पूछें" : "Question to ask the seller"}</h3>
-              <p><strong>{relatedQuestion.question_hindi}</strong></p>
-              <p className="muted">{relatedQuestion.question_english}</p>
-              <button
-                className="btn-secondary"
-                type="button"
-                disabled={speakingKey === `drawer_${item.claim_id}`}
-                onClick={() => onPlayQuestion(relatedQuestion.question_hindi, `drawer_${item.claim_id}`)}
-              >
-                {speakingKey === `drawer_${item.claim_id}`
-                  ? (hi ? "आवाज़ बन रही है..." : "Loading Hindi audio...")
-                  : (hi ? "🔊 हिन्दी में सुनें" : "🔊 Read aloud in Hindi")}
-              </button>
-            </section>
-          )}
+          {relatedQuestion && (() => {
+            const localQ =
+              relatedQuestion.question_local ||
+              relatedQuestion.question_hindi ||
+              relatedQuestion.question_english;
+            return (
+              <section className="ev-section ev-question-box">
+                <h3>{hi ? "यह सवाल पूछें" : "Question to ask the seller"}</h3>
+                <p><strong>{localQ}</strong></p>
+                {localQ !== relatedQuestion.question_english && (
+                  <p className="muted">{relatedQuestion.question_english}</p>
+                )}
+                <button
+                  className="btn-secondary"
+                  type="button"
+                  disabled={speakingKey === `drawer_${item.claim_id}`}
+                  onClick={() => onPlayQuestion(localQ, `drawer_${item.claim_id}`)}
+                >
+                  {speakingKey === `drawer_${item.claim_id}`
+                    ? (hi ? "आवाज़ बन रही है..." : `Loading ${langInfo.nameEnglish} audio...`)
+                    : `🔊 ${hi ? "हिन्दी में सुनें" : `Read aloud in ${langInfo.nameEnglish}`}`}
+                </button>
+              </section>
+            );
+          })()}
 
           {item.top_passages.length > 0 && (
             <details className="transcript-box">

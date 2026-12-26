@@ -5,7 +5,6 @@ import {
   LanguageCode,
   ReportResponse,
   VerdictItem,
-  VerdictLabel,
   createSession,
   deleteSession,
   runCheck,
@@ -16,6 +15,18 @@ import {
 } from "./api/client";
 import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
+import {
+  LANGUAGE_OPTIONS,
+  REGION_LABELS,
+  RegionKey,
+  STEP_LABELS_EN,
+  STEP_LABELS_HI,
+  TAGLINES,
+  VERDICT_CLASSES,
+  VERDICT_ICONS,
+  VERDICT_LABELS,
+  getLangOption,
+} from "./i18n/languages";
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -29,17 +40,7 @@ const CLAIM_TYPES: ClaimType[] = [
   "other",
 ];
 
-const VERDICT_META: Record<VerdictLabel, { icon: string; labelEn: string; labelHi: string; cls: string }> = {
-  written: { icon: "✓", labelEn: "WRITTEN", labelHi: "कागज़ में लिखा है", cls: "verdict-green" },
-  contradicted: { icon: "✕", labelEn: "PAPER SAYS OTHERWISE", labelHi: "कागज़ अलग बात कहता है", cls: "verdict-red" },
-  not_found: { icon: "?", labelEn: "NOT FOUND IN UPLOADED PAGES", labelHi: "अपलोड पन्नों में नहीं मिला", cls: "verdict-amber" },
-  unclear: { icon: "!", labelEn: "UNCLEAR", labelHi: "स्पष्ट नहीं है", cls: "verdict-grey" },
-};
-
-const STEP_LABELS = {
-  en: ["Language", "Said", "Paper", "Confirm", "Report"],
-  hi: ["भाषा", "कहा गया", "कागज़", "पुष्टि", "रिपोर्ट"],
-};
+const REGION_ORDER: RegionKey[] = ["popular", "south", "east", "west_north"];
 
 export default function App() {
   const [step, setStep] = useState<Step>(1);
@@ -51,6 +52,7 @@ export default function App() {
   const [memoryText, setMemoryText] = useState("");
   const [useBatch, setUseBatch] = useState(false);
   const [docFiles, setDocFiles] = useState<File[]>([]);
+  const [docLanguage, setDocLanguage] = useState("en-IN");
   const [transcript, setTranscript] = useState<string | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [report, setReport] = useState<ReportResponse | null>(null);
@@ -68,6 +70,8 @@ export default function App() {
   const ttsUrlRef = useRef<string | null>(null);
 
   const hi = lang === "hi";
+  const langInfo = getLangOption(lang);
+  const stepLabels = hi ? STEP_LABELS_HI : STEP_LABELS_EN;
 
   useEffect(() => {
     return () => {
@@ -164,7 +168,7 @@ export default function App() {
     }
     setLoading(hi ? "दस्तावेज़ पढ़ा जा रहा है (Document AI)..." : "Reading document pages with Document AI...");
     try {
-      await uploadDocument(sessionId, docFiles, "en-IN");
+      await uploadDocument(sessionId, docFiles, docLanguage);
       setStep(4);
     } catch (e) {
       setError((e as Error).message);
@@ -219,12 +223,12 @@ export default function App() {
     }
   }
 
-  async function handlePlayHindi(text: string, key: string) {
+  async function handlePlayLocal(text: string, key: string) {
     if (!sessionId) return;
     setTtsError(null);
     setSpeakingKey(key);
     try {
-      const blob = await speakText(sessionId, text, "hi-IN");
+      const blob = await speakText(sessionId, text, langInfo.bcp47);
       if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
       const url = URL.createObjectURL(blob);
       ttsUrlRef.current = url;
@@ -284,19 +288,20 @@ export default function App() {
       <header className="topbar">
         <div>
           <h1>BolaLikha</h1>
-          <p className="tagline">
-            {hi ? "जो कहा गया, क्या वह कागज़ में लिखा है?" : "They said it. Is it written?"}
-          </p>
+          <p className="tagline">{TAGLINES[lang]}</p>
         </div>
-        {sessionId && (
-          <button className="btn-ghost" onClick={handleResetAndDelete}>
-            {hi ? "डेटा हटाएं" : "Delete & Reset"}
-          </button>
-        )}
+        <div className="topbar-actions">
+          {step > 1 && <span className="lang-chip">{langInfo.nameNative}</span>}
+          {sessionId && (
+            <button className="btn-ghost" onClick={handleResetAndDelete}>
+              {hi ? "डेटा हटाएं" : "Delete & Reset"}
+            </button>
+          )}
+        </div>
       </header>
 
       <nav className="progress" aria-label="Progress">
-        {STEP_LABELS[lang].map((label, idx) => {
+        {stepLabels.map((label, idx) => {
           const n = idx + 1;
           return (
             <div key={label} className={n <= step ? "step-pill active" : "step-pill"}>
@@ -320,18 +325,29 @@ export default function App() {
 
       {step === 1 && (
         <section className="card hero-card">
-          <h2>Choose language / भाषा चुनें</h2>
+          <h2>Choose your language / अपनी भाषा चुनें</h2>
           <p className="muted">
-            Check spoken promises about insurance, loans, or deposits against the written paper — with exact audio and page evidence.
+            Check spoken promises across 11 Indian languages — North, South, East, West &amp; English — with exact audio and document evidence.
           </p>
-          <div className="stack">
-            <button className="btn-primary" disabled={!!loading} onClick={() => handleStart("hi")}>
-              हिन्दी में शुरू करें
-            </button>
-            <button className="btn-secondary" disabled={!!loading} onClick={() => handleStart("en")}>
-              Continue in English
-            </button>
-          </div>
+          {REGION_ORDER.map((region) => (
+            <div key={region} className="region-group">
+              <div className="region-label">{REGION_LABELS[region]}</div>
+              <div className="lang-grid">
+                {LANGUAGE_OPTIONS.filter((l) => l.region === region).map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    className={region === "popular" ? "lang-btn lang-btn-popular" : "lang-btn"}
+                    disabled={!!loading}
+                    onClick={() => handleStart(l.code)}
+                  >
+                    <span className="lang-native">{l.nameNative}</span>
+                    <span className="lang-eng">{l.nameEnglish}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
       )}
 
@@ -447,6 +463,16 @@ export default function App() {
               ))}
             </ul>
           )}
+          <label className="field-label">
+            <span>{hi ? "दस्तावेज़ किस भाषा में है?" : "Document language (choose if not English)"}</span>
+            <select value={docLanguage} onChange={(e) => setDocLanguage(e.target.value)}>
+              {LANGUAGE_OPTIONS.map((l) => (
+                <option key={l.bcp47} value={l.bcp47}>
+                  {l.nameEnglish} — {l.nameNative} ({l.bcp47})
+                </option>
+              ))}
+            </select>
+          </label>
           <button className="btn-primary" disabled={!!loading} onClick={handleDocSubmit}>
             {hi ? "कागज़ पढ़ें" : "Read Document"}
           </button>
@@ -543,18 +569,19 @@ export default function App() {
 
           <div className="stack">
             {report.verdicts.map((v) => {
-              const meta = VERDICT_META[v.verdict];
+              const vIcon = VERDICT_ICONS[v.verdict];
+              const vLabel = VERDICT_LABELS[v.verdict][lang];
+              const vCls = VERDICT_CLASSES[v.verdict];
               return (
                 <button
                   key={v.claim_id}
                   type="button"
-                  className={`verdict-card ${meta.cls}`}
+                  className={`verdict-card ${vCls}`}
                   onClick={() => setSelectedVerdict(v)}
                 >
                   <div className="verdict-top">
                     <span className="verdict-pill">
-                      <span aria-hidden="true">{meta.icon}</span>{" "}
-                      <strong>{hi ? meta.labelHi : meta.labelEn}</strong>
+                      <span aria-hidden="true">{vIcon}</span> <strong>{vLabel}</strong>
                     </span>
                     {v.evidence && <span className="page-pill">p.{v.evidence.page_num}</span>}
                   </div>
@@ -584,33 +611,38 @@ export default function App() {
                   type="button"
                   disabled={speakingKey === "all_q"}
                   onClick={() =>
-                    handlePlayHindi(
-                      report.questions.map((q) => q.question_hindi).join(" "),
+                    handlePlayLocal(
+                      report.questions
+                        .map((q) => q.question_local || q.question_hindi || q.question_english)
+                        .join(" "),
                       "all_q"
                     )
                   }
                 >
                   {speakingKey === "all_q"
                     ? (hi ? "चल रहा है..." : "Loading...")
-                    : (hi ? "🔊 सब सुनें" : "🔊 Read all in Hindi")}
+                    : `🔊 ${hi ? "सब सुनें" : `Read all in ${langInfo.nameEnglish}`}`}
                 </button>
               </div>
               {ttsError && <p className="meta-small text-red">{ttsError}</p>}
               <ul className="q-list">
                 {report.questions.map((q, i) => {
                   const key = `q_${i}`;
+                  const localQ = q.question_local || q.question_hindi || q.question_english;
                   return (
                     <li key={i} className="q-item">
                       <div>
-                        <strong>{q.question_hindi}</strong>
-                        <div className="muted meta-small">{q.question_english}</div>
+                        <strong>{localQ}</strong>
+                        {localQ !== q.question_english && (
+                          <div className="muted meta-small">{q.question_english}</div>
+                        )}
                       </div>
                       <button
                         className="btn-speak"
                         type="button"
                         disabled={speakingKey === key}
-                        onClick={() => handlePlayHindi(q.question_hindi, key)}
-                        aria-label={hi ? "हिन्दी में सुनें" : "Play in Hindi"}
+                        onClick={() => handlePlayLocal(localQ, key)}
+                        aria-label={`Play in ${langInfo.nameEnglish}`}
                       >
                         {speakingKey === key ? "…" : "🔊"}
                       </button>
@@ -644,9 +676,9 @@ export default function App() {
           sessionId={sessionId}
           item={selectedVerdict}
           audioAvailable={report?.audio_available ?? false}
-          hi={hi}
+          lang={lang}
           relatedQuestion={report?.questions.find((q) => q.related_claim_id === selectedVerdict.claim_id)}
-          onPlayQuestion={handlePlayHindi}
+          onPlayQuestion={handlePlayLocal}
           speakingKey={speakingKey}
           onClose={() => setSelectedVerdict(null)}
         />

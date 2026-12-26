@@ -287,8 +287,14 @@ class SarvamChatClient:
 
         return verdict, reason, evidence
 
-    def generate_questions(self, verdict_summaries: list[dict[str, Any]]) -> list[SellerQuestion]:
-        """Generate calm, respectful follow-up questions in English and Hindi."""
+    def generate_questions(
+        self,
+        verdict_summaries: list[dict[str, Any]],
+        *,
+        target_language_name: str = "Hindi (Devanagari script)",
+        target_language_bcp47: str = "hi-IN",
+    ) -> list[SellerQuestion]:
+        """Generate calm, respectful follow-up questions in English and user's language."""
         if not verdict_summaries:
             return []
 
@@ -299,25 +305,28 @@ class SarvamChatClient:
             "Never accuse anyone of fraud. Do not promise a refund. Do not cite RBI 2027 rules for older sales. "
             "Return ONLY a JSON object with key `questions`, an array of objects:\n"
             '- "question_english": clear plain English question\n'
-            '- "question_hindi": natural respectful Hindi (Devanagari) translation\n'
+            f'- "question_local": natural respectful translation in {target_language_name}\n'
             '- "related_claim_id": matching claim_id string or null'
         )
         parsed = self._complete_json(
             system_prompt=system_prompt,
-            user_payload={"findings": verdict_summaries},
-            max_completion_tokens=900,
+            user_payload={"findings": verdict_summaries, "target_language": target_language_bcp47},
+            max_completion_tokens=1000,
         )
         questions: list[SellerQuestion] = []
         for item in (parsed.get("questions") or [])[:5]:
             if not isinstance(item, dict):
                 continue
             q_en = str(item.get("question_english") or "").strip()
-            q_hi = str(item.get("question_hindi") or "").strip()
-            if q_en or q_hi:
+            q_local = str(item.get("question_local") or item.get("question_hindi") or "").strip()
+            if q_en or q_local:
+                local_text = q_local or q_en
                 questions.append(
                     SellerQuestion(
-                        question_english=q_en or q_hi,
-                        question_hindi=q_hi or q_en,
+                        question_english=q_en or local_text,
+                        question_hindi=local_text if target_language_bcp47 == "hi-IN" else "",
+                        question_local=local_text,
+                        language_code=target_language_bcp47,
                         related_claim_id=(
                             str(item["related_claim_id"])
                             if item.get("related_claim_id") is not None
