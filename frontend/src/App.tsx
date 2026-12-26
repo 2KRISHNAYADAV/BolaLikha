@@ -325,10 +325,10 @@ export default function App() {
     : null;
 
   return (
-    <div className="app-aura-bg">
-      <div className={step === 1 ? "shell shell-wide" : "shell"}>
-        <header className="topbar">
-          <div>
+    <div className={step === 1 ? "app-aura-bg app-viewport-lock" : "app-aura-bg"}>
+      <div className={step === 1 ? "shell shell-map-fit" : "shell"}>
+        <header className={step === 1 ? "topbar topbar-compact" : "topbar"}>
+          <div className={step === 1 ? "topbar-brand-inline" : undefined}>
             <button
               type="button"
               className="brand-home-btn"
@@ -343,8 +343,24 @@ export default function App() {
                 className="sarvam-logo sarvam-logo-dark"
               />
             </button>
-            <p className="tagline">{TAGLINES[lang]}</p>
+            {step !== 1 && <p className="tagline">{TAGLINES[lang]}</p>}
           </div>
+
+          {step === 1 && (
+            <nav className="progress progress-inline" aria-label="Progress">
+              {stepLabels.map((label, idx) => {
+                const n = idx + 1;
+                const isCurrent = n === 1;
+                return (
+                  <div key={label} className={isCurrent ? "step-pill current" : "step-pill"}>
+                    <span className="step-num">{n}</span>
+                    <span className="step-txt">{label}</span>
+                  </div>
+                );
+              })}
+            </nav>
+          )}
+
           <div className="topbar-actions">
             {step > 1 && <span className="lang-chip">{langInfo.nameNative}</span>}
             {sessionId && (
@@ -355,25 +371,27 @@ export default function App() {
           </div>
         </header>
 
-        <nav className="progress" aria-label="Progress">
-          <div className="progress-track" aria-hidden="true">
-            <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
-          </div>
-          {stepLabels.map((label, idx) => {
-            const n = idx + 1;
-            const isDone = n < step;
-            const isCurrent = n === step;
-            return (
-              <div
-                key={label}
-                className={`step-pill${isDone ? " done" : ""}${isCurrent ? " current" : ""}`}
-              >
-                <span className="step-num">{isDone ? "✓" : n}</span>
-                <span className="step-txt">{label}</span>
-              </div>
-            );
-          })}
-        </nav>
+        {step !== 1 && (
+          <nav className="progress" aria-label="Progress">
+            <div className="progress-track" aria-hidden="true">
+              <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
+            </div>
+            {stepLabels.map((label, idx) => {
+              const n = idx + 1;
+              const isDone = n < step;
+              const isCurrent = n === step;
+              return (
+                <div
+                  key={label}
+                  className={`step-pill${isDone ? " done" : ""}${isCurrent ? " current" : ""}`}
+                >
+                  <span className="step-num">{isDone ? "✓" : n}</span>
+                  <span className="step-txt">{label}</span>
+                </div>
+              );
+            })}
+          </nav>
+        )}
 
         {error && (
           <div className="banner banner-error banner-anim" role="alert">

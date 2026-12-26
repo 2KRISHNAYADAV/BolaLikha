@@ -1168,10 +1168,20 @@ body {
 .app-aura-bg {
   min-height: 100vh;
   background:
-    radial-gradient(70% 40% at 50% -4%, rgba(248, 212, 180, 0.48), transparent 68%),
-    radial-gradient(60% 44% at 10% 8%, rgba(207, 220, 251, 0.50), transparent 65%),
-    radial-gradient(58% 42% at 92% 10%, rgba(217, 226, 251, 0.44), transparent 65%),
-    #fafbff;
+    radial-gradient(65% 42% at 15% 0%, rgba(251, 146, 60, 0.14), transparent 62%),
+    radial-gradient(60% 42% at 88% 4%, rgba(66, 133, 244, 0.14), transparent 62%),
+    radial-gradient(55% 42% at 52% 98%, rgba(52, 168, 83, 0.10), transparent 62%),
+    #fcfdff;
+}
+
+/* Lock Step 1 to exact viewport height on desktop so the FULL India map fits at 100% zoom with ZERO scroll */
+@media (min-width: 860px) {
+  .app-viewport-lock {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .shell {
@@ -1180,8 +1190,14 @@ body {
   padding: 18px 16px 52px;
 }
 
-.shell-wide {
-  max-width: 960px;
+.shell-map-fit {
+  width: 100%;
+  max-width: 1180px;
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .topbar {
@@ -1190,6 +1206,43 @@ body {
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
+}
+
+.topbar-compact {
+  margin-bottom: 10px;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+
+.topbar-brand-inline {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.progress-inline {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 6px;
+  margin: 0;
+  flex-shrink: 1;
+}
+
+.progress-inline .step-pill {
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  border-width: 1px;
+}
+
+@media (max-width: 860px) {
+  .topbar-compact {
+    flex-wrap: wrap;
+  }
+  .progress-inline {
+    order: 3;
+    width: 100%;
+    grid-template-columns: repeat(5, 1fr);
+  }
 }
 
 .tagline {
@@ -1237,7 +1290,7 @@ body {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #1e233b, #3949ab);
+  background: linear-gradient(90deg, #4285f4 0%, #34a853 50%, #fb923c 100%);
   border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1925,208 +1978,284 @@ select {
   color: var(--ink);
 }
 
-/* ---------- 3D Interactive India Map (Midnight Indigo + Peach/Sky Aura) ---------- */
+/* ---------- Light Google-Style 3D Interactive India Map (Full-Fit Zero Scroll) ---------- */
 .map-card {
-  padding: 20px;
-  background: linear-gradient(155deg, #13172c 0%, #1d2342 52%, #151930 100%);
-  border-color: #2f3864;
-  color: #f4f6ff;
-  box-shadow: 0 24px 60px rgba(19, 23, 44, 0.28);
-}
-
-.map3d-shell {
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(14px);
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
-.map3d-head {
+.map3d-layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .map3d-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.map3d-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  justify-content: space-between;
+}
+
+.map3d-rail-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .map3d-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.65rem;
-  font-weight: 400;
-  color: #ffffff;
+  font-size: 1.48rem;
+  font-weight: 500;
+  color: #161d2f;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .map3d-sub {
-  margin: 4px 0 0;
-  font-size: 0.94rem;
-  color: #b7c0e0;
+  margin: 3px 0 0;
+  font-size: 0.86rem;
+  color: #5b667a;
 }
 
 .map3d-toggle {
-  min-height: 40px;
-  padding: 6px 16px;
+  min-height: 32px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #eef1ff;
-  border: 1px solid rgba(207, 220, 251, 0.35);
-  font-size: 0.84rem;
-  backdrop-filter: blur(8px);
+  background: #f3f6fc;
+  color: #334155;
+  border: 1px solid #d7e0ee;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .map3d-toggle:hover {
-  background: rgba(207, 220, 251, 0.2);
+  background: #e8eef9;
+}
+
+.map3d-preview {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #d6e0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.map3d-preview-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #161d2f;
+  font-size: 1.05rem;
+}
+
+.map3d-preview-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.map3d-preview-eng {
+  font-size: 0.82rem;
+  color: #526074;
+}
+
+.map3d-preview-tag {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.38;
+}
+
+.map3d-start-btn {
+  margin-top: 2px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #1e233b;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.map3d-start-btn:hover:not(:disabled) {
+  background: #0f1326;
+}
+
+.map3d-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.map3d-chip {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.map3d-chip:hover:not(:disabled),
+.map3d-chip.active {
+  background: #f8fbff;
+}
+
+.map3d-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.map3d-chip-native {
+  white-space: nowrap;
+}
+
+.map3d-chip-eng {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.map3d-credit {
+  margin: 0;
+  font-size: 0.71rem;
+  color: #7c8799;
 }
 
 .map3d-stage {
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
-  padding: 18px 12px 26px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   background:
-    radial-gradient(circle at 50% 42%, rgba(88, 106, 200, 0.34), transparent 60%),
-    radial-gradient(circle at 50% 0%, rgba(248, 212, 180, 0.16), transparent 55%),
-    linear-gradient(180deg, #0d1022 0%, #161b36 100%);
-  border: 1px solid rgba(207, 220, 251, 0.18);
-  min-height: 420px;
+    radial-gradient(60% 55% at 22% 18%, rgba(251, 146, 60, 0.14), transparent 64%),
+    radial-gradient(58% 58% at 82% 24%, rgba(66, 133, 244, 0.14), transparent 64%),
+    radial-gradient(56% 56% at 50% 90%, rgba(52, 168, 83, 0.13), transparent 62%),
+    #ffffff;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 6px 10px;
+  min-height: 0;
+  height: 100%;
 }
 
-.map3d-grid {
+@media (max-width: 860px) {
+  .map3d-stage {
+    min-height: 400px;
+  }
+}
+
+.map3d-dots {
   position: absolute;
-  inset: -40%;
-  background-image:
-    linear-gradient(rgba(207, 220, 251, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(207, 220, 251, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
-  transform: perspective(600px) rotateX(62deg) translateY(38%);
+  inset: 0;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.18) 1px, transparent 1px);
+  background-size: 20px 20px;
   pointer-events: none;
-  mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, black 26%, transparent 78%);
 }
 
-.map3d-orb {
+.map3d-aura-orange,
+.map3d-aura-blue,
+.map3d-aura-green {
   position: absolute;
   border-radius: 999px;
-  filter: blur(68px);
+  filter: blur(60px);
   pointer-events: none;
-  transition: background 0.45s ease;
+  opacity: 0.55;
 }
 
-.map3d-orb-1 {
-  width: 280px;
-  height: 280px;
-  top: 22%;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0.34;
-  animation: orbFloat 7s ease-in-out infinite;
+.map3d-aura-orange {
+  width: 220px;
+  height: 220px;
+  top: -40px;
+  left: 10%;
+  background: rgba(251, 146, 60, 0.22);
+  animation: auraDrift 9s ease-in-out infinite;
 }
 
-.map3d-orb-2 {
+.map3d-aura-blue {
+  width: 240px;
+  height: 240px;
+  top: 20%;
+  right: -40px;
+  background: rgba(66, 133, 244, 0.20);
+  animation: auraDrift 11s ease-in-out infinite reverse;
+}
+
+.map3d-aura-green {
   width: 220px;
   height: 220px;
   bottom: -40px;
-  right: 12%;
-  background: rgba(248, 212, 180, 0.22);
-  animation: orbFloat 9s ease-in-out infinite reverse;
+  left: 38%;
+  background: rgba(52, 168, 83, 0.18);
+  animation: auraDrift 10s ease-in-out infinite;
 }
 
-@keyframes orbFloat {
-  0%, 100% { transform: translate(-50%, 0px) scale(1); }
-  50% { transform: translate(-50%, -18px) scale(1.08); }
-}
-
-.map3d-hud {
-  position: relative;
-  z-index: 4;
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  margin-bottom: 6px;
-  border-radius: 14px;
-  background: rgba(16, 20, 42, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-}
-
-.map3d-hud-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
-}
-
-.map3d-hud-top {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  color: #ffffff;
-  font-size: 1.05rem;
-}
-
-.map3d-hud-eng {
-  font-size: 0.85rem;
-  color: #bdc6e6;
-}
-
-.map3d-hud-tagline {
-  font-size: 0.86rem;
-  color: #dde3f9;
-}
-
-.map3d-hud-cta {
-  margin-left: auto;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #f8d4b4;
-  white-space: nowrap;
-}
-
-@media (max-width: 540px) {
-  .map3d-hud-cta { display: none; }
+@keyframes auraDrift {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(12px, -10px) scale(1.06); }
 }
 
 .map3d-plane {
   position: relative;
   z-index: 2;
+  height: 100%;
   width: 100%;
-  max-width: 590px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform-style: preserve-3d;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: mapHoverBob 6s ease-in-out infinite;
-}
-
-@keyframes mapHoverBob {
-  0%, 100% { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45)); }
-  50% { filter: drop-shadow(0 28px 38px rgba(0, 0, 0, 0.56)); }
 }
 
 .map3d-svg {
-  width: 100%;
-  height: auto;
+  height: 100%;
+  width: auto;
+  max-height: 100%;
+  max-width: 100%;
   display: block;
   overflow: visible;
 }
 
 .map3d-state {
-  stroke: rgba(255, 255, 255, 0.42);
-  stroke-width: 0.8;
   cursor: pointer;
   outline: none;
-  transition: fill 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease;
-}
-
-.map3d-state.active {
-  stroke: #ffffff;
-  stroke-width: 1.5;
+  transition: fill 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease;
 }
 
 .map3d-pin { cursor: pointer; }
@@ -2138,7 +2267,7 @@ select {
 }
 
 .map3d-pin-inner.active {
-  transform: scale(1.12) translateY(-4px);
+  transform: scale(1.12) translateY(-3px);
 }
 
 .map3d-pin-pulse {
@@ -2148,9 +2277,9 @@ select {
 }
 
 @keyframes pinPulse {
-  0% { transform: scale(0.8); opacity: 0.85; }
-  70% { transform: scale(2.1); opacity: 0; }
-  100% { transform: scale(2.1); opacity: 0; }
+  0% { transform: scale(0.8); opacity: 0.8; }
+  70% { transform: scale(2.0); opacity: 0; }
+  100% { transform: scale(2.0); opacity: 0; }
 }
 
 .map3d-ripple {
@@ -2160,52 +2289,8 @@ select {
 }
 
 @keyframes clickRipple {
-  0% { r: 8; opacity: 1; stroke-width: 5; }
-  100% { r: 68; opacity: 0; stroke-width: 1; }
-}
-
-.map3d-credit {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-size: 0.72rem;
-  color: rgba(207, 220, 251, 0.54);
-  z-index: 3;
-}
-
-.map3d-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-
-.map3d-chip {
-  min-height: 44px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8faff;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  font-size: 0.92rem;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-}
-
-.map3d-chip:hover:not(:disabled),
-.map3d-chip.active {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.map3d-chip-dot { width: 9px; height: 9px; border-radius: 999px; }
-
-.map3d-chip-eng {
-  font-size: 0.78rem;
-  color: #bcc6e8;
-  font-weight: 500;
+  0% { r: 8; opacity: 0.95; stroke-width: 4; }
+  100% { r: 64; opacity: 0; stroke-width: 1; }
 }
 
 /* ---------- Flow Animations & Loaders ---------- */
@@ -2365,6 +2450,10 @@ select {
   color: var(--muted);
 }
 
+.app-viewport-lock .disclaimer {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll {
     opacity: 1 !important;
@@ -2391,8 +2480,9 @@ select {
   .scene-clip-fill,
   .mini-lang-pill,
   .map3d-plane,
-  .map3d-orb-1,
-  .map3d-orb-2,
+  .map3d-aura-orange,
+  .map3d-aura-blue,
+  .map3d-aura-green,
   .map3d-pin-pulse,
   .map3d-ripple {
     animation: none !important;

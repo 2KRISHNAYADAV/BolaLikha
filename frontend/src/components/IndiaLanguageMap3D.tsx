@@ -53,40 +53,41 @@ const STATE_TO_LANG: Record<string, LanguageCode> = {
   an: "en",
 };
 
-const LANG_COLORS: Record<LanguageCode, { fill: string; active: string; glow: string }> = {
-  hi: { fill: "#d97706", active: "#fbbf24", glow: "rgba(251, 191, 36, 0.72)" },
-  en: { fill: "#285f73", active: "#38bdf8", glow: "rgba(56, 189, 248, 0.65)" },
-  ta: { fill: "#059669", active: "#34d399", glow: "rgba(52, 211, 153, 0.72)" },
-  te: { fill: "#0284c7", active: "#38bdf8", glow: "rgba(56, 189, 248, 0.72)" },
-  kn: { fill: "#65a30d", active: "#a3e635", glow: "rgba(163, 230, 53, 0.70)" },
-  ml: { fill: "#0d9488", active: "#2dd4bf", glow: "rgba(45, 212, 191, 0.72)" },
-  bn: { fill: "#e11d48", active: "#fb7185", glow: "rgba(251, 113, 133, 0.72)" },
-  od: { fill: "#7c3aed", active: "#a78bfa", glow: "rgba(167, 139, 250, 0.72)" },
-  mr: { fill: "#2563eb", active: "#60a5fa", glow: "rgba(96, 165, 250, 0.72)" },
-  gu: { fill: "#ea580c", active: "#fb923c", glow: "rgba(251, 146, 60, 0.72)" },
-  pa: { fill: "#ca8a04", active: "#facc15", glow: "rgba(250, 204, 21, 0.72)" },
+// Light, airy, low-intensity Google-style pastel palette (orange, blue, green, soft tones).
+const LANG_COLORS: Record<LanguageCode, { fill: string; active: string; rim: string; glow: string }> = {
+  hi: { fill: "#ffdcb3", active: "#fb923c", rim: "#ea580c", glow: "rgba(251, 146, 60, 0.34)" },
+  en: { fill: "#dce7f7", active: "#60a5fa", rim: "#2563eb", glow: "rgba(66, 133, 244, 0.30)" },
+  ta: { fill: "#c8f3dc", active: "#34a853", rim: "#15803d", glow: "rgba(52, 168, 83, 0.30)" },
+  te: { fill: "#cbe9fb", active: "#42a5f5", rim: "#0284c7", glow: "rgba(66, 165, 245, 0.32)" },
+  kn: { fill: "#e3f5c4", active: "#84cc16", rim: "#4d7c0f", glow: "rgba(132, 204, 22, 0.30)" },
+  ml: { fill: "#c7f2eb", active: "#26a69a", rim: "#0f766e", glow: "rgba(38, 166, 154, 0.30)" },
+  bn: { fill: "#ffd8e0", active: "#f06292", rim: "#be123c", glow: "rgba(240, 98, 146, 0.30)" },
+  od: { fill: "#e5ddff", active: "#8b5cf6", rim: "#6d28d9", glow: "rgba(139, 92, 246, 0.30)" },
+  mr: { fill: "#cfe2ff", active: "#4285f4", rim: "#1d4ed8", glow: "rgba(66, 133, 244, 0.32)" },
+  gu: { fill: "#ffe4cc", active: "#ff8a4c", rim: "#c2410c", glow: "rgba(255, 138, 76, 0.32)" },
+  pa: { fill: "#fdf0b4", active: "#fbbc04", rim: "#a16207", glow: "rgba(251, 188, 4, 0.32)" },
 };
 
-// Anchor state + tiny visual nudge (in SVG viewBox units) so labels never collide.
+// Anchor state + nudge (viewBox units) so every native-script pin sits cleanly inside its region.
 const PIN_ANCHORS: Array<{ lang: LanguageCode; stateId: string; dx: number; dy: number }> = [
-  { lang: "pa", stateId: "pb", dx: -22, dy: -8 },
-  { lang: "hi", stateId: "up", dx: 4, dy: -4 },
-  { lang: "gu", stateId: "gj", dx: -14, dy: 2 },
-  { lang: "mr", stateId: "mh", dx: -10, dy: 6 },
-  { lang: "bn", stateId: "wb", dx: 18, dy: 4 },
+  { lang: "pa", stateId: "pb", dx: -16, dy: -6 },
+  { lang: "hi", stateId: "up", dx: 4, dy: -2 },
+  { lang: "gu", stateId: "gj", dx: -12, dy: 4 },
+  { lang: "mr", stateId: "mh", dx: -8, dy: 6 },
+  { lang: "bn", stateId: "wb", dx: 18, dy: 2 },
   { lang: "od", stateId: "or", dx: 12, dy: 6 },
-  { lang: "te", stateId: "tg", dx: 22, dy: 12 },
-  { lang: "kn", stateId: "ka", dx: -22, dy: 6 },
-  { lang: "ml", stateId: "kl", dx: -38, dy: 14 },
-  { lang: "ta", stateId: "tn", dx: 34, dy: 16 },
+  { lang: "te", stateId: "tg", dx: 20, dy: 10 },
+  { lang: "kn", stateId: "ka", dx: -20, dy: 6 },
+  { lang: "ml", stateId: "kl", dx: -36, dy: 12 },
+  { lang: "ta", stateId: "tn", dx: 34, dy: 14 },
 ];
 
+// Soft sculpted ceramic-white/cool-slate 3D relief walls.
 const DEPTH_LAYERS = [
-  { dy: 22, fill: "#031117", opacity: 0.78 },
-  { dy: 17, fill: "#051c26", opacity: 0.92 },
-  { dy: 13, fill: "#082936", opacity: 0.95 },
-  { dy: 9, fill: "#0b3748", opacity: 0.97 },
-  { dy: 5, fill: "#0f465c", opacity: 0.99 },
+  { dy: 15, fill: "#b9c7db", opacity: 0.72 },
+  { dy: 11, fill: "#cbd7e8", opacity: 0.90 },
+  { dy: 7, fill: "#dce4f0", opacity: 0.95 },
+  { dy: 3.5, fill: "#eaeff7", opacity: 0.98 },
 ];
 
 interface PinPoint {
@@ -99,7 +100,7 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
   const [hoveredLang, setHoveredLang] = useState<LanguageCode | null>(null);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [is3D, setIs3D] = useState(true);
-  const [tilt, setTilt] = useState({ rx: 19, ry: -6 });
+  const [tilt, setTilt] = useState({ rx: 14, ry: -4 });
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number; color: string } | null>(null);
   const [pins, setPins] = useState<PinPoint[]>([]);
 
@@ -111,7 +112,6 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
     return { w: w || 612, h: h || 696 };
   }, []);
 
-  // Measure real SVG bounding boxes so every native-script pin sits dead-center on its state.
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -137,15 +137,15 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
       const px = (e.clientX - rect.left) / rect.width - 0.5;
       const py = (e.clientY - rect.top) / rect.height - 0.5;
       setTilt({
-        rx: 17 - py * 14,
-        ry: px * 18,
+        rx: 13 - py * 10,
+        ry: px * 12,
       });
     },
     [is3D]
   );
 
   const handlePointerLeave = useCallback(() => {
-    setTilt({ rx: 19, ry: -6 });
+    setTilt({ rx: 14, ry: -4 });
     setHoveredLang(null);
     setHoveredState(null);
   }, []);
@@ -156,10 +156,9 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
       setHoveredLang(lang);
       if (stateName) setHoveredState(stateName);
       if (x !== undefined && y !== undefined) {
-        setRipple({ x, y, key: Date.now(), color: LANG_COLORS[lang].active });
+        setRipple({ x, y, key: Date.now(), color: LANG_COLORS[lang].rim });
       }
-      // Short 180ms visual pulse so user sees the ripple & highlight before advancing.
-      window.setTimeout(() => onSelect(lang), 180);
+      window.setTimeout(() => onSelect(lang), 160);
     },
     [disabled, onSelect]
   );
@@ -173,102 +172,141 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
     : "perspective(1200px) rotateX(0deg) rotateY(0deg)";
 
   return (
-    <div className="map3d-shell">
-      {/* Header + 3D/Flat View Toggle */}
-      <div className="map3d-head">
-        <div>
-          <h2 className="map3d-title">Tap your state to choose a language</h2>
-          <p className="map3d-sub">
-            11 Indian languages across North, South, East, West &amp; English — powered by Sarvam AI.
-          </p>
+    <div className="map3d-layout">
+      {/* Left Rail: Title, Live Preview Card & Compact 11-Language Pills */}
+      <aside className="map3d-rail">
+        <div className="map3d-rail-head">
+          <div>
+            <h2 className="map3d-title">Choose your language</h2>
+            <p className="map3d-sub">Tap a state on the map or pick below.</p>
+          </div>
+          <button
+            type="button"
+            className="map3d-toggle"
+            onClick={() => setIs3D((v) => !v)}
+            aria-pressed={is3D}
+          >
+            {is3D ? "3D" : "Flat"}
+          </button>
         </div>
-        <button
-          type="button"
-          className="map3d-toggle"
-          onClick={() => setIs3D((v) => !v)}
-          aria-pressed={is3D}
-        >
-          {is3D ? "3D View ON" : "Flat View"}
-        </button>
-      </div>
 
-      {/* Atmospheric 3D Stage */}
+        {/* Live Hover / Focus Preview Card */}
+        <div
+          className="map3d-preview"
+          style={{ borderColor: activeColor.active, background: `linear-gradient(135deg, #ffffff 0%, ${activeColor.fill}66 100%)` }}
+          aria-live="polite"
+        >
+          <div className="map3d-preview-top">
+            <span className="map3d-preview-dot" style={{ background: activeColor.active }} />
+            <strong>{activeOption.nameNative}</strong>
+            <span className="map3d-preview-eng">
+              {activeOption.nameEnglish}
+              {hoveredState ? ` · ${hoveredState}` : ""}
+            </span>
+          </div>
+          <p className="map3d-preview-tag">{TAGLINES[activeLang]}</p>
+          <button
+            type="button"
+            className="map3d-start-btn"
+            disabled={disabled}
+            onClick={() => triggerSelect(activeLang)}
+          >
+            Continue in {activeOption.nameEnglish} →
+          </button>
+        </div>
+
+        {/* Compact 2-Column Quick-Pick Pills */}
+        <div className="map3d-chips" role="list" aria-label="All 11 supported languages">
+          {LANGUAGE_OPTIONS.map((l) => {
+            const isActive = hoveredLang === l.code;
+            const palette = LANG_COLORS[l.code];
+            return (
+              <button
+                key={l.code}
+                type="button"
+                role="listitem"
+                disabled={disabled}
+                className={isActive ? "map3d-chip active" : "map3d-chip"}
+                style={
+                  isActive
+                    ? {
+                        borderColor: palette.active,
+                        background: `${palette.fill}88`,
+                        boxShadow: `0 0 0 2px ${palette.glow}`,
+                      }
+                    : undefined
+                }
+                onMouseEnter={() => {
+                  setHoveredLang(l.code);
+                  setHoveredState(null);
+                }}
+                onFocus={() => setHoveredLang(l.code)}
+                onClick={() => triggerSelect(l.code)}
+              >
+                <span className="map3d-chip-dot" style={{ background: palette.active }} />
+                <span className="map3d-chip-native">{l.nameNative}</span>
+                <span className="map3d-chip-eng">{l.nameEnglish}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="map3d-credit">
+          This is an information aid, not legal or financial advice. Map: @svg-maps/india (CC BY 4.0).
+        </p>
+      </aside>
+
+      {/* Right Canvas: Full-Fit Light 3D India Map (Zero Scroll at 100% Zoom) */}
       <div
         ref={stageRef}
         className="map3d-stage"
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
-        {/* Ambient aurora glow orbs */}
-        <div
-          className="map3d-orb map3d-orb-1"
-          style={{ background: activeColor.glow }}
-          aria-hidden="true"
-        />
-        <div className="map3d-orb map3d-orb-2" aria-hidden="true" />
-        <div className="map3d-grid" aria-hidden="true" />
+        {/* Airy low-intensity Google-style RGB + orange/green/blue aura washes */}
+        <div className="map3d-aura-orange" aria-hidden="true" />
+        <div className="map3d-aura-blue" aria-hidden="true" />
+        <div className="map3d-aura-green" aria-hidden="true" />
+        <div className="map3d-dots" aria-hidden="true" />
 
-        {/* Floating Live Preview Badge */}
-        <div className="map3d-hud" aria-live="polite">
-          <span
-            className="map3d-hud-dot"
-            style={{ background: activeColor.active, boxShadow: `0 0 12px ${activeColor.glow}` }}
-          />
-          <div>
-            <div className="map3d-hud-top">
-              <strong>{activeOption.nameNative}</strong>
-              <span className="map3d-hud-eng">
-                {activeOption.nameEnglish}
-                {hoveredState ? ` · ${hoveredState}` : ""}
-              </span>
-            </div>
-            <div className="map3d-hud-tagline">{TAGLINES[activeLang]}</div>
-          </div>
-          <span className="map3d-hud-cta">Click to start →</span>
-        </div>
-
-        {/* 3D Extruded SVG Map */}
         <div className="map3d-plane" style={{ transform: transformStyle }}>
           <svg
             ref={svgRef}
             className="map3d-svg"
-            viewBox={`-56 -24 ${viewBoxParts.w + 112} ${viewBoxParts.h + 70}`}
+            viewBox={`-44 -14 ${viewBoxParts.w + 88} ${viewBoxParts.h + 44}`}
+            preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label="Interactive 3D map of India to choose your language"
           >
             <defs>
-              <filter id="mapDropShadow" x="-15%" y="-15%" width="130%" height="140%">
-                <feGaussianBlur in="SourceAlpha" stdDeviation="12" />
-                <feOffset dx="0" dy="26" />
+              <filter id="mapSoftShadow" x="-12%" y="-10%" width="128%" height="132%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="10" />
+                <feOffset dx="0" dy="18" />
                 <feComponentTransfer>
-                  <feFuncA type="linear" slope="0.55" />
+                  <feFuncA type="linear" slope="0.16" />
                 </feComponentTransfer>
                 <feMerge>
                   <feMergeNode />
                 </feMerge>
               </filter>
-              <linearGradient id="surfaceSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
-                <stop offset="45%" stopColor="rgba(255,255,255,0.04)" />
-                <stop offset="100%" stopColor="rgba(0,0,0,0.18)" />
+              <linearGradient id="lightSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.48)" />
+                <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
+                <stop offset="100%" stopColor="rgba(15,23,42,0.06)" />
               </linearGradient>
-              <filter id="stateGlow" x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="4.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
+              <filter id="stateLift" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#0f172a" floodOpacity="0.18" />
               </filter>
             </defs>
 
-            {/* Layer 0: Ground Shadow */}
-            <g filter="url(#mapDropShadow)" opacity={0.85} pointerEvents="none">
+            {/* Layer 0: Soft Ground Shadow */}
+            <g filter="url(#mapSoftShadow)" pointerEvents="none">
               {indiaMap.locations.map((loc) => (
-                <path key={`sh_${loc.id}`} d={loc.path} fill="#00080d" />
+                <path key={`sh_${loc.id}`} d={loc.path} fill="#64748b" />
               ))}
             </g>
 
-            {/* Layers 1-5: Real 3D Extruded Depth Stack */}
+            {/* Layers 1-4: Sculpted Light Ceramic 3D Depth Stack */}
             {DEPTH_LAYERS.map((layer) => (
               <g
                 key={`depth_${layer.dy}`}
@@ -283,16 +321,17 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
                     <path
                       key={`d_${layer.dy}_${loc.id}`}
                       d={loc.path}
-                      fill={isActive ? "#1b4f61" : layer.fill}
-                      stroke="rgba(0,0,0,0.22)"
-                      strokeWidth="0.6"
+                      fill={isActive ? LANG_COLORS[lang].rim : layer.fill}
+                      fillOpacity={isActive ? 0.35 : 1}
+                      stroke="rgba(148,163,184,0.28)"
+                      strokeWidth="0.5"
                     />
                   );
                 })}
               </g>
             ))}
 
-            {/* Layer 6: Top Interactive States */}
+            {/* Layer 5: Interactive Soft Pastel States */}
             <g className="map3d-states">
               {indiaMap.locations.map((loc) => {
                 const lang = STATE_TO_LANG[loc.id] ?? "en";
@@ -306,8 +345,10 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
                     className={isActive ? "map3d-state active" : "map3d-state"}
                     style={{
                       fill: isActive ? palette.active : palette.fill,
-                      filter: isActive ? "url(#stateGlow)" : undefined,
-                      transform: isActive ? "translateY(-5px)" : "translateY(0px)",
+                      stroke: isActive ? "#ffffff" : "rgba(255,255,255,0.92)",
+                      strokeWidth: isActive ? 1.4 : 0.75,
+                      filter: isActive ? "url(#stateLift)" : undefined,
+                      transform: isActive ? "translateY(-4px)" : "translateY(0px)",
                     }}
                     role="button"
                     tabIndex={0}
@@ -335,14 +376,14 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
               })}
             </g>
 
-            {/* Specular Light Sheen Overlay */}
-            <g pointerEvents="none" opacity={0.32}>
+            {/* Subtle Surface Sheen */}
+            <g pointerEvents="none" opacity={0.4}>
               {indiaMap.locations.map((loc) => (
-                <path key={`sheen_${loc.id}`} d={loc.path} fill="url(#surfaceSheen)" />
+                <path key={`sheen_${loc.id}`} d={loc.path} fill="url(#lightSheen)" />
               ))}
             </g>
 
-            {/* Click Ripple Wave */}
+            {/* Click Ripple */}
             {ripple && (
               <circle
                 key={ripple.key}
@@ -351,19 +392,19 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
                 r={8}
                 fill="none"
                 stroke={ripple.color}
-                strokeWidth={4}
+                strokeWidth={3.5}
                 className="map3d-ripple"
                 pointerEvents="none"
               />
             )}
 
-            {/* Layer 7: Floating Native-Script Language Pins */}
+            {/* Layer 6: Frosted White Native-Script Pins */}
             <g className="map3d-pins">
               {pins.map((pin) => {
                 const info = getLangOption(pin.lang);
                 const palette = LANG_COLORS[pin.lang];
                 const isActive = hoveredLang === pin.lang;
-                const pillW = Math.max(66, info.nameNative.length * 10 + 20);
+                const pillW = Math.max(60, info.nameNative.length * 9.6 + 18);
                 return (
                   <g
                     key={`pin_${pin.lang}`}
@@ -376,31 +417,24 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
                     onClick={() => triggerSelect(pin.lang, undefined, pin.x, pin.y)}
                   >
                     <g className={isActive ? "map3d-pin-inner active" : "map3d-pin-inner"}>
-                      {/* Pulse ring */}
-                      <circle
-                        r={isActive ? 11 : 6}
-                        fill={palette.glow}
-                        className="map3d-pin-pulse"
-                      />
-                      {/* Glowing anchor dot */}
-                      <circle r={4} fill="#ffffff" stroke={palette.active} strokeWidth={2} />
-                      {/* Floating label pill */}
-                      <g transform={`translate(${-pillW / 2}, -31)`}>
+                      <circle r={isActive ? 10 : 5.5} fill={palette.glow} className="map3d-pin-pulse" />
+                      <circle r={3.6} fill={palette.active} stroke="#ffffff" strokeWidth={1.6} />
+                      <g transform={`translate(${-pillW / 2}, -28)`}>
                         <rect
                           width={pillW}
-                          height={24}
-                          rx={12}
-                          fill={isActive ? palette.active : "rgba(6, 22, 31, 0.88)"}
+                          height={22}
+                          rx={11}
+                          fill={isActive ? palette.active : "rgba(255, 255, 255, 0.94)"}
                           stroke={isActive ? "#ffffff" : palette.active}
-                          strokeWidth={isActive ? 1.8 : 1.2}
+                          strokeWidth={isActive ? 1.4 : 1}
                         />
                         <text
                           x={pillW / 2}
-                          y={16}
+                          y={14.8}
                           textAnchor="middle"
-                          fontSize={11.5}
+                          fontSize={11}
                           fontWeight={700}
-                          fill={isActive ? "#04151d" : "#f8fafc"}
+                          fill={isActive ? "#ffffff" : "#182033"}
                         >
                           {info.nameNative}
                         </text>
@@ -412,41 +446,6 @@ export default function IndiaLanguageMap3D({ disabled, onSelect }: IndiaLanguage
             </g>
           </svg>
         </div>
-
-        {/* Attribution required by @svg-maps/india CC BY 4.0 */}
-        <div className="map3d-credit">Map: @svg-maps/india (CC BY 4.0)</div>
-      </div>
-
-      {/* Compact Quick-Pick Language Chips (includes English pan-India + accessible fallback) */}
-      <div className="map3d-chips" role="list" aria-label="Quick language buttons">
-        {LANGUAGE_OPTIONS.map((l) => {
-          const isActive = hoveredLang === l.code;
-          const palette = LANG_COLORS[l.code];
-          return (
-            <button
-              key={l.code}
-              type="button"
-              role="listitem"
-              disabled={disabled}
-              className={isActive ? "map3d-chip active" : "map3d-chip"}
-              style={
-                isActive
-                  ? { borderColor: palette.active, boxShadow: `0 0 0 3px ${palette.glow}` }
-                  : { borderColor: palette.fill }
-              }
-              onMouseEnter={() => {
-                setHoveredLang(l.code);
-                setHoveredState(null);
-              }}
-              onFocus={() => setHoveredLang(l.code)}
-              onClick={() => triggerSelect(l.code)}
-            >
-              <span className="map3d-chip-dot" style={{ background: palette.active }} />
-              <span>{l.nameNative}</span>
-              <span className="map3d-chip-eng">{l.nameEnglish}</span>
-            </button>
-          );
-        })}
       </div>
     </div>
   );
