@@ -47,6 +47,11 @@ export default function EvidenceDrawer({
   const hasSlice = item.audio_start !== null && item.audio_end !== null && item.audio_end > item.audio_start;
   const clipStart = hasSlice ? Math.max(0, (item.audio_start ?? 0) - 0.15) : 0;
   const clipEnd = hasSlice ? (item.audio_end ?? 0) + 0.25 : null;
+  const clipDuration = hasSlice && clipEnd !== null ? Math.max(0.1, clipEnd - clipStart) : 0;
+  const clipPct =
+    hasSlice && clipDuration > 0
+      ? Math.max(0, Math.min(100, ((audioTime - clipStart) / clipDuration) * 100))
+      : 0;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -154,9 +159,16 @@ export default function EvidenceDrawer({
                 <div className="audio-btn-row">
                   {hasSlice ? (
                     <button className="btn-primary btn-play" type="button" onClick={() => playSegment(false)}>
-                      {playingClip
-                        ? (hi ? "रोकें ⏸" : "Pause segment ⏸")
-                        : `▶ ${hi ? "विक्रेता का वाक्य सुनें" : "Play seller's sentence"} (${item.audio_start!.toFixed(1)}s–${item.audio_end!.toFixed(1)}s)`}
+                      {playingClip ? (
+                        <span className="rec-live-wrap">
+                          <span className="wave-eq wave-eq-light" aria-hidden="true">
+                            <i /><i /><i /><i /><i />
+                          </span>
+                          <span>{hi ? "रोकें ⏸" : "Pause segment"}</span>
+                        </span>
+                      ) : (
+                        `▶ ${hi ? "विक्रेता का वाक्य सुनें" : "Play seller's sentence"} (${item.audio_start!.toFixed(1)}s–${item.audio_end!.toFixed(1)}s)`
+                      )}
                     </button>
                   ) : (
                     <button className="btn-secondary btn-play" type="button" onClick={() => playSegment(true)}>
@@ -165,9 +177,14 @@ export default function EvidenceDrawer({
                   )}
                 </div>
                 {hasSlice && (
-                  <p className="meta-small muted">
-                    {hi ? "वर्तमान समय" : "Current position"}: {audioTime.toFixed(1)}s
-                  </p>
+                  <>
+                    <div className="clip-progress-track" aria-hidden="true">
+                      <div className="clip-progress-fill" style={{ width: `${clipPct}%` }} />
+                    </div>
+                    <p className="meta-small muted">
+                      {hi ? "वर्तमान समय" : "Current position"}: {audioTime.toFixed(1)}s
+                    </p>
+                  </>
                 )}
                 {audioErr && <p className="meta-small text-red">{audioErr}</p>}
               </div>

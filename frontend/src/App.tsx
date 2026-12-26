@@ -41,6 +41,7 @@ const CLAIM_TYPES: ClaimType[] = [
 
 export default function App() {
   const [step, setStep] = useState<Step>(1);
+  const [stepDir, setStepDir] = useState<"fwd" | "back">("fwd");
   const [lang, setLang] = useState<LanguageCode>("hi");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [permissionOk, setPermissionOk] = useState(false);
@@ -58,6 +59,7 @@ export default function App() {
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [ttsError, setTtsError] = useState<string | null>(null);
 
@@ -65,6 +67,22 @@ export default function App() {
   const chunksRef = useRef<Blob[]>([]);
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
   const ttsUrlRef = useRef<string | null>(null);
+
+  const goStep = (next: Step) => {
+    setStepDir(next >= step ? "fwd" : "back");
+    setStep(next);
+  };
+
+  useEffect(() => {
+    if (!recording) {
+      setRecordSeconds(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [recording]);
 
   const hi = lang === "hi";
   const langInfo = getLangOption(lang);
@@ -83,7 +101,7 @@ export default function App() {
     try {
       const s = await createSession(chosenLang);
       setSessionId(s.id);
-      setStep(2);
+      goStep(2);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -148,7 +166,7 @@ export default function App() {
       });
       setTranscript(res.transcript_text);
       setClaims(res.claims);
-      setStep(3);
+      goStep(3);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -166,7 +184,7 @@ export default function App() {
     setLoading(hi ? "दस्तावेज़ पढ़ा जा रहा है (Document AI)..." : "Reading document pages with Document AI...");
     try {
       await uploadDocument(sessionId, docFiles, docLanguage);
-      setStep(4);
+      goStep(4);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -212,7 +230,7 @@ export default function App() {
       const rep = await runCheck(sessionId);
       setReport(rep);
       setSelectedVerdict(null);
-      setStep(5);
+      goStep(5);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -268,7 +286,7 @@ export default function App() {
     setSelectedVerdict(null);
     setShowFreeLook(false);
     setSpeakingKey(null);
-    setStep(1);
+    goStep(1);
   }
 
   const counts = report
@@ -298,11 +316,19 @@ export default function App() {
       </header>
 
       <nav className="progress" aria-label="Progress">
+        <div className="progress-track" aria-hidden="true">
+          <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
+        </div>
         {stepLabels.map((label, idx) => {
           const n = idx + 1;
+          const isDone = n < step;
+          const isCurrent = n === step;
           return (
-            <div key={label} className={n <= step ? "step-pill active" : "step-pill"}>
-              <span className="step-num">{n}</span>
+            <div
+              key={label}
+              className={`step-pill${isDone ? " done" : ""}${isCurrent ? " current" : ""}`}
+            >
+              <span className="step-num">{isDone ? "✓" : n}</span>
               <span className="step-txt">{label}</span>
             </div>
           );
@@ -310,24 +336,30 @@ export default function App() {
       </nav>
 
       {error && (
-        <div className="banner banner-error" role="alert">
-          {error}
+        <div className="banner banner-error banner-anim" role="alert">
+          <span aria-hidden="true">⚠</span> {error}
         </div>
       )}
       {loading && (
-        <div className="banner banner-loading" role="status">
-          {loading}
+        <div className="loading-card" role="status" aria-live="polite">
+          <div className="loading-row">
+            <span className="spinner" aria-hidden="true" />
+            <span>{loading}</span>
+          </div>
+          <div className="shimmer-track" aria-hidden="true">
+            <div className="shimmer-bar" />
+          </div>
         </div>
       )}
 
       {step === 1 && (
-        <section className="card map-card">
+        <section key="step-1" className={`card map-card step-enter-${stepDir}`}>
           <IndiaLanguageMap3D disabled={!!loading} onSelect={handleStart} />
         </section>
       )}
 
       {step === 2 && (
-        <section className="card">
+        <section key="step-2" className={`card step-enter-${stepDir}`}>
           <h2>{hi ? "1. क्या कहा गया था?" : "1. What was said?"}</h2>
           <div className="tabs">
             <button
@@ -359,10 +391,27 @@ export default function App() {
                 </span>
               </label>
 
-              <button className="btn-secondary" type="button" onClick={toggleRecording}>
-                {recording
-                  ? (hi ? "रिकॉर्डिंग रोकें ■" : "Stop Recording ■")
-                  : (hi ? "अभी रिकॉर्ड करें ●" : "Record Audio ●")}
+              <button
+                className={recording ? "btn-recording" : "btn-secondary"}
+                type="button"
+                onClick={toggleRecording}
+              >
+                {recording ? (
+                  <span className="rec-live-wrap">
+                    <span className="rec-dot" aria-hidden="true" />
+                    <span className="wave-eq" aria-hidden="true">
+                      <i /><i /><i /><i /><i />
+                    </span>
+                    <span>
+                      {hi ? "रोकें" : "Stop"} · 00:{String(recordSeconds % 60).padStart(2, "0")}
+                    </span>
+                    {recordSeconds > 30 && (
+                      <span className="rec-hint">({hi ? "बैच मोड चालू करें" : "tick batch"})</span>
+                    )}
+                  </span>
+                ) : (
+                  hi ? "अभी रिकॉर्ड करें ●" : "Record Audio ●"
+                )}
               </button>
 
               <label className="file-box">
@@ -417,7 +466,7 @@ export default function App() {
       )}
 
       {step === 3 && (
-        <section className="card">
+        <section key="step-3" className={`card step-enter-${stepDir}`}>
           <h2>{hi ? "2. दस्तावेज़ अपलोड करें" : "2. Upload the document"}</h2>
           <p className="muted">
             {hi ? "PDF, JPG या PNG (अधिकतम 10 पन्ने)" : "Upload PDF, JPG, or PNG (maximum 10 pages)."}
@@ -451,14 +500,14 @@ export default function App() {
           <button className="btn-primary" disabled={!!loading} onClick={handleDocSubmit}>
             {hi ? "कागज़ पढ़ें" : "Read Document"}
           </button>
-          <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => setStep(2)}>
+          <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => goStep(2)}>
             ← {hi ? "वापस जाएं" : "Back to Audio"}
           </button>
         </section>
       )}
 
       {step === 4 && (
-        <section className="card">
+        <section key="step-4" className={`card step-enter-${stepDir}`}>
           <h2>{hi ? "3. सुने गए दावों की पुष्टि करें" : "3. Confirm the claims"}</h2>
           {transcript && (
             <details className="transcript-box">
@@ -471,7 +520,11 @@ export default function App() {
           )}
           <div className="stack">
             {claims.map((c, idx) => (
-              <div key={c.id} className="claim-edit">
+              <div
+                key={c.id}
+                className="claim-edit item-stagger"
+                style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
+              >
                 <div className="claim-edit-head">
                   <strong>#{idx + 1}</strong>
                   <span className="badge">
@@ -515,7 +568,7 @@ export default function App() {
             <button className="btn-primary" disabled={!!loading} onClick={handleConfirmAndCheck}>
               {hi ? "कागज़ से जाँच करें" : "Confirm & Check Against Paper"}
             </button>
-            <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => setStep(3)}>
+            <button className="btn-ghost-wide" type="button" disabled={!!loading} onClick={() => goStep(3)}>
               ← {hi ? "दस्तावेज़ बदलें" : "Back to Document"}
             </button>
           </div>
@@ -523,7 +576,7 @@ export default function App() {
       )}
 
       {step === 5 && report && sessionId && (
-        <section className="card">
+        <section key="step-5" className={`card step-enter-${stepDir}`}>
           <div>
             <h2>{hi ? "4. जाँच रिपोर्ट" : "4. Evidence Report"}</h2>
             <p className="muted">
@@ -543,7 +596,7 @@ export default function App() {
           )}
 
           <div className="stack">
-            {report.verdicts.map((v) => {
+            {report.verdicts.map((v, idx) => {
               const vIcon = VERDICT_ICONS[v.verdict];
               const vLabel = VERDICT_LABELS[v.verdict][lang];
               const vCls = VERDICT_CLASSES[v.verdict];
@@ -551,7 +604,8 @@ export default function App() {
                 <button
                   key={v.claim_id}
                   type="button"
-                  className={`verdict-card ${vCls}`}
+                  className={`verdict-card item-stagger ${vCls}`}
+                  style={{ animationDelay: `${Math.min(idx * 55, 320)}ms` }}
                   onClick={() => setSelectedVerdict(v)}
                 >
                   <div className="verdict-top">
@@ -638,9 +692,13 @@ export default function App() {
               : (hi ? "जीवन / स्वास्थ्य बीमा: 30-दिन फ़्री-लुक पत्र" : "Life / Health Insurance: 30-Day Free-Look Letter")}
           </button>
 
-          {showFreeLook && <FreeLookPanel sessionId={sessionId} hi={hi} />}
+          {showFreeLook && (
+            <div className="panel-reveal">
+              <FreeLookPanel sessionId={sessionId} hi={hi} />
+            </div>
+          )}
 
-          <button className="btn-ghost-wide" onClick={() => setStep(4)}>
+          <button className="btn-ghost-wide" onClick={() => goStep(4)}>
             {hi ? "दावे संपादित करें और फिर से जाँचें" : "Edit Claims & Re-check"}
           </button>
         </section>
