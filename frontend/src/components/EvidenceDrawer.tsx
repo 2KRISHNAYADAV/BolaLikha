@@ -24,6 +24,21 @@ function cleanPassageHtml(raw: string): string {
     .trim();
 }
 
+function renderHighlighted(text: string, quote: string | undefined) {
+  if (!quote) return text;
+  const needle = quote.trim().slice(0, 80);
+  if (needle.length < 8) return text;
+  const idx = text.toLowerCase().indexOf(needle.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="ev-mark">{text.slice(idx, idx + needle.length)}</mark>
+      {text.slice(idx + needle.length)}
+    </>
+  );
+}
+
 export default function EvidenceDrawer({
   sessionId,
   item,
@@ -299,7 +314,9 @@ export default function EvidenceDrawer({
                       <span className="page-pill">Page {p.page_num}</span>
                       <span className="meta-small muted">score {p.score.toFixed(1)}</span>
                     </div>
-                    <pre className="passage-pre">{cleanPassageHtml(p.text)}</pre>
+                    <pre className="passage-pre">
+                      {renderHighlighted(cleanPassageHtml(p.text), item.evidence?.quote)}
+                    </pre>
                   </div>
                 ))}
               </div>

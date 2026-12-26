@@ -191,6 +191,15 @@ def test_phase4_speak_and_letter_routes(tmp_path: Path) -> None:
         assert mock_batch.called is True
         assert r_long.json()["claims"][0]["id"] == "c_b1"
 
+        # Ensure readiness /api/health reports db_ok and never exposes the API key
+        r_health = client.get("/api/health")
+        assert r_health.status_code == 200
+        h_data = r_health.json()
+        assert h_data["status"] == "ok"
+        assert h_data["db_ok"] is True
+        assert h_data["sarvam_key_configured"] is True
+        assert "sk_dummy_unit_test" not in r_health.text
+
         # Ensure DB cleanup works cleanly
         store = SessionStore(test_settings.db_path, test_settings.uploads_dir)
         assert store.delete_session(sid) is True

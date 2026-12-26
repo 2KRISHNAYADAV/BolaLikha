@@ -95,8 +95,26 @@ def _safe_filename(original: str, fallback: str) -> str:
 
 
 @router.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "bolalikha"}
+def health(
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> dict[str, Any]:
+    """Readiness check: confirms DB is reachable and API key is configured (never leaked)."""
+    db_ok = True
+    try:
+        store.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with store._connect() as conn:
+            conn.execute("SELECT 1")
+    except Exception:
+        db_ok = False
+    key = settings.sarvam_api_key.strip()
+    key_ready = bool(key and key != "your_sarvam_api_key_here")
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "service": "bolalikha",
+        "db_ok": db_ok,
+        "sarvam_key_configured": key_ready,
+    }
 
 
 @router.get("/languages")

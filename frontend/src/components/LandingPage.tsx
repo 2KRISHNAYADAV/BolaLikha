@@ -104,13 +104,13 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
   return (
     <div className="landing-page">
-      {/* Bold Hackathon Build-in-Progress Banner */}
+      {/* Hackathon Release Banner */}
       <div className="build-banner" role="status">
         <span className="build-pulse" aria-hidden="true" />
-        <strong>CURRENTLY BUILDING · HACKATHON PREVIEW</strong>
+        <strong>SARVAM AI YEAR-END HACKATHON 2026</strong>
         <span className="build-banner-sep">—</span>
         <span>
-          Example showcase updating daily for Sarvam AI Year-End Hackathon 2026 (Dec 25–29)
+          5 live Sarvam APIs · 11 Indian languages · Submit-ready build (Phases 0–5)
         </span>
       </div>
 
@@ -178,13 +178,13 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <circle cx="130" cy="24" r="3" fill="rgba(255,255,255,0.95)" />
           </svg>
 
-          {/* Large Clear Build-in-Progress Card */}
+          {/* Honest Hackathon Build Notice */}
           <div className="hero-wip-card">
-            <span className="hero-wip-badge">LIVE HACKATHON BUILD</span>
+            <span className="hero-wip-badge">HACKATHON SUBMISSION BUILD</span>
             <p>
-              This landing page is an <strong>evolving example preview</strong> — being actively
-              updated each day during the Sarvam AI Year-End Hackathon 2026. The working checker
-              behind <strong>Start Checking Now</strong> uses real Sarvam APIs today.
+              Built for the <strong>Save More Money</strong> track using <strong>5 real Sarvam AI APIs</strong>
+              {" "}— zero mocked verdicts. Try the live checker behind <strong>Start Checking Now</strong>
+              {" "}or explore the walkthrough below.
             </p>
           </div>
 

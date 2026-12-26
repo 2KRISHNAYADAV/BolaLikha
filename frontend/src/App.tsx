@@ -800,9 +800,18 @@ export default function App() {
               </div>
             )}
 
-            <button className="btn-ghost-wide" onClick={() => goStep(4)}>
-              {hi ? "दावे संपादित करें और फिर से जाँचें" : "Edit Claims & Re-check"}
-            </button>
+            <div className="report-action-row">
+              <button
+                className="btn-secondary btn-sm"
+                type="button"
+                onClick={() => window.print()}
+              >
+                🖨 {hi ? "रिपोर्ट प्रिंट / PDF सेव करें" : "Print / Save Evidence PDF"}
+              </button>
+              <button className="btn-ghost-wide btn-sm" onClick={() => goStep(4)}>
+                {hi ? "दावे संपादित करें और फिर से जाँचें" : "Edit Claims & Re-check"}
+              </button>
+            </div>
           </section>
         )}
 

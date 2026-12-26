@@ -45,8 +45,15 @@ def main() -> None:
     tp_contra = 0
     fp_contra = 0
     fn_contra = 0
+    # Track Prism-raw ablation (no Python number check input, no rules f/g/h)
+    raw_correct = 0
+    raw_tp_contra = 0
+    raw_fp_contra = 0
+    raw_fn_contra = 0
     confusion: dict[tuple[str, str], int] = Counter()
     rows: list[dict] = []
+
+    run_ablation = "--ablation" in sys.argv
 
     with SarvamHTTPClient(
         api_key=api_key,
@@ -81,6 +88,16 @@ def main() -> None:
             )
 
             expected = pair["expected"]
+            if run_ablation:
+                bare_decision = prism.decide_verdict(claim, [passage], number_check=None)
+                if bare_decision.verdict == expected:
+                    raw_correct += 1
+                if bare_decision.verdict == "contradicted" and expected == "contradicted":
+                    raw_tp_contra += 1
+                elif bare_decision.verdict == "contradicted" and expected != "contradicted":
+                    raw_fp_contra += 1
+                elif bare_decision.verdict != "contradicted" and expected == "contradicted":
+                    raw_fn_contra += 1
             is_ok = final_verdict == expected
             if is_ok:
                 correct += 1
@@ -145,6 +162,24 @@ def main() -> None:
         "contradicted_recall": round(recall_contra, 4),
         "rows": rows,
     }
+    if run_ablation:
+        raw_acc = raw_correct / total if total else 0.0
+        raw_prec = raw_tp_contra / (raw_tp_contra + raw_fp_contra) if (raw_tp_contra + raw_fp_contra) else 0.0
+        raw_rec = raw_tp_contra / (raw_tp_contra + raw_fn_contra) if (raw_tp_contra + raw_fn_contra) else 0.0
+        print("\n=== Ablation: Prism Alone (No Python Check, No Rules f/g/h) ===")
+        print(f"Accuracy                     : {raw_correct}/{total} ({raw_acc:.1%})")
+        print(f"Precision ('contradicted')   : {raw_tp_contra}/{raw_tp_contra + raw_fp_contra} ({raw_prec:.1%})")
+        print(f"Recall ('contradicted')      : {raw_tp_contra}/{raw_tp_contra + raw_fn_contra} ({raw_rec:.1%})")
+        summary["ablation_prism_only"] = {
+            "correct": raw_correct,
+            "accuracy": round(raw_acc, 4),
+            "contradicted_tp": raw_tp_contra,
+            "contradicted_fp": raw_fp_contra,
+            "contradicted_fn": raw_fn_contra,
+            "contradicted_precision": round(raw_prec, 4),
+            "contradicted_recall": round(raw_rec, 4),
+        }
+
     out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nSaved full report to {out_path}")
 

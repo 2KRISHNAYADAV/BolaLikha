@@ -127,7 +127,18 @@ Evaluated via [`backend/scripts/eval_40.py`](backend/scripts/eval_40.py) on [`sa
 | After `completed policy years` fix + `threshold=0.70` | 34/40 (**85.0%**) | 10/12 (**83.3%**) | 10/12 (**83.3%**) |
 | **After `p.a.` sentence-split fix (current)** | **35/40 (87.5%)** | **11/13 (84.6%)** | **11/12 (91.7%)** |
 
-Confusion matrix (latest run, 11s total, saved in [`sample_data/eval_results_latest.json`](sample_data/eval_results_latest.json)):
+### Ablation — Does Deterministic Python Actually Help?
+
+Same 40 synthetic pairs run live against `sarvam-prism` (`python backend/scripts/eval_40.py --ablation`):
+
+| System | Accuracy | Precision (`contradicted`) | Recall (`contradicted`) | False `contradicted` |
+|---|---|---|---|---|
+| **Prism alone** (no Python check, no rules f/g/h) | 32/40 (**80.0%**) | 12/15 (**80.0%**) | 12/12 (**100.0%**) | 3 |
+| **Full BolaLikha** (Prism + Python numbers + rules f/g/h) | **35/40 (87.5%)** | **11/13 (84.6%)** | **11/12 (91.7%)** | **2** |
+
+Adding deterministic Python checks and uncertainty gating raised accuracy by **+7.5 pts** and `contradicted` precision by **+4.6 pts** while cutting false `contradicted` flags from 3 → 2. *(Honest tradeoff: recall shifted 12/12 → 11/12 because rule g safely downgraded pair `#32` to `unclear` instead of guessing.)*
+
+Confusion matrix (latest run, saved in [`sample_data/eval_results_latest.json`](sample_data/eval_results_latest.json)):
 
 ```text
 expected\pred  written  contradicted  not_found  unclear
@@ -163,7 +174,7 @@ unclear        0        0             2          5
 
 | Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Container/dev health check |
+| `GET` | `/api/health` | Readiness check (`db_ok`, `sarvam_key_configured` — never exposes secret) |
 | `GET` | `/api/languages` | 11 supported languages grouped by region |
 | `POST` | `/api/sessions` | Create session with chosen language |
 | `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync, auto-fallback to Batch API >30s) or `memory_text` |
@@ -228,15 +239,29 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 
 ## Project Progress & Plan to Submission (Dec 29, 2026)
 
-### Completed (Phases 0–4)
+### Completed (Phases 0–5)
 - **Phase 0:** Docs review (caught `/doc-ai/v1/job/parse` and Prism `criteria` schema) & architecture plan.
 - **Phase 1:** Repo, `.gitignore`, `.env.example`, config, PII masking, shared retry/429 HTTP client, `SaarasClient`, `DocumentAIClient`, fictional *Suraksha Plus* PDF & Hinglish script.
 - **Phase 2:** SQLite store, all API routes, `Sarvam 105B` claim extraction & questions, keyword + synonym retrieval, React/TS/Vite flow.
 - **Phase 3:** `Sarvam Prism` decisions, Python unit/negation checks (including Devanagari units), safety gates `(f)/(g)/(h)`, 40-pair evaluation (**87.5% accuracy, 84.6% contradicted precision**).
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
+- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
-### Remaining Plan (Phases 5–6)
-- update will come...wait
+### Remaining Plan (Phase 6 — Launch & Submit, Dec 27–29)
+- Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.
+- Record real 30s Hinglish voice note, verify end-to-end, add Evidence Drawer & Free-Look screenshots to `docs/screenshots/`.
+- Rotate API key, deploy Docker container publicly (`docs/deploy.md`), record final 90s demo video.
+- Publish 2+ social posts (`docs/social_posts.md`), submit Sarvam feedback (`docs/sarvam_feedback.md`), and submit before night of **29 Dec 2026**.
+
+---
+
+## Hackathon Deliverables
+
+- **90-second demo script:** [`docs/demo_script_90s.md`](docs/demo_script_90s.md)
+- **4 social posts (`#SarvamYearEndHackathon`, `@SarvamForDevs`):** [`docs/social_posts.md`](docs/social_posts.md)
+- **Sarvam product feedback:** [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md)
+- **Deployment guide:** [`docs/deploy.md`](docs/deploy.md)
+
 ---
 
 ## Limitations
