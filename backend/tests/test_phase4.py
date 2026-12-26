@@ -10,10 +10,10 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from app.core.config import Settings, get_settings
+from app.core.config import REPO_ROOT, Settings, get_settings
 from app.core.db import SessionStore
 from app.core.freelook import build_free_look_letter
-from app.main import app
+from app.main import FRONTEND_DIST, app
 from app.models.schemas import Evidence, LetterRequest, VerdictItem
 from app.sarvam.bulbul import BulbulTTSClient
 from app.sarvam.http import SarvamHTTPClient
@@ -153,6 +153,13 @@ def test_phase4_speak_and_letter_routes(tmp_path: Path) -> None:
         rel = Settings(_env_file=None, sarvam_api_key="sk_x", data_dir=Path("data"))
         assert rel.data_dir.is_absolute()
         assert rel.data_dir.name == "data"
+
+        # Ensure FRONTEND_DIST points at repo_root/frontend/dist (not parent dir!)
+        assert FRONTEND_DIST == REPO_ROOT / "frontend" / "dist"
+        if FRONTEND_DIST.exists():
+            r_root = client.get("/")
+            assert r_root.status_code == 200
+            assert "BolaLikha" in r_root.text
 
         # Ensure DB cleanup works cleanly
         store = SessionStore(test_settings.db_path, test_settings.uploads_dir)
