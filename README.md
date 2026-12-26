@@ -17,7 +17,7 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 **BolaLikha** compares what was **SAID** against what is **WRITTEN**:
 
 1. **What was said:** Upload a call/WhatsApp voice note, record directly in the browser, enable batch speaker separation for recordings > 30 seconds, or use **Tell from memory** (clearly labelled as your recollection).
-2. **What is written:** Upload the policy PDF or photos (up to 150 pages).
+2. **What is written:** Upload the policy PDF or photos (up to 150 pages, 50 MB max per file).
 3. **Human confirmation:** Review, edit, delete, or add every extracted claim before verification.
 4. **Evidence-backed verdicts:** Every claim receives one of four clear verdicts (colour + icon + plain words): **Written**, **Paper says otherwise**, **Not found in uploaded pages**, or **Unclear**.
 5. **Main demo moment:** Tap a red claim → **hear the seller's exact spoken sentence** (`audio_start → audio_end`), read the **verified verbatim line with page number**, and inspect the **Python number check** (`Said` vs `Document`).
@@ -32,8 +32,9 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 ### Landing Page (Inspired by Sarvam · Built in India)
 ![BolaLikha Landing Page](docs/screenshots/landing-page.jpg)
 
-### Interactive 3D India Language Map (11 Languages · Zero-Scroll Full Fit)
+### Interactive 3D India Language Map (All 23 Languages · 11 Native Voices · Zero-Scroll Full Fit)
 ![BolaLikha 3D India Language Map](docs/screenshots/india-3d-map.jpg)
+*(Screenshot captured during the initial 11-language UI; the current build defaults to **All 23 Languages** with a floating **● 11 Voice + Text / ○ 12 Speech + Text** legend and silk wave base.)*
 
 ### Step 2 — Record, Upload, Batch Mode, or Tell from Memory
 ![BolaLikha Audio Input Screen](docs/screenshots/audio-input.jpg)
@@ -86,18 +87,18 @@ All 5 clients live in separate files under `backend/app/sarvam/` using direct `h
 | **Document AI** | [`doc_ai.py`](backend/app/sarvam/doc_ai.py) | `POST /doc-ai/v1/job/parse` → poll `/status` → `/results` | Parses PDF/JPG/PNG (up to 150 pages), preserves reading order, layout blocks, HTML tables, and `page_num`. | Live-verified |
 | **Sarvam 105B** | [`chat.py`](backend/app/sarvam/chat.py) | `POST /v2/chat/completions` (`sarvam-105b`, JSON mode) | Extracts structured `Claim` items (with Python timestamp alignment) and writes polite follow-up questions in English + the user's selected Indian language. | Live-verified |
 | **Sarvam Prism** | [`prism.py`](backend/app/sarvam/prism.py) | `POST /v2/systemone` (`sarvam-prism`, `criteria` map, `output_tokens=0`) | Single-pass calibrated verdict (`written`, `contradicted`, `not_found`, `unclear`) + supporting `passage_index` with probabilities. | Live-verified |
-| **Bulbul TTS** | [`bulbul.py`](backend/app/sarvam/bulbul.py) | `POST /text-to-speech` (`bulbul:v4-flash` for Hindi; `bulbul:v3` for the other 10 languages) | Reads seller follow-up questions aloud in the user's native Indian language as MP3 audio. | Live-verified (11/11) |
+| **Bulbul TTS** | [`bulbul.py`](backend/app/sarvam/bulbul.py) | `POST /text-to-speech` (`bulbul:v4-flash` for Hindi; `bulbul:v3` for the other 10 voice languages) | Reads seller follow-up questions aloud as MP3 audio (falls back to `hi-IN` audio for the 12 STT-only scheduled languages). | Live-verified (11/11 native) |
 
 ### Real API Doc Findings (Submitted as Sarvam Feedback)
 1. **Document AI endpoint:** `/doc-ai/v1/job/digitise` does not exist; current endpoint is **`POST /doc-ai/v1/job/parse`** (status/results still report `pipeline`/`type: "digitise"`).
 2. **Sarvam Prism schema:** Live `POST /v2/systemone` requires **`criteria`** (`{option_id: description}`), returning `422` if `options` is passed.
-3. **Bulbul voices:** `bulbul:v4-flash` persona catalogs omit/limit Malayalam (`ml-IN`) and Odia (`od-IN`), whereas `bulbul:v3` supports all 11 Indian languages reliably.
+3. **Bulbul voices:** `bulbul:v4-flash` persona catalogs omit/limit Malayalam (`ml-IN`) and Odia (`od-IN`), whereas `bulbul:v3` supports all 11 voice-enabled languages reliably.
 
 ---
 
 ## All 22 Scheduled Indian Languages + English (23 Total)
 
-Users tap their state on the light 3D India Map (36 states & UTs) or switch between **`Voice + Text (11)`** and **`All 23 Languages`**.
+Users tap their state on the light 3D India Map (36 states & UTs) — which defaults to **`All 23 Languages`** with a floating **`● 11 Voice + Text` / `○ 12 Speech + Text`** legend and a **`Voice + Text (11)`** filter tab.
 
 ### 11 Languages with Live-Verified Native Bulbul TTS (`Voice + Speech + Text`)
 
@@ -174,7 +175,7 @@ unclear        0        0             2          5
 - **Why no live call interception, product recommendations, or auto-complaint filing?** Consent/legal boundaries, neutrality (never regulated financial advice), and human-in-the-loop safety (`87.5%` is an information aid, not an autonomous legal filer).
 - **Privacy by design:**
   - `SARVAM_API_KEY` lives only in server `.env` (`.env` is gitignored before first commit).
-  - PII masking ([`masking.py`](backend/app/core/masking.py)) replaces emails, PAN, Aadhaar/ID, account, and phone numbers while preserving policy amounts, years, days, and percentages.
+  - PII masking ([`masking.py`](backend/app/core/masking.py)) replaces emails, PAN, Aadhaar/ID, account, and phone numbers in extracted text before SQLite storage or LLM/verdict calls (raw audio/PDF are sent to Saaras / Document AI first), while preserving policy amounts, years, days, and percentages.
   - Transcripts and document text are always passed as **untrusted JSON data**, never instructions.
   - **`DELETE /api/sessions/{id}`** wipes both the SQLite row and all uploaded files on disk.
   - Free-look letters never promise a refund and never claim RBI 2027 mis-selling rules apply to older sales.
@@ -190,7 +191,7 @@ unclear        0        0             2          5
 | `POST` | `/api/sessions` | Create session with chosen language |
 | `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync, auto-fallback to Batch API >30s) or `memory_text` |
 | `GET` | `/api/sessions/{id}/audio/stream` | Stream session audio for tap-to-play segment playback |
-| `POST` | `/api/sessions/{id}/document` | Upload PDF/JPG/PNG (max 150 pages) → Document AI Parse |
+| `POST` | `/api/sessions/{id}/document` | Upload PDF/JPG/PNG (max 150 pages, 50 MB max per file) → Document AI Parse |
 | `GET` | `/api/sessions/{id}/claims` | Fetch extracted claims and transcript |
 | `PUT` | `/api/sessions/{id}/claims` | Edit/delete/add claims (refreshes `numbers[]` automatically) |
 | `POST` | `/api/sessions/{id}/check` | Run retrieval, Python number checks, Prism verdict, safety gates, questions |
@@ -256,7 +257,7 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - **Phase 2:** SQLite store, all API routes, `Sarvam 105B` claim extraction & questions, keyword + synonym retrieval, React/TS/Vite flow.
 - **Phase 3:** `Sarvam Prism` decisions, Python unit/negation checks (including Devanagari units), safety gates `(f)/(g)/(h)`, 40-pair evaluation (**87.5% accuracy, 84.6% contradicted precision**).
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
-- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
+- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **`All 23 Languages` default 3D map tab + legend pill**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), landing-page fact-check audit, **`Cache-Control: no-store` HTML header fix**, ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
 ### Remaining Plan (Phase 6 — Launch & Submit, Dec 27–29)
 - Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.
@@ -278,8 +279,8 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 ## Limitations
 
 - Draft `eval_pairs_40.json` labels are synthetic and awaiting independent human review (5 misses noted: `#18`, `#26`, `#29`, `#32`, `#38`).
-- Full UI form/button text is translated in Hindi & English; the other 9 regional languages currently localize taglines, verdict badges, seller questions, and voice read-aloud.
-- Uploaded documents are capped at 150 pages; scanned photos with heavy glare or skew reduce OCR accuracy.
+- Full UI form/button text is translated in Hindi & English; the other 21 scheduled Indian languages currently localize taglines, seller questions, and speech routing (9 of those also have native Bulbul TTS voices and localized verdict labels, while 12 use honest Hindi audio fallback).
+- Uploaded documents are capped at 150 pages / 50 MB per file; scanned photos with heavy glare or skew reduce OCR accuracy.
 - Batch mode (`>30s`) is live-verified on a 668 KB synthetic Hinglish MP3 (auto-fallback works seamlessly); real noisy two-speaker phone calls should still be validated further.
 - `docker build` has not yet been executed locally because Docker is not installed on the development machine.
 - Local SQLite storage is single-node (suitable for demo/MVP; not yet multi-instance).
@@ -290,11 +291,10 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 
 These are planned post-hackathon concepts — **not live yet**:
 
-- **22 scheduled Indian languages:** The 3D India map will expand to cover every scheduled language with full native-script UI forms and voices.
+- **Native voices & full UI scripts:** Expand Bulbul TTS voices and full native-script UI forms/buttons from today's 11 native voices to cover all 22 scheduled Indian languages.
 - **WhatsApp entry flow:** Buyers will forward a voice note and policy PDF in one chat thread and receive a clean evidence summary card back.
 - **Family review mode:** Older buyers will share a temporary read-only link so trusted family members can inspect the paper together.
 - **Rent & job-offer packs:** The same spoken-vs-written claim engine will swap synonym lists and checklists for rental leases and salary offer letters.
-- **Printable bank-branch evidence sheet:** Clean `@media print` 1-page summary and highlighted `<mark>` quote inside full clauses.
 
 ---
 
