@@ -12,6 +12,7 @@ const SARVAM_ENGINES = [
   { name: "Sarvam 105B", role: "Claims & questions" },
   { name: "Sarvam Prism", role: "Calibrated verdicts" },
   { name: "Bulbul TTS", role: "11-voice read-aloud" },
+  { name: "Sarvam Translate", role: "23-language quote help" },
 ];
 
 const FLOW_STEPS = [
@@ -47,9 +48,9 @@ const FLOW_STEPS = [
   },
   {
     num: "06",
-    tag: "Evidence + Bulbul",
-    title: "Hear proof & next step",
-    detail: "Tap any claim to play the exact audio clip, see the verified page line, hear questions aloud, or draft a 30-day letter.",
+    tag: "Evidence + Translate + Bulbul",
+    title: "Hear proof, translate & act",
+    detail: "Tap any claim to play the exact audio clip, see the verified page line, translate it to any of 23 languages, hear questions aloud, or draft a 30-day letter.",
   },
 ];
 
@@ -111,7 +112,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         <strong>SARVAM AI YEAR-END HACKATHON 2026</strong>
         <span className="build-banner-sep">—</span>
         <span>
-          5 live Sarvam APIs · 23 languages (11 native voice) · Phases 0–5 complete
+          6 live Sarvam APIs · 23 languages (11 native voice) · Phases 0–5 complete
         </span>
       </div>
 
@@ -183,7 +184,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
           <div className="hero-wip-card">
             <span className="hero-wip-badge">HACKATHON SUBMISSION BUILD</span>
             <p>
-              Built for the <strong>Save More Money</strong> track using <strong>5 real Sarvam AI APIs</strong>
+              Built for the <strong>Save More Money</strong> track using <strong>6 real Sarvam AI APIs</strong>
               {" "}— zero mocked verdicts. Try the live checker behind <strong>Start Checking Now</strong>
               {" "}or explore the walkthrough below.
             </p>
@@ -221,10 +222,10 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
           </p>
         </div>
 
-        {/* Monochrome 5-Engine Trust Strip */}
+        {/* Monochrome 6-Engine Trust Strip */}
         <div className="engine-strip">
           <div className="engine-strip-label">
-            INDIA BUILDS WITH SARVAM · 5 LIVE APIS IN BOLALIKHA
+            INDIA BUILDS WITH SARVAM · 6 LIVE APIS IN BOLALIKHA
           </div>
           <div className="engine-row">
             {SARVAM_ENGINES.map((e) => (

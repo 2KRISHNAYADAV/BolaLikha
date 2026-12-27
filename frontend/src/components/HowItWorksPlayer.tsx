@@ -39,9 +39,9 @@ const SCENES: SceneMeta[] = [
   },
   {
     id: 4,
-    tag: "05 · Evidence + Bulbul",
-    title: "Tap for proof, listen & act",
-    caption: "Tap a red claim to play the seller's exact clip, see the page line, hear questions aloud, and draft a 30-day letter.",
+    tag: "05 · Proof + Translate",
+    title: "Tap for proof, translate, listen & act",
+    caption: "Tap a red claim to play the seller's clip, translate the verified English line into any of 23 languages, hear questions aloud, and draft a 30-day letter.",
     durationMs: 4400,
   },
 ];
@@ -216,8 +216,9 @@ export default function HowItWorksPlayer() {
                   “क्या आप दिखा सकते हैं कि 12% गारंटीड रिटर्न कहाँ लिखा है?”
                 </p>
                 <div className="scene-action-footer">
-                  <span className="scene-pill-dark">🔊 Bulbul TTS · hi-IN</span>
-                  <span className="scene-pill-soft">📅 30-Day Free-Look Draft</span>
+                  <span className="scene-pill-dark">🌐 Translate · 23 langs</span>
+                  <span className="scene-pill-dark">🔊 Bulbul · 11 voices</span>
+                  <span className="scene-pill-soft">📅 30-Day Free-Look</span>
                 </div>
               </div>
             </div>

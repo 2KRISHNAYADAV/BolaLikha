@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LanguageCode, SellerQuestion, VerdictItem, audioStreamUrl } from "../api/client";
+import { LanguageCode, SellerQuestion, VerdictItem, audioStreamUrl, translateText } from "../api/client";
 import { VERDICT_CLASSES, VERDICT_ICONS, getLangOption, getVerdictLabel } from "../i18n/languages";
 import LiveSoundWave from "./LiveSoundWave";
 
@@ -56,6 +56,32 @@ export default function EvidenceDrawer({
   const [playingClip, setPlayingClip] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioErr, setAudioErr] = useState<string | null>(null);
+  const [translatedQuote, setTranslatedQuote] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateErr, setTranslateErr] = useState<string | null>(null);
+
+  // If the user is browsing in English, default quote translation to Hindi so it is still useful.
+  const targetLang = lang === "en" ? getLangOption("hi") : langInfo;
+
+  useEffect(() => {
+    setTranslatedQuote(null);
+    setTranslateErr(null);
+    setTranslating(false);
+  }, [item.claim_id]);
+
+  async function handleTranslateQuote() {
+    if (!item.evidence?.quote) return;
+    setTranslateErr(null);
+    setTranslating(true);
+    try {
+      const res = await translateText(sessionId, item.evidence.quote, targetLang.bcp47, "en-IN");
+      setTranslatedQuote(res.translated_text);
+    } catch (e) {
+      setTranslateErr((e as Error).message);
+    } finally {
+      setTranslating(false);
+    }
+  }
 
   const vIcon = VERDICT_ICONS[item.verdict];
   const vLabel = getVerdictLabel(item.verdict, lang);
@@ -224,14 +250,49 @@ export default function EvidenceDrawer({
             </div>
 
             {item.evidence ? (
-              <blockquote className={`ev-doc-quote ${vCls}`}>
-                <p>“{item.evidence.quote}”</p>
-                {item.evidence.verified_in_document && (
-                  <span className="verified-tag">
-                    ✓ {hi ? "पन्ने में अक्षरशः सत्यापित" : "Verified verbatim on page"} {item.evidence.page_num}
-                  </span>
-                )}
-              </blockquote>
+              <>
+                <blockquote className={`ev-doc-quote ${vCls}`}>
+                  <p>“{item.evidence.quote}”</p>
+                  {item.evidence.verified_in_document && (
+                    <span className="verified-tag">
+                      ✓ {hi ? "पन्ने में अक्षरशः सत्यापित" : "Verified verbatim on page"} {item.evidence.page_num}
+                    </span>
+                  )}
+                </blockquote>
+                <div className="translate-controls">
+                  <button
+                    className="btn-secondary btn-sm"
+                    type="button"
+                    disabled={translating}
+                    onClick={handleTranslateQuote}
+                  >
+                    {translating
+                      ? hi
+                        ? "अनुवाद हो रहा है..."
+                        : `Translating to ${targetLang.nameEnglish}...`
+                      : `🌐 ${
+                          hi
+                            ? `${targetLang.nameNative} में अनुवाद करें`
+                            : `Translate to ${targetLang.nameNative} (${targetLang.nameEnglish})`
+                        }`}
+                  </button>
+                  {translateErr && <p className="meta-small text-red">{translateErr}</p>}
+                  {translatedQuote && (
+                    <div className="translate-box">
+                      <div className="translate-head">
+                        <span>{targetLang.nameNative} · Sarvam Translate</span>
+                        <span className="muted">sarvam-translate:v1</span>
+                      </div>
+                      <p className="translate-text">“{translatedQuote}”</p>
+                      <p className="translate-note">
+                        {hi
+                          ? "सहायता के लिए अनुवाद — ऊपर दिया गया मूल अंग्रेज़ी उद्धरण ही सत्यापित प्रमाण है।"
+                          : "Reading aid only — the original verbatim line above is the verified evidence."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </>
             ) : (
               <p className="muted">
                 {item.verdict === "not_found"

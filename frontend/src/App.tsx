@@ -827,7 +827,7 @@ export default function App() {
 
             {showFreeLook && (
               <div className="panel-reveal">
-                <FreeLookPanel sessionId={sessionId} hi={hi} />
+                <FreeLookPanel sessionId={sessionId} hi={hi} lang={lang} />
               </div>
             )}
 

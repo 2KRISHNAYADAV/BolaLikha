@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     sarvam_prism_model: str = "sarvam-prism"
     sarvam_tts_model: str = "bulbul:v4-flash"
     sarvam_tts_speaker: str = "simran_hi_conversation"
+    sarvam_translate_model: str = "sarvam-translate:v1"
 
     # Server & storage
     app_env: str = "dev"

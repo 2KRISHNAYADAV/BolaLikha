@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from app.core.config import Settings, get_settings
 from app.core.db import SessionStore, validate_session_id
 from app.core.freelook import build_free_look_letter
-from app.core.languages import SUPPORTED_LANGUAGES, get_language_by_bcp47
+from app.core.languages import BY_BCP47, SUPPORTED_LANGUAGES, get_language_by_bcp47
 from app.core.masking import mask_sensitive_text
 from app.core.numbers import extract_quantities
 from app.core.pipeline import run_claim_check_pipeline
@@ -28,6 +28,8 @@ from app.models.schemas import (
     SessionResponse,
     SpeakRequest,
     TranscriptResult,
+    TranslateRequest,
+    TranslateResponse,
     VerdictItem,
 )
 from app.sarvam.bulbul import BulbulTTSClient
@@ -36,6 +38,7 @@ from app.sarvam.doc_ai import DocumentAIClient
 from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
 from app.sarvam.prism import SarvamPrismClient
 from app.sarvam.saaras import ALLOWED_CONTENT_TYPES, SaarasClient
+from app.sarvam.translate import SarvamTranslateClient
 
 router = APIRouter(prefix="/api")
 
@@ -508,6 +511,48 @@ def speak_text(
         raise HTTPException(status_code=502, detail=str(exc))
 
     return Response(content=audio_bytes, media_type=media_type)
+
+
+@router.post("/sessions/{session_id}/translate", response_model=TranslateResponse)
+def translate_text(
+    session_id: str,
+    payload: TranslateRequest,
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> TranslateResponse:
+    _load_session_or_404(store, session_id)
+    cleaned = mask_sensitive_text(payload.text.strip())
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Text to translate cannot be empty.")
+
+    target = payload.target_language_code.strip()
+    source = payload.source_language_code.strip()
+    if target not in BY_BCP47:
+        raise HTTPException(status_code=400, detail=f"Unsupported target language '{target}'.")
+    if source not in BY_BCP47:
+        raise HTTPException(status_code=400, detail=f"Unsupported source language '{source}'.")
+
+    try:
+        with _make_sarvam_http(settings) as http:
+            translator = SarvamTranslateClient(http, model=settings.sarvam_translate_model)
+            translated, resolved_source = translator.translate(
+                cleaned,
+                target_language_code=target,
+                source_language_code=source,
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    return TranslateResponse(
+        translated_text=translated,
+        source_language_code=resolved_source,
+        target_language_code=target,
+        model=settings.sarvam_translate_model,
+    )
 
 
 @router.post("/sessions/{session_id}/letter", response_model=LetterResponse)

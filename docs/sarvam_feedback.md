@@ -1,6 +1,6 @@
 # Sarvam AI Product Feedback (BolaLikha — Year-End Hackathon 2026)
 
-*Ready to paste into the hackathon product feedback form (10 leaderboard points). Every item below was encountered live while building BolaLikha across all 5 APIs.*
+*Ready to paste into the hackathon product feedback form (10 leaderboard points). Every item below was encountered live while building BolaLikha across all 6 APIs.*
 
 ---
 
@@ -8,7 +8,8 @@
 1. **Saaras v4 (`mode="codemix"`, `timestamp_granularity="word"`):** Accurately transcribed Hinglish mixing Devanagari and English financial terms (`"guaranteed 12% return"`, `"₹50,000"`) with crisp word timestamps — enabled our tap-to-play evidence clip feature on the first try.
 2. **Sarvam Prism (`POST /v2/systemone`):** Fast, calibrated, single-pass classification (`output_tokens: 0`) — running all 40 evaluation pairs live took only **11 seconds** total, with multi-question support (`verdict` + `passage_index`) in one request!
 3. **Document AI (`POST /doc-ai/v1/job/parse`):** Clean reading order and accurate HTML `<table>` extraction on our 4-page multi-table policy PDF.
-4. **Bulbul TTS:** Reliable voice synthesis across **all 11 Indian languages** (`hi`, `en`, `ta`, `te`, `kn`, `ml`, `bn`, `od`, `mr`, `gu`, `pa`) on the first run.
+4. **Bulbul TTS:** Reliable voice synthesis across **all 11 voice-enabled languages** (`hi`, `en`, `ta`, `te`, `kn`, `ml`, `bn`, `od`, `mr`, `gu`, `pa`) on the first run.
+5. **Sarvam Translate (`POST /translate`, `sarvam-translate:v1`):** Fast, clean formal translations across Hindi (`hi-IN`), Tamil (`ta-IN`), and Assamese (`as-IN`) with `numerals_format="international"` preserving `10%` and `12%` cleanly for financial quotes.
 
 ## Specific Issues / Docs Suggestions Found
 1. **Document AI endpoint naming & JSON key consistency:**
@@ -21,4 +22,4 @@
    - `bulbul:v4-flash` gives great Hindi personas (`simran_hi_conversation`), but Malayalam (`ml-IN`) and Odia (`od-IN`) required falling back to `bulbul:v3`. Adding a clear model×language compatibility matrix table on the TTS Voices page (plus listing recommended default speakers per language) would make pan-India apps effortless.
 
 ## Overall Experience
-Building with all 5 Sarvam APIs in one cohesive Indian-language app felt cohesive, fast, and genuinely built for real India (especially code-mixed speech and regional voices).
+Building with all 6 Sarvam APIs in one cohesive Indian-language app felt cohesive, fast, and genuinely built for real India (especially code-mixed speech, regional voices, and 23-language translation).

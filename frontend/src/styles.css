@@ -469,11 +469,17 @@ body {
 
 .engine-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
+  .engine-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
   .engine-row {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2046,6 +2052,48 @@ select {
 .verified-tag {
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+.translate-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: flex-start;
+}
+
+.translate-box {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f5f9ff;
+  border: 1px solid #d7e5fb;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.translate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.translate-text {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #0f172a;
+}
+
+.translate-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #64748b;
 }
 
 .audio-player-box {

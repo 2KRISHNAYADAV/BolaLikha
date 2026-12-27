@@ -200,6 +200,23 @@ class SpeakRequest(BaseModel):
     language_code: str = "hi-IN"
 
 
+class TranslateRequest(BaseModel):
+    """Request body for POST /api/sessions/{id}/translate."""
+
+    text: str = Field(min_length=1, max_length=2000)
+    target_language_code: str = "hi-IN"
+    source_language_code: str = "en-IN"
+
+
+class TranslateResponse(BaseModel):
+    """Translated helper text (never replaces the original verified quote)."""
+
+    translated_text: str
+    source_language_code: str
+    target_language_code: str
+    model: str = "sarvam-translate:v1"
+
+
 class LetterRequest(BaseModel):
     """Request body for POST /api/sessions/{id}/letter."""
 

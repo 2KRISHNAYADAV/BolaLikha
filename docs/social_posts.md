@@ -17,14 +17,15 @@ Repo: https://github.com/2KRISHNAYADAV/BolaLikha
 
 ---
 
-### Post 2 — All 5 Sarvam APIs + 11 Indian Languages (Visual: attach 3D India Map screenshot!)
-One app, **5 live Sarvam AI APIs**, **11 Indian languages** — North, South, East, West & English:
+### Post 2 — All 6 Sarvam APIs + 23 Languages (Visual: attach 3D India Map screenshot!)
+One app, **6 live Sarvam AI APIs**, **22 scheduled Indian languages + English (23 total)**:
 
 - **Saaras v4** (`codemix`, word timestamps + auto Batch API >30s)
 - **Document AI** (`/doc-ai/v1/job/parse` OCR & HTML tables)
 - **Sarvam 105B** (claims & polite local-language questions)
 - **Sarvam Prism** (`/v2/systemone` calibrated verdicts, `output_tokens=0`)
-- **Bulbul TTS** (live-verified voice read-aloud in `hi`, `en`, `ta`, `te`, `kn`, `ml`, `bn`, `od`, `mr`, `gu`, `pa`)
+- **Bulbul TTS** (11 live-verified native voices: `hi`, `en`, `ta`, `te`, `kn`, `ml`, `bn`, `od`, `mr`, `gu`, `pa`; honest Hindi fallback for the other 12)
+- **Sarvam Translate** (`sarvam-translate:v1`, one-tap translation of verified English policy quotes & free-look letters across all 23 languages)
 
 Built **BolaLikha** for **#SarvamYearEndHackathon** with **@SarvamForDevs**.
 Repo: https://github.com/2KRISHNAYADAV/BolaLikha

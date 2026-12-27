@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { LetterResponse, draftLetter } from "../api/client";
+import { LanguageCode, LetterResponse, draftLetter, translateText } from "../api/client";
+import { getLangOption } from "../i18n/languages";
 
 interface FreeLookPanelProps {
   sessionId: string;
   hi: boolean;
+  lang: LanguageCode;
 }
 
-export default function FreeLookPanel({ sessionId, hi }: FreeLookPanelProps) {
+export default function FreeLookPanel({ sessionId, hi, lang }: FreeLookPanelProps) {
   const [policyType, setPolicyType] = useState<"life" | "health">("life");
   const [receivedDate, setReceivedDate] = useState("");
   const [name, setName] = useState("");
@@ -17,10 +19,17 @@ export default function FreeLookPanel({ sessionId, hi }: FreeLookPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<LetterResponse | null>(null);
   const [copied, setCopied] = useState(false);
+  const [translatedLetter, setTranslatedLetter] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateErr, setTranslateErr] = useState<string | null>(null);
+
+  const targetLang = lang === "en" ? getLangOption("hi") : getLangOption(lang);
 
   async function handleGenerate() {
     setError(null);
     setCopied(false);
+    setTranslatedLetter(null);
+    setTranslateErr(null);
     if (!receivedDate) {
       setError(hi ? "कृपया पॉलिसी मिलने की तारीख चुनें।" : "Please enter the date you received the policy document.");
       return;
@@ -45,14 +54,30 @@ export default function FreeLookPanel({ sessionId, hi }: FreeLookPanelProps) {
 
   async function handleCopy() {
     if (!result) return;
-    await navigator.clipboard.writeText(result.letter_text);
+    const activeText = translatedLetter || result.letter_text;
+    await navigator.clipboard.writeText(activeText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   }
 
+  async function handleTranslateLetter() {
+    if (!result) return;
+    setTranslateErr(null);
+    setTranslating(true);
+    try {
+      const res = await translateText(sessionId, result.letter_text, targetLang.bcp47, "en-IN");
+      setTranslatedLetter(res.translated_text);
+    } catch (e) {
+      setTranslateErr((e as Error).message);
+    } finally {
+      setTranslating(false);
+    }
+  }
+
   function handleDownload() {
     if (!result) return;
-    const blob = new Blob([result.letter_text], { type: "text/plain;charset=utf-8" });
+    const activeText = translatedLetter || result.letter_text;
+    const blob = new Blob([activeText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -145,7 +170,15 @@ export default function FreeLookPanel({ sessionId, hi }: FreeLookPanelProps) {
                     : `Passed by ${Math.abs(result.days_remaining)} day(s)`)}
             </span>
           </div>
-          <pre className="letter-pre">{result.letter_text}</pre>
+          <pre className="letter-pre">{translatedLetter || result.letter_text}</pre>
+          {translateErr && <p className="meta-small text-red">{translateErr}</p>}
+          {translatedLetter && (
+            <p className="meta-small muted">
+              {hi
+                ? `Sarvam Translate (${targetLang.nameNative}) — भेजने से पहले तारीख और पॉलिसी नंबर जांच लें।`
+                : `Translated with Sarvam Translate (${targetLang.nameEnglish}) — verify dates and policy number before sending.`}
+            </p>
+          )}
           <div className="audio-btn-row">
             <button className="btn-primary" type="button" onClick={handleCopy}>
               {copied ? (hi ? "कॉपी हो गया ✓" : "Copied ✓") : (hi ? "पत्र कॉपी करें" : "Copy Draft Letter")}
@@ -153,6 +186,28 @@ export default function FreeLookPanel({ sessionId, hi }: FreeLookPanelProps) {
             <button className="btn-secondary" type="button" onClick={handleDownload}>
               {hi ? "फ़ाइल डाउनलोड (.txt)" : "Download .txt"}
             </button>
+            {translatedLetter ? (
+              <button
+                className="btn-secondary"
+                type="button"
+                onClick={() => setTranslatedLetter(null)}
+              >
+                {hi ? "मूल अंग्रेज़ी देखें" : "Show Original English"}
+              </button>
+            ) : (
+              <button
+                className="btn-secondary"
+                type="button"
+                disabled={translating}
+                onClick={handleTranslateLetter}
+              >
+                {translating
+                  ? hi
+                    ? "अनुवाद हो रहा है..."
+                    : `Translating...`
+                  : `🌐 ${hi ? `${targetLang.nameNative} में अनुवाद करें` : `Translate to ${targetLang.nameNative}`}`}
+              </button>
+            )}
           </div>
           <p className="meta-small muted">{result.disclaimer}</p>
         </div>

@@ -124,6 +124,13 @@ export interface ReportResponse {
   questions: SellerQuestion[];
 }
 
+export interface TranslateResponse {
+  translated_text: string;
+  source_language_code: string;
+  target_language_code: string;
+  model: string;
+}
+
 export interface LetterRequest {
   policy_type: "life" | "health";
   document_received_date: string;
@@ -239,6 +246,25 @@ export async function speakText(
   });
   if (!resp.ok) throw new Error(await parseError(resp));
   return resp.blob();
+}
+
+export async function translateText(
+  sessionId: string,
+  text: string,
+  targetLanguageCode: string,
+  sourceLanguageCode = "en-IN"
+): Promise<TranslateResponse> {
+  const resp = await fetch(`/api/sessions/${sessionId}/translate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text,
+      target_language_code: targetLanguageCode,
+      source_language_code: sourceLanguageCode,
+    }),
+  });
+  if (!resp.ok) throw new Error(await parseError(resp));
+  return resp.json();
 }
 
 export async function draftLetter(
