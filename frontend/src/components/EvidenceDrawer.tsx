@@ -9,7 +9,7 @@ interface EvidenceDrawerProps {
   audioAvailable: boolean;
   lang: LanguageCode;
   relatedQuestion?: SellerQuestion;
-  onPlayQuestion: (text: string, key: string) => void;
+  onPlayQuestion: (text: string, key: string, overrideLangCode?: string) => void;
   speakingKey: string | null;
   onClose: () => void;
 }
@@ -284,11 +284,37 @@ export default function EvidenceDrawer({
                         <span className="muted">sarvam-translate:v1</span>
                       </div>
                       <p className="translate-text">“{translatedQuote}”</p>
-                      <p className="translate-note">
-                        {hi
-                          ? "सहायता के लिए अनुवाद — ऊपर दिया गया मूल अंग्रेज़ी उद्धरण ही सत्यापित प्रमाण है।"
-                          : "Reading aid only — the original verbatim line above is the verified evidence."}
-                      </p>
+                      <div className="translate-foot">
+                        <p className="translate-note">
+                          {hi
+                            ? "सहायता के लिए अनुवाद — ऊपर दिया गया मूल अंग्रेज़ी उद्धरण ही सत्यापित प्रमाण है।"
+                            : "Reading aid only — the original verbatim line above is the verified evidence."}
+                        </p>
+                        {targetLang.ttsSupported ? (
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            disabled={speakingKey === `tr_${item.claim_id}`}
+                            onClick={() =>
+                              onPlayQuestion(
+                                translatedQuote,
+                                `tr_${item.claim_id}`,
+                                targetLang.bcp47
+                              )
+                            }
+                          >
+                            {speakingKey === `tr_${item.claim_id}`
+                              ? hi
+                                ? "आवाज़ बन रही है..."
+                                : "Loading..."
+                              : `🔊 ${hi ? "सुनें" : `Listen (${targetLang.nameNative})`}`}
+                          </button>
+                        ) : (
+                          <span className="meta-small muted">
+                            Voice read-aloud supports 11 languages
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

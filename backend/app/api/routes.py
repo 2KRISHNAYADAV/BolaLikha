@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from app.core.config import Settings, get_settings
+from app.core.config import REPO_ROOT, Settings, get_settings
 from app.core.db import SessionStore, validate_session_id
 from app.core.freelook import build_free_look_letter
 from app.core.languages import BY_BCP47, SUPPORTED_LANGUAGES, get_language_by_bcp47
@@ -118,6 +118,19 @@ def health(
         "db_ok": db_ok,
         "sarvam_key_configured": key_ready,
     }
+
+
+@router.get("/sample/suraksha-plus.pdf")
+def get_sample_pdf() -> FileResponse:
+    """Serve the fictional 4-page Suraksha Plus policy PDF for 1-click demos."""
+    sample_path = REPO_ROOT / "sample_data" / "suraksha_plus.pdf"
+    if not sample_path.exists():
+        raise HTTPException(status_code=404, detail="Sample PDF not found.")
+    return FileResponse(
+        path=str(sample_path),
+        media_type="application/pdf",
+        filename="suraksha_plus_fictional.pdf",
+    )
 
 
 @router.get("/languages")

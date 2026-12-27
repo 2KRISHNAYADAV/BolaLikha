@@ -50,9 +50,11 @@ export default function App() {
   const [permissionOk, setPermissionOk] = useState(false);
   const [audioMode, setAudioMode] = useState<"upload" | "memory">("upload");
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioDragActive, setAudioDragActive] = useState(false);
   const [memoryText, setMemoryText] = useState("");
   const [useBatch, setUseBatch] = useState(false);
   const [docFiles, setDocFiles] = useState<File[]>([]);
+  const [docDragActive, setDocDragActive] = useState(false);
   const [docLanguage, setDocLanguage] = useState("en-IN");
   const [transcript, setTranscript] = useState<string | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -199,6 +201,66 @@ export default function App() {
     }
   }
 
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function addDocFiles(incoming: FileList | File[]) {
+    const allowed = Array.from(incoming).filter(
+      (f) => /\.(pdf|png|jpe?g)$/i.test(f.name) || f.type === "application/pdf" || f.type.startsWith("image/")
+    );
+    if (allowed.length === 0) return;
+    setDocFiles((prev) => {
+      const seen = new Set(prev.map((f) => `${f.name}_${f.size}`));
+      const next = [...prev];
+      for (const f of allowed) {
+        const key = `${f.name}_${f.size}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          next.push(f);
+        }
+      }
+      return next;
+    });
+    setError(null);
+  }
+
+  function removeDocFile(idx: number) {
+    setDocFiles((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  function loadSampleClaims() {
+    setError(null);
+    setAudioMode("memory");
+    setMemoryText(
+      "Agent ne kaha: 1) Sirf 5 saal premium bharna hai, Rs. 50,000 har saal. " +
+      "2) Guaranteed 12% return milega har saal FD ki tarah. " +
+      "3) 1 saal baad jab chahein poora paisa nikaal sakte hain, zero charge. " +
+      "4) Rs. 1 lakh ka free accidental hospital cash bhi milta hai."
+    );
+  }
+
+  async function loadSamplePdf() {
+    setError(null);
+    setLoading(
+      hi ? "उदाहरण पॉलिसी PDF लोड हो रही है..." : "Loading fictional Suraksha Plus PDF..."
+    );
+    try {
+      const resp = await fetch("/api/sample/suraksha-plus.pdf");
+      if (!resp.ok) throw new Error("Could not load sample PDF.");
+      const blob = await resp.blob();
+      const file = new File([blob], "suraksha_plus_fictional.pdf", { type: "application/pdf" });
+      setDocFiles([file]);
+      setDocLanguage("en-IN");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(null);
+    }
+  }
+
   async function handleDocSubmit() {
     if (!sessionId) return;
     setError(null);
@@ -269,13 +331,13 @@ export default function App() {
     }
   }
 
-  async function handlePlayLocal(text: string, key: string) {
+  async function handlePlayLocal(text: string, key: string, overrideLangCode?: string) {
     if (!sessionId) return;
     setTtsError(null);
     setSpeakingKey(key);
     try {
-      // Use native Bulbul voice when supported; fall back cleanly to hi-IN.
-      const ttsCode = langInfo.ttsSupported ? langInfo.bcp47 : "hi-IN";
+      // Use explicit override (e.g. translated quote language) or native Bulbul voice / hi-IN fallback.
+      const ttsCode = overrideLangCode || (langInfo.ttsSupported ? langInfo.bcp47 : "hi-IN");
       const blob = await speakText(sessionId, text, ttsCode);
       if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
       const url = URL.createObjectURL(blob);
@@ -336,9 +398,17 @@ export default function App() {
     : null;
 
   return (
-    <div className={step === 1 ? "app-aura-bg app-viewport-lock" : "app-aura-bg"}>
-      <div className={step === 1 ? "shell shell-map-fit" : "shell"}>
-        <header className={step === 1 ? "topbar topbar-compact" : "topbar"}>
+    <div className={step === 1 ? "app-aura-bg app-viewport-lock" : "app-aura-bg glass-app-bg"}>
+      {step !== 1 && (
+        <>
+          <div className="glass-orb orb-peach" aria-hidden="true" />
+          <div className="glass-orb orb-sky" aria-hidden="true" />
+          <div className="glass-orb orb-mint" aria-hidden="true" />
+          <div className="glass-orb orb-indigo" aria-hidden="true" />
+        </>
+      )}
+      <div className={step === 1 ? "shell shell-map-fit" : step === 2 || step === 3 ? "shell shell-doc-fit" : "shell"}>
+        <header className={step === 1 ? "topbar topbar-compact" : "topbar topbar-glass glass-surface"}>
           <div className={step === 1 ? "topbar-brand-inline" : undefined}>
             <button
               type="button"
@@ -428,100 +498,224 @@ export default function App() {
         )}
 
         {step === 2 && (
-          <section key="step-2" className={`card step-enter-${stepDir}`}>
-            <h2>{hi ? "1. क्या कहा गया था?" : "1. What was said?"}</h2>
-            <div className="tabs">
-              <button
-                className={audioMode === "upload" ? "tab active" : "tab"}
-                onClick={() => setAudioMode("upload")}
-              >
-                {hi ? "ऑडियो अपलोड / रिकॉर्ड" : "Upload / Record Audio"}
-              </button>
-              <button
-                className={audioMode === "memory" ? "tab active" : "tab"}
-                onClick={() => setAudioMode("memory")}
-              >
-                {hi ? "याददाश्त से बताएं" : "Tell from memory"}
-              </button>
+          <section key="step-2" className={`card doc-card step-enter-${stepDir}`}>
+            <div className="doc-head">
+              <div>
+                <h2>{hi ? "1. क्या कहा गया था?" : "1. What was said?"}</h2>
+                <p className="muted doc-sub">
+                  {hi
+                    ? "ऑडियो अपलोड करें, लाइव रिकॉर्ड करें, या याददाश्त से लिखें।"
+                    : "Upload a voice note, record live, or write what you remember."}
+                </p>
+              </div>
+              <div className="step2-head-actions">
+                <div className="seg-glass" role="tablist" aria-label="Input mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={audioMode === "upload"}
+                    className={audioMode === "upload" ? "seg-btn active" : "seg-btn"}
+                    onClick={() => setAudioMode("upload")}
+                  >
+                    {hi ? "ऑडियो" : "Audio"}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={audioMode === "memory"}
+                    className={audioMode === "memory" ? "seg-btn active" : "seg-btn"}
+                    onClick={() => setAudioMode("memory")}
+                  >
+                    {hi ? "याददाश्त" : "Memory"}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="sample-pill-btn"
+                  onClick={loadSampleClaims}
+                >
+                  {hi ? "उदाहरण भरें" : "Try sample"}
+                </button>
+              </div>
             </div>
 
             {audioMode === "upload" ? (
-              <div className="stack">
-                <label className="checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={permissionOk}
-                    onChange={(e) => setPermissionOk(e.target.checked)}
-                  />
-                  <span>
-                    {hi
-                      ? "मैं पुष्टि करता/करती हूँ कि मेरे पास इस रिकॉर्डिंग का उपयोग करने की अनुमति है।"
-                      : "I confirm I have permission to use this recording."}
-                  </span>
-                </label>
-
-                {recording && <LiveSoundWave active={recording} stream={liveStream} height={58} />}
-
-                <button
-                  className={recording ? "btn-recording" : "btn-secondary"}
-                  type="button"
-                  onClick={toggleRecording}
-                >
-                  {recording ? (
-                    <span className="rec-live-wrap">
-                      <span className="rec-dot" aria-hidden="true" />
-                      <span className="wave-eq" aria-hidden="true">
-                        <i /><i /><i /><i /><i />
+              <div className="doc-grid">
+                <div className="doc-left">
+                  <div
+                    className={
+                      audioDragActive
+                        ? "doc-dropzone audio-dropzone is-dragging"
+                        : audioFile
+                          ? "doc-dropzone audio-dropzone has-files"
+                          : "doc-dropzone audio-dropzone"
+                    }
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setAudioDragActive(true);
+                    }}
+                    onDragLeave={() => setAudioDragActive(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setAudioDragActive(false);
+                      const f = e.dataTransfer.files?.[0];
+                      if (f) {
+                        setAudioFile(f);
+                        setError(null);
+                      }
+                    }}
+                  >
+                    <label className="audio-pick-area">
+                      <input
+                        className="sr-file-input"
+                        type="file"
+                        accept="audio/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          if (f) {
+                            setAudioFile(f);
+                            setError(null);
+                          }
+                          e.target.value = "";
+                        }}
+                      />
+                      <div className="doc-icon-badge" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                          <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                          <path
+                            d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </div>
+                      <strong className="doc-drop-title">
+                        {audioDragActive
+                          ? hi
+                            ? "यहाँ ऑडियो छोड़ें"
+                            : "Release to add audio"
+                          : hi
+                            ? "ऑडियो फ़ाइल यहाँ छोड़ें"
+                            : "Drop an audio file here"}
+                      </strong>
+                      <span className="doc-drop-hint">
+                        {hi ? "या फ़ाइल चुनने के लिए क्लिक करें" : "or click to browse your device"}
                       </span>
-                      <span>
-                        {hi ? "रोकें" : "Stop"} · 00:{String(recordSeconds % 60).padStart(2, "0")}
+                      <div className="doc-format-row" aria-hidden="true">
+                        <span>WAV</span>
+                        <span>MP3</span>
+                        <span>M4A</span>
+                        <span>OGG</span>
+                        <span>WebM</span>
+                      </div>
+                    </label>
+
+                    <div className="audio-or-row">
+                      <button
+                        className={recording ? "btn-recording rec-inline-btn" : "rec-inline-btn"}
+                        type="button"
+                        onClick={toggleRecording}
+                      >
+                        {recording ? (
+                          <span className="rec-live-wrap">
+                            <span className="rec-dot" aria-hidden="true" />
+                            <span>
+                              {hi ? "रोकें" : "Stop"} · 00:{String(recordSeconds % 60).padStart(2, "0")}
+                            </span>
+                          </span>
+                        ) : (
+                          <>
+                            <span className="rec-idle-dot" aria-hidden="true" />
+                            <span>{hi ? "माइक से रिकॉर्ड करें" : "Record with mic"}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {recording && <LiveSoundWave active={recording} stream={liveStream} height={46} />}
+
+                  {audioFile && (
+                    <div className="doc-file-chip">
+                      <span className="doc-kind is-audio">AUD</span>
+                      <span className="doc-file-name" title={audioFile.name}>
+                        {audioFile.name}
                       </span>
-                      {recordSeconds > 30 && (
-                        <span className="rec-hint">({hi ? "बैच मोड चालू करें" : "tick batch"})</span>
-                      )}
-                    </span>
-                  ) : hi ? (
-                    "अभी रिकॉर्ड करें ●"
-                  ) : (
-                    "Record Audio ●"
+                      <span className="doc-file-size">{formatFileSize(audioFile.size)}</span>
+                      <button
+                        type="button"
+                        className="doc-file-remove"
+                        onClick={() => setAudioFile(null)}
+                        aria-label={`Remove ${audioFile.name}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
                   )}
-                </button>
+                </div>
 
-                <label className="file-box">
-                  <span>
-                    {hi
-                      ? "या फ़ाइल चुनें (WAV, MP3, M4A, OGG, WebM)"
-                      : "Or pick a file (WAV, MP3, M4A, OGG, WebM)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
-                  />
-                </label>
-                {audioFile && <p className="muted">Selected: {audioFile.name}</p>}
+                <div className="doc-side-panel">
+                  <div className="consent-stack">
+                    <label className="consent-tile">
+                      <input
+                        type="checkbox"
+                        checked={permissionOk}
+                        onChange={(e) => setPermissionOk(e.target.checked)}
+                      />
+                      <span>
+                        <strong>{hi ? "उपयोग की अनुमति" : "Recording permission"}</strong>
+                        <small>
+                          {hi
+                            ? "मेरे पास इस रिकॉर्डिंग का उपयोग करने की अनुमति है।"
+                            : "I confirm I have permission to use this audio."}
+                        </small>
+                      </span>
+                    </label>
 
-                <label className="checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={useBatch}
-                    onChange={(e) => setUseBatch(e.target.checked)}
-                  />
-                  <span>
-                    {hi
-                      ? "ऑडियो 30 सेकंड से लंबा है तो बैच मोड अपने-आप चालू होगा (स्पीकर अलग करने के लिए टिक करें)"
-                      : "Longer than 30s auto-switches to Batch API (tick upfront to separate speakers)"}
-                  </span>
-                </label>
+                    <label className="consent-tile">
+                      <input
+                        type="checkbox"
+                        checked={useBatch}
+                        onChange={(e) => setUseBatch(e.target.checked)}
+                      />
+                      <span>
+                        <strong>{hi ? "स्पीकर अलग करें (बैच)" : "Separate speakers (batch)"}</strong>
+                        <small>
+                          {hi
+                            ? "30 सेकंड से लंबे ऑडियो में अपने-आप चालू होता है।"
+                            : "Auto-switches past 30s; tick early for speakers."}
+                        </small>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="doc-actions step2-actions">
+                    <button
+                      className="btn-primary doc-submit-btn"
+                      disabled={!!loading || recording}
+                      onClick={handleAudioSubmit}
+                    >
+                      {recording
+                        ? hi
+                          ? "पहले रिकॉर्डिंग रोकें"
+                          : "Stop recording first"
+                        : hi
+                          ? "आगे बढ़ें →"
+                          : "Extract Claims →"}
+                    </button>
+                  </div>
+                </div>
               </div>
             ) : (
-              <div className="stack">
-                <p className="muted">
+              <div className="memory-panel">
+                <p className="muted doc-sub">
                   {hi
                     ? "यह आपकी याददाश्त के रूप में स्पष्ट चिह्नित रहेगा।"
-                    : "This will be clearly labelled as your recollection."}
+                    : "Clearly labelled as your recollection in the final report."}
                 </p>
                 <textarea
+                  className="memory-editor"
                   rows={5}
                   value={memoryText}
                   onChange={(e) => setMemoryText(e.target.value)}
@@ -531,66 +725,202 @@ export default function App() {
                       : "Example: The agent said returns are guaranteed at 12% and I can withdraw the full money after 1 year with zero charge."
                   }
                 />
+                <div className="memory-footer">
+                  <span className="meta-small muted">
+                    {hi
+                      ? "आप अगले चरण में हर दावे को बदल या हटा सकते हैं।"
+                      : "You can edit or remove every extracted claim next."}
+                  </span>
+                  <button
+                    className="btn-primary memory-cta"
+                    disabled={!!loading || !memoryText.trim()}
+                    onClick={handleAudioSubmit}
+                  >
+                    {hi ? "दावे निकालें →" : "Extract Claims →"}
+                  </button>
+                </div>
               </div>
             )}
-
-            <button className="btn-primary" disabled={!!loading || recording} onClick={handleAudioSubmit}>
-              {recording
-                ? hi
-                  ? "पहले रिकॉर्डिंग रोकें"
-                  : "Stop recording first"
-                : hi
-                  ? "आगे बढ़ें"
-                  : "Extract Claims & Continue"}
-            </button>
           </section>
         )}
 
         {step === 3 && (
-          <section key="step-3" className={`card step-enter-${stepDir}`}>
-            <h2>{hi ? "2. दस्तावेज़ अपलोड करें" : "2. Upload the document"}</h2>
-            <p className="muted">
-              {hi ? "PDF, JPG या PNG (अधिकतम 150 पन्ने)" : "Upload PDF, JPG, or PNG (maximum 150 pages)."}
-            </p>
-            <label className="file-box">
-              <span>{hi ? "फ़ाइल चुनें" : "Choose PDF or photo(s)"}</span>
-              <input
-                type="file"
-                accept=".pdf,image/png,image/jpeg"
-                multiple
-                onChange={(e) => setDocFiles(Array.from(e.target.files ?? []))}
-              />
-            </label>
-            {docFiles.length > 0 && (
-              <ul className="file-list">
-                {docFiles.map((f) => (
-                  <li key={f.name}>{f.name}</li>
-                ))}
-              </ul>
-            )}
-            <label className="field-label">
-              <span>
-                {hi ? "दस्तावेज़ किस भाषा में है?" : "Document language (choose if not English)"}
+          <section key="step-3" className={`card doc-card step-enter-${stepDir}`}>
+            <div className="doc-head">
+              <div>
+                <h2>{hi ? "2. दस्तावेज़ अपलोड करें" : "2. Upload the document"}</h2>
+                <p className="muted doc-sub">
+                  {hi
+                    ? "अपनी पॉलिसी PDF या पन्नों की साफ़ फ़ोटो डालें।"
+                    : "Drop your policy PDF or clear photos of its pages."}
+                </p>
+              </div>
+              <span className="doc-limit-pill">
+                {hi ? "अधिकतम 150 पन्ने · 50 MB" : "Max 150 pages · 50 MB"}
               </span>
-              <select value={docLanguage} onChange={(e) => setDocLanguage(e.target.value)}>
-                {LANGUAGE_OPTIONS.map((l) => (
-                  <option key={l.bcp47} value={l.bcp47}>
-                    {l.nameEnglish} — {l.nameNative} ({l.bcp47})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="btn-primary" disabled={!!loading} onClick={handleDocSubmit}>
-              {hi ? "कागज़ पढ़ें" : "Read Document"}
-            </button>
-            <button
-              className="btn-ghost-wide"
-              type="button"
-              disabled={!!loading}
-              onClick={() => goStep(2)}
-            >
-              ← {hi ? "वापस जाएं" : "Back to Audio"}
-            </button>
+            </div>
+
+            <div className="doc-grid">
+              <div className="doc-left">
+                <label
+                  className={docDragActive ? "doc-dropzone is-dragging" : docFiles.length > 0 ? "doc-dropzone has-files" : "doc-dropzone"}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDocDragActive(true);
+                  }}
+                  onDragLeave={() => setDocDragActive(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDocDragActive(false);
+                    if (e.dataTransfer.files?.length) addDocFiles(e.dataTransfer.files);
+                  }}
+                >
+                  <input
+                    className="sr-file-input"
+                    type="file"
+                    accept=".pdf,image/png,image/jpeg"
+                    multiple
+                    onChange={(e) => {
+                      if (e.target.files?.length) addDocFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <div className="doc-icon-badge" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M14 2v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <strong className="doc-drop-title">
+                    {docDragActive
+                      ? hi
+                        ? "यहाँ फ़ाइल छोड़ें"
+                        : "Release to add file(s)"
+                      : docFiles.length > 0
+                        ? hi
+                          ? "और पन्ने या फ़ाइल जोड़ें"
+                          : "Add more pages or files"
+                        : hi
+                          ? "PDF या फ़ोटो यहाँ छोड़ें"
+                          : "Drop PDF or photos here"}
+                  </strong>
+                  <span className="doc-drop-hint">
+                    {hi ? "या अपने डिवाइस से चुनने के लिए क्लिक करें" : "or click to browse from your device"}
+                  </span>
+                  <div className="doc-format-row" aria-hidden="true">
+                    <span>PDF</span>
+                    <span>JPG</span>
+                    <span>PNG</span>
+                  </div>
+                </label>
+
+                {docFiles.length > 0 && (
+                  <div className="doc-file-list" role="list" aria-label="Selected files">
+                    {docFiles.map((f, idx) => {
+                      const isPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+                      return (
+                        <div key={`${f.name}_${f.size}`} className="doc-file-chip" role="listitem">
+                          <span className={isPdf ? "doc-kind is-pdf" : "doc-kind is-img"}>
+                            {isPdf ? "PDF" : "IMG"}
+                          </span>
+                          <span className="doc-file-name" title={f.name}>
+                            {f.name}
+                          </span>
+                          <span className="doc-file-size">{formatFileSize(f.size)}</span>
+                          <button
+                            type="button"
+                            className="doc-file-remove"
+                            onClick={() => removeDocFile(idx)}
+                            aria-label={`Remove ${f.name}`}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="doc-side-panel">
+                <button
+                  type="button"
+                  className="sample-pill-btn sample-pill-wide"
+                  disabled={!!loading}
+                  onClick={loadSamplePdf}
+                >
+                  {hi
+                    ? "काल्पनिक Suraksha Plus PDF लोड करें (4 पन्ने)"
+                    : "Load fictional Suraksha Plus PDF (4 pages)"}
+                </button>
+                <label className="field-label doc-lang-field">
+                  <span>{hi ? "दस्तावेज़ की भाषा" : "Document language"}</span>
+                  <select value={docLanguage} onChange={(e) => setDocLanguage(e.target.value)}>
+                    {LANGUAGE_OPTIONS.map((l) => (
+                      <option key={l.bcp47} value={l.bcp47}>
+                        {l.nameEnglish} — {l.nameNative} ({l.bcp47})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <ul className="doc-trust-list">
+                  <li>
+                    <span aria-hidden="true">✓</span>
+                    {hi
+                      ? "Document AI टेबल और पेज नंबर सहेजता है"
+                      : "Document AI keeps tables & page numbers"}
+                  </li>
+                  <li>
+                    <span aria-hidden="true">✓</span>
+                    {hi
+                      ? "निजी ID / फ़ोन नंबर निकालने के बाद छुपाए जाते हैं"
+                      : "IDs & phone numbers masked after parsing"}
+                  </li>
+                  <li>
+                    <span aria-hidden="true">✓</span>
+                    {hi
+                      ? "‘डेटा हटाएं’ दबाते ही फ़ाइल तुरंत डिलीट"
+                      : "Deleted from disk on Delete & Reset"}
+                  </li>
+                </ul>
+
+                <div className="doc-actions">
+                  <button
+                    className="btn-ghost-wide doc-back-btn"
+                    type="button"
+                    disabled={!!loading}
+                    onClick={() => goStep(2)}
+                  >
+                    ← {hi ? "वापस" : "Back"}
+                  </button>
+                  <button
+                    className="btn-primary doc-submit-btn"
+                    disabled={!!loading || docFiles.length === 0}
+                    onClick={handleDocSubmit}
+                  >
+                    {hi
+                      ? docFiles.length > 0
+                        ? `कागज़ पढ़ें (${docFiles.length}) →`
+                        : "कागज़ पढ़ें →"
+                      : docFiles.length > 0
+                        ? `Read Document (${docFiles.length}) →`
+                        : "Read Document →"}
+                  </button>
+                </div>
+              </div>
+            </div>
           </section>
         )}
 

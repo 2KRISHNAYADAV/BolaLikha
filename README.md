@@ -39,6 +39,28 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 ### Step 2 — Record, Upload, Batch Mode, or Tell from Memory
 ![BolaLikha Audio Input Screen](docs/screenshots/audio-input.jpg)
 
+---
+
+### Real 89-Page Health Policy Example (Live Hindi Run)
+
+An actual end-to-end run checking spoken Hindi/Hinglish claims against an **89-page** health insurance policy PDF (`89 पन्नों की जाँच की गई`) — demonstrating Document AI parsing at scale, exact audio segment slicing, verbatim Page 14 verification, and honest `"not found"` wording:
+
+#### 1. Evidence Report (`✓ 1 Written · ✕ 0 Contradicted · ? 2 Not Found · ! 0 Unclear`)
+![BolaLikha 89-Page Evidence Report in Hindi](docs/screenshots/evidence-report-89p.jpg)
+- Shows `✓ कागज़ में लिखा है` (`p.14`, `6.9s–12.9s`) alongside `? अपलोड पन्नों में नहीं मिला` (`1.3s–6.6s`), clearly stating *"Not found does not mean false."*
+
+#### 2. Evidence Drawer — Tap to Hear the Seller & See the Verified Line
+![BolaLikha Evidence Drawer Said vs Written](docs/screenshots/evidence-drawer-said-written.png)
+- **Said (`रिकॉर्डिंग`):** *“अगर आप अस्पताल में भर्ती होते हैं तो policy के शर्तों के अनुसार खर्च cover किया जाएगा।”* (*"If you are admitted to the hospital, then the expenses will be covered according to the terms of the policy."*)
+- **Audio clip:** Tap **`▶ विक्रेता का वाक्य सुनें (6.9s–12.9s)`** with live waveform playback and timestamp tracker.
+- **Written (`Page 14` · `✓ पन्ने में अक्षरशः सत्यापित 14`):** Verbatim quote verified inside the parsed PDF text, with the one-tap **Sarvam Translate** button directly underneath.
+
+#### 3. Top Matching Passages with Exact Quote Highlight (`<mark>`)
+![BolaLikha Highlighted Matching Passage on Page 14](docs/screenshots/passage-highlight-page14.png)
+- Displays the ranked top matching passages (`Page 14` and `Page 15`, `score 11.0`) with the verified substring highlighted directly in yellow inside the full clause.
+
+*(Note: That screenshot was captured before our soft-line-wrap joining fix in [`evidence.py`](backend/app/core/evidence.py); current builds unwrap single PDF line breaks into full sentences while keeping quotes 100% verbatim-verified.)*
+
 ## 🎥 Demo Video & Proof of Work
 
 Watch the project demonstration to explore the application's
@@ -162,7 +184,7 @@ unclear        0        0             2          5
 ```
 
 **Zero cross-confusion between `written` and `contradicted`.**  
-*Automated tests:* **`28 passed`** (`pytest` across Phases 1–4, multilingual routing, and Sarvam Translate; mocks confined strictly to unit tests).  
+*Automated tests:* **`31 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
 *End-to-end live speech & translation tests:*
 - Sync: Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
 - Batch (`>30s`): Bulbul MP3 (`668,316 bytes`) → Saaras Batch API (`used_batch=True`, `lang=hi-IN`, diarized segments returned cleanly).
@@ -189,6 +211,7 @@ unclear        0        0             2          5
 | Method | Route | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Readiness check (`db_ok`, `sarvam_key_configured` — never exposes secret) |
+| `GET` | `/api/sample/suraksha-plus.pdf` | Serve the fictional 4-page *Suraksha Plus* policy PDF for 1-click demos |
 | `GET` | `/api/languages` | All 22 scheduled Indian languages + English (with `tts_supported` flag) |
 | `POST` | `/api/sessions` | Create session with chosen language |
 | `POST` | `/api/sessions/{id}/audio` | Upload/record audio (Saaras v4 sync, auto-fallback to Batch API >30s) or `memory_text` |
@@ -241,7 +264,7 @@ docker build -t bolalikha:latest .
 docker run --rm -p 8000:8000 --env-file .env -v bolalikha_data:/app/data bolalikha:latest
 ```
 
-Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/deploy.md).
+Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway / Fly.io): see [`docs/deploy.md`](docs/deploy.md).
 
 ### Sample Fictional Test Data & Scripts
 
@@ -260,13 +283,13 @@ Cloud deployment steps (Render / Railway / Fly.io): see [`docs/deploy.md`](docs/
 - **Phase 2:** SQLite store, all API routes, `Sarvam 105B` claim extraction & questions, keyword + synonym retrieval, React/TS/Vite flow.
 - **Phase 3:** `Sarvam Prism` decisions, Python unit/negation checks (including Devanagari units), safety gates `(f)/(g)/(h)`, 40-pair evaluation (**87.5% accuracy, 84.6% contradicted precision**).
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
-- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **6th live Sarvam API — Sarvam Translate (`sarvam-translate:v1`)** in the Evidence Drawer & Free-Look Letter (keeps original verbatim quote untouched), **`All 23 Languages` default 3D map tab + legend pill**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), landing-page fact-check audit, **`Cache-Control: no-store` HTML header fix**, ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
+- **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **6th live Sarvam API — Sarvam Translate (`sarvam-translate:v1`)** in the Evidence Drawer & Free-Look Letter (with **`🔊 Listen`** voice playback in native supported languages), **1-click fictional *Suraksha Plus* demo** (Step 2 sample claims + Step 3 PDF endpoint copied into Docker), **soft PDF line-wrap joining & word-safe quote trim** in [`evidence.py`](backend/app/core/evidence.py), **frosted-glass UI overhaul** across landing + floating nav + zero-scroll drag-and-drop **Step 2 Audio Studio** & **Step 3 Document Upload**, **real 89-page health policy screenshots** in `docs/screenshots/`, **`render.yaml` Render Blueprint** (1-click auto-deploy on `main`), **`All 23 Languages` default 3D map tab + legend pill**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), landing-page fact-check audit, **`Cache-Control: no-store` HTML header fix**, ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
-### Remaining Plan (Phase 6 — Launch & Submit, Dec 27–29)
+### Remaining Plan (Phase 6 — Launch & Submit, Dec 28–29)
 - Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.
-- Record real 30s Hinglish voice note, verify end-to-end, add Evidence Drawer & Free-Look screenshots to `docs/screenshots/`.
-- Rotate API key, deploy Docker container publicly (`docs/deploy.md`), record final 90s demo video.
-- Publish 2+ social posts (`docs/social_posts.md`), submit Sarvam feedback (`docs/sarvam_feedback.md`), and submit before night of **29 Dec 2026**.
+- Add updated screenshots for the frosted-glass **Landing Page**, **Step 2 Audio Studio**, **Step 3 Document Upload**, and **Free-Look Letter** if desired.
+- Rotate API key, finish deploying the Render Blueprint (`render.yaml` / `docs/deploy.md`) for a live public URL, record final 90s demo video.
+- Publish final social posts (`docs/social_posts.md`), refresh Sarvam feedback (`docs/sarvam_feedback.md`), and submit before night of **29 Dec 2026**.
 
 ---
 

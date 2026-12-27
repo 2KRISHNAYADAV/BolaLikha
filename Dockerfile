@@ -21,6 +21,7 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
+COPY sample_data/suraksha_plus.pdf /app/sample_data/suraksha_plus.pdf
 COPY --from=frontend-builder /build/frontend/dist /app/frontend/dist
 
 RUN mkdir -p /app/data/uploads && \

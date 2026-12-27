@@ -24,8 +24,23 @@ PRISM_PROB_THRESHOLD = 0.70
 
 _ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
 _CELL_RE = re.compile(r"<t[dh][^>]*>(.*?)</t[dh]>", re.IGNORECASE | re.DOTALL)
-_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 _WORD_RE = re.compile(r"[a-z0-9%]+")
+
+
+def _split_prose_sentences(text: str) -> list[str]:
+    """Join soft PDF line wraps into full sentences while keeping paragraph breaks."""
+    cleaned = re.sub(r"<[^>]+>", " ", text)
+    lines: list[str] = []
+    for para in re.split(r"\n\s*\n+", cleaned):
+        unwrapped = re.sub(r"\s+", " ", para).strip()
+        if not unwrapped:
+            continue
+        for seg in _SENT_SPLIT_RE.split(unwrapped):
+            seg = seg.strip()
+            if len(seg) >= 6:
+                lines.append(seg)
+    return lines
 
 
 def passage_to_clean_lines(text: str) -> list[str]:
@@ -39,15 +54,9 @@ def passage_to_clean_lines(text: str) -> list[str]:
                 lines.append(" ".join(cells))
         # Also keep any non-table prose outside <table>...</table>
         outside = re.sub(r"<table[^>]*>.*?</table>", " ", text, flags=re.IGNORECASE | re.DOTALL)
-        for seg in _SENT_SPLIT_RE.split(outside):
-            clean = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", seg)).strip()
-            if len(clean) >= 6:
-                lines.append(clean)
+        lines.extend(_split_prose_sentences(outside))
     else:
-        for seg in _SENT_SPLIT_RE.split(text):
-            clean = re.sub(r"\s+", " ", seg).strip()
-            if len(clean) >= 6:
-                lines.append(clean)
+        lines.extend(_split_prose_sentences(text))
     return lines
 
 
@@ -79,8 +88,9 @@ def select_best_verified_line(
 
     if not best_line:
         return None
+    quote = best_line if len(best_line) <= 320 else best_line[:320].rsplit(" ", 1)[0]
     return Evidence(
-        quote=best_line[:320],
+        quote=quote,
         page_num=passage.page_num,
         verified_in_document=True,
     )

@@ -86,7 +86,7 @@ export default function HowItWorksPlayer() {
         </div>
         <span className="video-badge">
           <span className={playing ? "live-dot on" : "live-dot"} aria-hidden="true" />
-          Live walkthrough preview · Fictional Suraksha Plus sample
+          Walkthrough · Fictional Suraksha Plus sample
         </span>
         <button
           type="button"
@@ -94,7 +94,7 @@ export default function HowItWorksPlayer() {
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}
         >
-          {playing ? "Pause ⏸" : "Play ▶"}
+          {playing ? "Pause" : "Play"}
         </button>
       </div>
 
@@ -208,7 +208,7 @@ export default function HowItWorksPlayer() {
           {scene.id === 4 && (
             <div className="scene-action">
               <div className="scene-action-card">
-                <span className="scene-action-badge">🎧 Play seller’s clip (7.0s–9.5s)</span>
+                <span className="scene-action-badge">Clip · 7.0s – 9.5s</span>
                 <div className="scene-clip-bar">
                   <span className="scene-clip-fill" />
                 </div>
@@ -216,9 +216,9 @@ export default function HowItWorksPlayer() {
                   “क्या आप दिखा सकते हैं कि 12% गारंटीड रिटर्न कहाँ लिखा है?”
                 </p>
                 <div className="scene-action-footer">
-                  <span className="scene-pill-dark">🌐 Translate · 23 langs</span>
-                  <span className="scene-pill-dark">🔊 Bulbul · 11 voices</span>
-                  <span className="scene-pill-soft">📅 30-Day Free-Look</span>
+                  <span className="scene-pill-dark">Translate · 23 langs</span>
+                  <span className="scene-pill-dark">Bulbul · 11 voices</span>
+                  <span className="scene-pill-soft">30-Day Free-Look</span>
                 </div>
               </div>
             </div>
