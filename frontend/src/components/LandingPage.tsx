@@ -188,6 +188,28 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             ))}
           </div>
         </div>
+
+        {/* Playful Walking Buddy Track along the bottom wave */}
+        <div className="mascot-track" aria-label="Animated BolaLikha buddy walking along the page">
+          <button
+            type="button"
+            className="mascot-walker"
+            onClick={() => scrollToId("how-it-works")}
+            aria-label="Jump to walkthrough preview"
+          >
+            <span className="mascot-bubble glass-pill">Check the fine print</span>
+            <span className="mascot-bob">
+              <img
+                src="/bolalikha-mascot.png"
+                alt=""
+                className="mascot-img"
+                draggable={false}
+              />
+            </span>
+            <span className="mascot-shadow" aria-hidden="true" />
+          </button>
+        </div>
+
         <SilkWave className="hero-wave-bottom" />
       </section>
 

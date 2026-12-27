@@ -3545,6 +3545,113 @@ select {
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* ---------- Walking Mascot Track underneath Hero Engine Strip ---------- */
+.mascot-track {
+  position: relative;
+  width: calc(100% + 40px);
+  height: 112px;
+  margin: 18px -20px -30px;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.mascot-walker {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-height: auto;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  animation: mascotWalkAcross 19s linear infinite;
+}
+
+.mascot-track:hover .mascot-walker,
+.mascot-walker:focus-visible {
+  animation-play-state: paused;
+}
+
+.mascot-bob {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: mascotBob 0.56s ease-in-out infinite;
+}
+
+.mascot-track:hover .mascot-bob {
+  animation-play-state: paused;
+}
+
+.mascot-img {
+  width: 78px;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(37, 99, 235, 0.22));
+}
+
+.mascot-shadow {
+  width: 44px;
+  height: 8px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, transparent 72%);
+  animation: mascotShadowPulse 0.56s ease-in-out infinite;
+}
+
+.mascot-bubble {
+  margin-bottom: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mascot-walker:hover .mascot-bubble,
+.mascot-walker:focus-visible .mascot-bubble {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@keyframes mascotWalkAcross {
+  0% { transform: translateX(-110px); }
+  100% { transform: translateX(calc(100vw + 40px)); }
+}
+
+@keyframes mascotBob {
+  0%, 100% { transform: translateY(0) rotate(2deg); }
+  50% { transform: translateY(-7px) rotate(-1.5deg); }
+}
+
+@keyframes mascotShadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(0.76); opacity: 0.5; }
+}
+
+@media (max-width: 640px) {
+  .mascot-track {
+    height: 92px;
+    margin: 12px -20px -24px;
+  }
+  .mascot-img {
+    width: 62px;
+  }
+  .mascot-walker {
+    animation-duration: 12s;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;
@@ -3604,8 +3711,15 @@ select {
   .map3d-aura-blue,
   .map3d-aura-green,
   .map3d-pin-pulse,
-  .map3d-ripple {
+  .map3d-ripple,
+  .mascot-walker,
+  .mascot-bob,
+  .mascot-shadow {
     animation: none !important;
+  }
+  .mascot-walker {
+    left: 50%;
+    transform: translateX(-50%);
   }
   .progress-fill,
   .verdict-card,
