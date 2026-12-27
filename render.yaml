@@ -1,0 +1,44 @@
+# Render Blueprint for BolaLikha (single Docker container + auto-deploy on git push).
+# Security: SARVAM_API_KEY uses `sync: false` so Render prompts for it in the
+# dashboard and never reads secrets from Git.
+services:
+  - type: web
+    name: bolalikha
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: APP_ENV
+        value: prod
+      - key: DATA_DIR
+        value: /app/data
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: MAX_DOC_PAGES
+        value: "150"
+      - key: SARVAM_BASE_URL
+        value: https://api.sarvam.ai
+      - key: SARVAM_STT_MODEL
+        value: saaras:v4
+      - key: SARVAM_STT_MODE
+        value: codemix
+      - key: SARVAM_CHAT_MODEL
+        value: sarvam-105b
+      - key: SARVAM_PRISM_MODEL
+        value: sarvam-prism
+      - key: SARVAM_TTS_MODEL
+        value: bulbul:v4-flash
+      - key: SARVAM_TTS_SPEAKER
+        value: simran_hi_conversation
+      - key: SARVAM_TRANSLATE_MODEL
+        value: sarvam-translate:v1
+      - key: SARVAM_TIMEOUT_SECONDS
+        value: "60"
+      - key: SARVAM_MAX_RETRIES
+        value: "3"
