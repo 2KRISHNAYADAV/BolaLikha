@@ -125,29 +125,6 @@ const BUILDER_LINKS = [
   { label: "Email", href: "mailto:darya780945@gmail.com" },
 ];
 
-const FUTURE_CONCEPTS = [
-  {
-    num: "A",
-    title: "More native voices & UI scripts",
-    how: "Expand native read-aloud voices and translated screens beyond today's 11 voice-enabled languages to all 22 scheduled languages.",
-  },
-  {
-    num: "B",
-    title: "WhatsApp forwarding",
-    how: "Forward a voice note and policy PDF in a single chat thread and receive a short evidence card back.",
-  },
-  {
-    num: "C",
-    title: "Family review links",
-    how: "Share a temporary read-only link so a spouse, son, or daughter can read the same policy check together.",
-  },
-  {
-    num: "D",
-    title: "Rent & job-offer packs",
-    how: "Reuse the exact same comparison engine with tailored checklists for rental agreements and salary offer letters.",
-  },
-];
-
 function parseHashTab(): LandingTab {
   const h = window.location.hash.replace("#", "").toLowerCase();
   if (h === "preview" || h === "steps" || h === "results" || h === "about") return h;
@@ -393,17 +370,30 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         )}
 
         {activeTab === "results" && (
-          <section key="tab-results" className="landing-section landing-tab-section landing-view-enter">
-            <div className="metric-band glass-surface">
-              <div>
-                <span className="section-kicker">Measured on live Prism</span>
+          <section key="tab-results" className="landing-section landing-tab-section results-tab-fit landing-view-enter">
+            <div className="prototype-notice glass-surface" role="note">
+              <span className="proto-pill">Hackathon Prototype Only</span>
+              <p>
+                These evaluation metrics are shown strictly for the{" "}
+                <strong>Sarvam AI Year-End Hackathon 2026</strong> review — not a live
+                production guarantee. Prototype notes will be removed or replaced before any
+                public release.
+              </p>
+            </div>
+
+            <div className="metric-band glass-surface results-band-compact">
+              <div className="results-copy">
+                <span className="section-kicker">Measured on live Sarvam Prism</span>
                 <h2>Tested on 40 draft pairs.</h2>
                 <p className="muted">
-                  Synthetic claim-passage pairs pending independent review. Zero swaps between{" "}
-                  <em>Written</em> and <em>Paper says otherwise</em> (+7.5 pts vs Prism alone).
+                  Synthetic claim-passage pairs pending independent human review. Adding Python
+                  number checks and safety gates lifted accuracy from{" "}
+                  <strong>80.0%</strong> (Prism alone) to <strong>87.5%</strong>, with{" "}
+                  <strong>zero</strong> swaps between <em>Written</em> and{" "}
+                  <em>Paper says otherwise</em>.
                 </p>
               </div>
-              <div className="metric-stats">
+              <div className="metric-stats results-stats">
                 <div className="metric-stat">
                   <strong>87.5%</strong>
                   <span>Accuracy (35/40)</span>
@@ -419,19 +409,30 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               </div>
             </div>
 
-            <div className="sub-head-inline">
-              <span className="section-kicker">Roadmap</span>
-              <h3>Coming later</h3>
+            <div className="trust-strip-glass glass-surface">
+              <div className="trust-item">
+                <strong>+7.5 pts vs Prism alone</strong>
+                <span>80.0% → 87.5% with Python checks</span>
+              </div>
+              <div className="trust-sep" aria-hidden="true" />
+              <div className="trust-item">
+                <strong>0 cross-confusion</strong>
+                <span>Written ↔ Contradicted swaps: 0</span>
+              </div>
+              <div className="trust-sep" aria-hidden="true" />
+              <div className="trust-item">
+                <strong>31 / 31 tests pass</strong>
+                <span>Live APIs verified end-to-end</span>
+              </div>
             </div>
 
-            <div className="future-grid">
-              {FUTURE_CONCEPTS.map((f) => (
-                <article key={f.title} className="future-card glass-surface">
-                  <span className="future-mark" aria-hidden="true">{f.num}</span>
-                  <h3>{f.title}</h3>
-                  <p>{f.how}</p>
-                </article>
-              ))}
+            <div className="tab-next-bar">
+              <button type="button" className="pill-light glass-pill btn-compact" onClick={() => openTab("about")}>
+                About &amp; prototype scope →
+              </button>
+              <button type="button" className="pill-dark btn-compact" onClick={onLaunch}>
+                Try sample checker
+              </button>
             </div>
           </section>
         )}
@@ -544,6 +545,38 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 </p>
               </article>
             </div>
+
+            <article className="about-scope-card glass-surface">
+              <div className="about-scope-head">
+                <span className="proto-pill">Hackathon Prototype Notice</span>
+                <strong>Built for demonstration only — not a finished public product</strong>
+              </div>
+              <p className="about-scope-text">
+                BolaLikha is an independent submission for the{" "}
+                <strong>Sarvam AI Year-End Hackathon 2026</strong> and is{" "}
+                <strong>not intended for real financial, insurance, or legal decisions</strong>.
+                Hackathon benchmark numbers and future concepts are omitted from the main app
+                flow and will be removed or replaced before any real-world release.
+              </p>
+              <div className="about-scope-cols">
+                <div>
+                  <strong>What works today</strong>
+                  <span>
+                    Checks audio or remembered claims against PDFs/photos (up to 150 pages /
+                    50 MB) using 6 live Sarvam APIs, Python number &amp; quote verification,
+                    audio timeline, WhatsApp family summary, and a 30-day free-look draft.
+                  </span>
+                </div>
+                <div>
+                  <strong>Intentionally excluded</strong>
+                  <span>
+                    No user accounts, no live call recording/interception, no product
+                    recommendations, no automatic complaint filing, no fraud scores about people,
+                    and &ldquo;not found&rdquo; is never shown as &ldquo;false.&rdquo;
+                  </span>
+                </div>
+              </div>
+            </article>
           </section>
         )}
       </main>
