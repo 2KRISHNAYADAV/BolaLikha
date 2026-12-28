@@ -21,7 +21,7 @@ const SARVAM_ENGINES = [
   { name: "Document AI", role: "PDF & table reading" },
   { name: "Sarvam 105B", role: "Claim extraction" },
   { name: "Sarvam Prism", role: "Verdict scoring" },
-  { name: "Bulbul", role: "11-voice read-aloud" },
+  { name: "Bulbul", role: "11 voice read aloud" },
   { name: "Translate", role: "All 23 languages" },
 ];
 
@@ -30,7 +30,7 @@ const FLOW_STEPS = [
     num: "01",
     tag: "23 langs",
     title: "Pick language",
-    detail: "Tap your state — 11 with native voice.",
+    detail: "Tap your state   11 with native voice.",
     icon: "globe",
   },
   {
@@ -143,7 +143,7 @@ const FUTURE_CONCEPTS = [
   },
   {
     num: "D",
-    title: "Rent & job-offer packs",
+    title: "Rent & job offer packs",
     how: "Reuse the exact same comparison engine with tailored checklists for rental agreements and salary offer letters.",
   },
 ];
@@ -271,7 +271,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
                 <p className="hero-sub hero-seq-3">
                   Record the pitch. Upload the policy. See the exact page line and numbers side by
-                  side — before your 30-day window closes.
+                  side  before your 30 day window closes.
                 </p>
 
                 <div className="hero-ctas hero-seq-4">
@@ -288,7 +288,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 </div>
 
                 <p className="hero-meta hero-seq-5">
-                  No sign-up · 23 languages · Fictional 4-page sample included · Files deleted on reset
+                  No sign-up · 23 languages · Fictional 4 page sample included · Files deleted on reset
                 </p>
               </div>
 
@@ -337,7 +337,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <div className="section-head compact-head steps-head">
               <span className="section-kicker">How it works</span>
               <h2>Six quick steps to proof</h2>
-              <p>Simple enough for anyone — no legal English required.</p>
+              <p>Simple enough for anyone  no legal English required.</p>
             </div>
 
             <div className="steps-rail-wrap" aria-hidden="true">
@@ -465,9 +465,9 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 </div>
 
                 <p className="about-bio">
-                  I&rsquo;m a Computer Science student who enjoys turning real-world problems into
-                  clean, trustworthy software. I built BolaLikha end-to-end so everyday buyers and
-                  families can check spoken financial promises against the actual document — in
+                  I&rsquo;m a Computer Science student who enjoys turning real world problems into
+                  clean, trustworthy software. I built BolaLikha end to end so everyday buyers and
+                  families can check spoken financial promises against the actual document  in
                   plain language, with verifiable proof.
                 </p>
 
@@ -504,8 +504,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
                 <h3>Built with Sarvam AI</h3>
                 <p className="about-bio">
-                  Sarvam AI builds India&rsquo;s full-stack sovereign AI platform — designed from
-                  the ground up for Indian languages, natural voice, and practical population-scale
+                  Sarvam AI builds India&rsquo;s full stack sovereign AI platform  designed from
+                  the ground up for Indian languages, natural voice, and practical population scale
                   tools. For the <strong>Save More Money</strong> track, BolaLikha connects{" "}
                   <strong>6 live Sarvam services</strong> into one honest evidence flow.
                 </p>
