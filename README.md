@@ -2,9 +2,24 @@
 
 **They said it. Is it written?**
 
-**Live App:** [https://bolalikha.onrender.com](https://bolalikha.onrender.com) &nbsp;·&nbsp; **Health Check:** [`/api/health`](https://bolalikha.onrender.com/api/health) &nbsp;·&nbsp; **Repo:** [2KRISHNAYADAV/BolaLikha](https://github.com/2KRISHNAYADAV/BolaLikha)
+[![Live App](https://img.shields.io/badge/Live_App-bolalikha.onrender.com-16a34a?style=flat-square)](https://bolalikha.onrender.com)
+[![Sarvam APIs](https://img.shields.io/badge/Sarvam_AI-6_Live_APIs-2563eb?style=flat-square)](#how-all-6-sarvam-ai-products-are-used)
+[![Languages](https://img.shields.io/badge/Languages-23_(11_Native_Voice)-ea580c?style=flat-square)](#all-22-scheduled-indian-languages--english-23-total)
+[![Tests](https://img.shields.io/badge/pytest-31_Passed-15803d?style=flat-square)](#measured-results-zero-mocks--live-sarvam-prism)
 
 Built in India with **Sarvam AI** for the **Sarvam AI Year-End Hackathon 2026** (track: *Save More Money*).
+
+### Quick Links
+
+| Resource | Link |
+|---|---|
+| **Live Web App** | [https://bolalikha.onrender.com](https://bolalikha.onrender.com) |
+| **API Health Check** | [https://bolalikha.onrender.com/api/health](https://bolalikha.onrender.com/api/health) |
+| **Interactive API Docs** | [https://bolalikha.onrender.com/docs](https://bolalikha.onrender.com/docs) |
+| **1-Click Sample Policy (Fictional)** | [suraksha-plus.pdf](https://bolalikha.onrender.com/api/sample/suraksha-plus.pdf) |
+| **Demo Video (V1)** | [Watch on Google Drive](https://drive.google.com/file/d/1o-41gS13lQVoDzbm1zLi0hhsncJzQJ8_/view?usp=sharing) |
+| **GitHub Repository** | [https://github.com/2KRISHNAYADAV/BolaLikha](https://github.com/2KRISHNAYADAV/BolaLikha) |
+| **Render Blueprint Config** | [`render.yaml`](render.yaml) · [`docs/deploy.md`](docs/deploy.md) |
 
 > **Important:** This is an information aid, not legal or financial advice. BolaLikha judges **statements against uploaded documents** — never people — and never calls anyone a fraud. *"Not found in uploaded pages"* is never shown as *"false"*.
 

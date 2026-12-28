@@ -1,5 +1,7 @@
 # Deploying BolaLikha (Single Docker Container)
 
+**Live Production Deployment:** [https://bolalikha.onrender.com](https://bolalikha.onrender.com) &nbsp;·&nbsp; **Health:** [`/api/health`](https://bolalikha.onrender.com/api/health) &nbsp;·&nbsp; **API Docs:** [`/docs`](https://bolalikha.onrender.com/docs) &nbsp;·&nbsp; **Blueprint:** [`render.yaml`](../render.yaml) (auto-deploys on every push to `main`).
+
 BolaLikha runs as **one container**: Node builds `frontend/dist`, and FastAPI (`python:3.12-slim`) serves both `/api/*` and the static React app on `$PORT` (default `8000`).
 
 > **Security:** Never bake `.env` or `SARVAM_API_KEY` into the Docker image. Always pass `SARVAM_API_KEY` as a runtime environment variable or platform secret.

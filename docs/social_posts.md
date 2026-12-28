@@ -13,6 +13,7 @@ I built **BolaLikha** ("said vs written") for the **#SarvamYearEndHackathon** wi
 - Numbers & negations checked in plain Python before trusting any verdict
 
 *Information aid, not legal or financial advice.*
+Live: https://bolalikha.onrender.com
 Repo: https://github.com/2KRISHNAYADAV/BolaLikha
 
 ---
@@ -28,6 +29,7 @@ One app, **6 live Sarvam AI APIs**, **22 scheduled Indian languages + English (2
 - **Sarvam Translate** (`sarvam-translate:v1`, one-tap translation of verified English policy quotes & free-look letters across all 23 languages)
 
 Built **BolaLikha** for **#SarvamYearEndHackathon** with **@SarvamForDevs**.
+Live: https://bolalikha.onrender.com
 Repo: https://github.com/2KRISHNAYADAV/BolaLikha
 
 ---
@@ -44,6 +46,7 @@ Measured live on 40 synthetic claim-passage pairs (draft labels pending review):
 - Prism alone: **80.0%** accuracy (`80.0%` contradicted precision)
 - Full BolaLikha (Prism + Python + safety gates): **87.5%** accuracy (`84.6%` contradicted precision, **0** Written↔Contradicted swaps)
 
+Live: https://bolalikha.onrender.com
 Repo: https://github.com/2KRISHNAYADAV/BolaLikha
 
 ---
@@ -56,4 +59,5 @@ Building **BolaLikha** for **#SarvamYearEndHackathon** with **@SarvamForDevs** t
 
 Plus, for life/health insurance, buyers get a **30-day free-look deadline** and editable draft cancellation letter — no fraud accusations, no auto-filing, human always in control.
 
+Live: https://bolalikha.onrender.com
 Repo: https://github.com/2KRISHNAYADAV/BolaLikha
