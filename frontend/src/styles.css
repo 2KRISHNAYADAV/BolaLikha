@@ -4621,6 +4621,103 @@ body {
   }
 }
 
+/* ==========================================================================
+   Final Fit Polish: Zero-Scroll Desktop Tabs & Fluid All-Width Scaling
+   ========================================================================== */
+@media (min-width: 1040px) and (max-width: 1279px) {
+  .hero-stage {
+    grid-template-columns: 168px minmax(0, 1fr) 168px;
+    gap: 14px;
+  }
+  .mascot-stage {
+    width: 158px;
+    height: 148px;
+  }
+  .mascot-halo {
+    width: 134px;
+    height: 134px;
+  }
+  .mascot-ring {
+    width: 128px;
+    height: 128px;
+  }
+  .mascot-img {
+    width: 136px;
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 4.6vw, 3.6rem);
+  }
+}
+
+@media (min-width: 1040px) {
+  .landing-tabbed .hero-aura.hero-tab-home {
+    padding: 18px 20px 28px;
+  }
+  .landing-tabbed .hero-tab-home .hero-inner {
+    gap: 12px;
+  }
+  .landing-tabbed .hero-tab-home .hero-title {
+    line-height: 1.04;
+  }
+  .landing-tabbed .hero-tab-home .hero-sub {
+    font-size: 1.04rem;
+    line-height: 1.5;
+  }
+  .landing-tabbed .hero-tab-home .engine-strip {
+    margin-top: 22px;
+    padding: 13px 18px 11px;
+  }
+  .landing-tabbed .hero-tab-home .engine-strip-label {
+    margin-bottom: 6px;
+  }
+  .landing-tabbed .hero-tab-home .engine-item {
+    padding: 6px 6px;
+  }
+  .landing-tabbed .hero-wave-bottom .silk-wave-svg {
+    height: 46px;
+  }
+  .landing-tab-section {
+    padding: 18px 20px 14px;
+  }
+  .landing-tab-section .video-stage {
+    min-height: 236px;
+    padding: 22px 20px;
+  }
+  .landing-tab-section .video-caption-bar {
+    padding: 12px 22px 4px;
+  }
+  .landing-tab-section .video-timeline {
+    padding: 6px 22px 14px;
+  }
+  .landing-tabbed .landing-footer {
+    padding: 6px 16px 10px;
+  }
+}
+
+@media (max-width: 780px) {
+  .landing-nav-wrap .brand-home-btn,
+  .nav-launch-btn {
+    flex-shrink: 0;
+  }
+  .mobile-tab-bar {
+    width: fit-content;
+    max-width: 100%;
+    margin: 8px auto 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-tabbed .hero-wave-bottom .silk-wave-svg {
+    height: 36px;
+  }
+  .landing-tabbed .hero-tab-home {
+    padding: 16px 12px 42px;
+  }
+  .landing-tab-section {
+    padding: 14px 12px 16px;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;
