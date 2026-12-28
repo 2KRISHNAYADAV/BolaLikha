@@ -9,7 +9,7 @@
 ## Timing & Shot List
 
 ### `[0:00 – 0:12]` Hook & Landing Page
-- **Show:** Landing page (`http://localhost:8000`).
+- **Show:** Live app (`https://bolalikha.onrender.com`).
 - **Say:** *"Agents sell insurance and loans in Hindi or Tamil by making verbal promises — 'guaranteed 12% return, withdraw anytime with zero charge.' Buyers find out it isn't true only after the 30-day window closes. This is **BolaLikha**: they said it — is it written?"*
 - **Action:** Click **Start Checking Now →**.
 

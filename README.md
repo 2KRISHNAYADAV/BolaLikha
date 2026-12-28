@@ -2,6 +2,8 @@
 
 **They said it. Is it written?**
 
+**Live App:** [https://bolalikha.onrender.com](https://bolalikha.onrender.com) &nbsp;·&nbsp; **Health Check:** [`/api/health`](https://bolalikha.onrender.com/api/health) &nbsp;·&nbsp; **Repo:** [2KRISHNAYADAV/BolaLikha](https://github.com/2KRISHNAYADAV/BolaLikha)
+
 Built in India with **Sarvam AI** for the **Sarvam AI Year-End Hackathon 2026** (track: *Save More Money*).
 
 > **Important:** This is an information aid, not legal or financial advice. BolaLikha judges **statements against uploaded documents** — never people — and never calls anyone a fraud. *"Not found in uploaded pages"* is never shown as *"false"*.
@@ -285,11 +287,11 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
 - **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **6th live Sarvam API — Sarvam Translate (`sarvam-translate:v1`)** in the Evidence Drawer & Free-Look Letter (with **`🔊 Listen`** voice playback in native supported languages), **1-click fictional *Suraksha Plus* demo** (Step 2 sample claims + Step 3 PDF endpoint copied into Docker), **soft PDF line-wrap joining & word-safe quote trim** in [`evidence.py`](backend/app/core/evidence.py), **frosted-glass UI overhaul** across landing + floating nav + zero-scroll drag-and-drop **Step 2 Audio Studio** & **Step 3 Document Upload**, **real 89-page health policy screenshots** in `docs/screenshots/`, **`render.yaml` Render Blueprint** (1-click auto-deploy on `main`), **`All 23 Languages` default 3D map tab + legend pill**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), landing-page fact-check audit, **`Cache-Control: no-store` HTML header fix**, ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
-### Remaining Plan (Phase 6 — Launch & Submit, Dec 28–29)
+### Remaining Plan (Phase 6 — Final Polish & Submit, Dec 28–29)
+- **Done:** Deployed live Docker container via Render Blueprint (`render.yaml`) at **[https://bolalikha.onrender.com](https://bolalikha.onrender.com)** (verified `/api/health`, `suraksha-plus.pdf`, and `bolalikha-mascot.gif` live; auto-deploys on every `git push` to `main`).
 - Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.
-- Add updated screenshots for the frosted-glass **Landing Page**, **Step 2 Audio Studio**, **Step 3 Document Upload**, and **Free-Look Letter** if desired.
-- Rotate API key, finish deploying the Render Blueprint (`render.yaml` / `docs/deploy.md`) for a live public URL, record final 90s demo video.
-- Publish final social posts (`docs/social_posts.md`), refresh Sarvam feedback (`docs/sarvam_feedback.md`), and submit before night of **29 Dec 2026**.
+- Record final 90s demo video on the live URL (`docs/demo_script_90s.md`).
+- Push 1 final **Dec 29** commit for the 5/5 daily streak and submit before night of **29 Dec 2026**.
 
 ---
 
@@ -308,7 +310,7 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - Full UI form/button text is translated in Hindi & English; the other 21 scheduled Indian languages currently localize taglines, seller questions, and speech routing (9 of those also have native Bulbul TTS voices and localized verdict labels, while 12 use honest Hindi audio fallback).
 - Uploaded documents are capped at 150 pages / 50 MB per file; scanned photos with heavy glare or skew reduce OCR accuracy.
 - Batch mode (`>30s`) is live-verified on a 668 KB synthetic Hinglish MP3 (auto-fallback works seamlessly); real noisy two-speaker phone calls should still be validated further.
-- `docker build` has not yet been executed locally because Docker is not installed on the development machine.
+- Live production Docker image runs on Render Free Tier (`https://bolalikha.onrender.com`), which sleeps after ~15 minutes idle (~30–60s cold start) and uses ephemeral storage (sessions reset on redeploy).
 - Local SQLite storage is single-node (suitable for demo/MVP; not yet multi-instance).
 
 ---
