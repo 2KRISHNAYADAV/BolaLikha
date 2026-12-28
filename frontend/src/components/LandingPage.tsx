@@ -142,36 +142,61 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
       {/* Clean Editorial Hero */}
       <section className="hero-aura">
-        <div className="hero-inner">
-          <div className="eyebrow-pill glass-pill">Insurance · Loans · Fixed Deposits</div>
+        <div className="hero-stage">
+          {/* Animated 16-Frame Mascot beside Hero Headline */}
+          <button
+            type="button"
+            className="hero-mascot-btn"
+            onClick={() => scrollToId("how-it-works")}
+            aria-label="Jump to walkthrough preview"
+          >
+            <div className="mascot-stage">
+              <span className="mascot-halo" aria-hidden="true" />
+              <span className="mascot-ring mascot-ring-1" aria-hidden="true" />
+              <span className="mascot-ring mascot-ring-2" aria-hidden="true" />
+              <span className="mascot-bob">
+                <img
+                  src="/bolalikha-mascot.gif"
+                  alt="BolaLikha animated buddy"
+                  className="mascot-img"
+                  draggable={false}
+                />
+              </span>
+              <span className="mascot-shadow" aria-hidden="true" />
+            </div>
+          </button>
 
-          <h1 className="hero-title">
-            They said it.
-            <br />
-            <em>Is it written?</em>
-          </h1>
+          <div className="hero-inner">
+            <div className="eyebrow-pill glass-pill">Insurance · Loans · Fixed Deposits</div>
 
-          <p className="hero-sub">
-            Upload a voice recording and the policy PDF. Check every promised return, lock-in,
-            and charge against the exact page in 23 languages before the 30-day window closes.
-          </p>
+            <h1 className="hero-title">
+              They said it.
+              <br />
+              <em>Is it written?</em>
+            </h1>
 
-          <div className="hero-ctas">
-            <button type="button" className="pill-dark pill-lg" onClick={onLaunch}>
-              Check a document
-            </button>
-            <button
-              type="button"
-              className="pill-light pill-lg glass-pill"
-              onClick={() => scrollToId("how-it-works")}
-            >
-              See how it works
-            </button>
+            <p className="hero-sub">
+              Upload a voice recording and the policy PDF. Check every promised return, lock-in,
+              and charge against the exact page in 23 languages before the 30-day window closes.
+            </p>
+
+            <div className="hero-ctas">
+              <button type="button" className="pill-dark pill-lg" onClick={onLaunch}>
+                Check a document
+              </button>
+              <button
+                type="button"
+                className="pill-light pill-lg glass-pill"
+                onClick={() => scrollToId("how-it-works")}
+              >
+                See how it works
+              </button>
+            </div>
+
+            <p className="hero-meta">
+              No sign-up · Includes a fictional 4-page sample · Files deleted on reset
+            </p>
           </div>
-
-          <p className="hero-meta">
-            No sign-up · Includes a fictional 4-page sample · Files deleted on reset
-          </p>
         </div>
 
         {/* Frosted Glass 6-Engine Strip */}
@@ -187,27 +212,6 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Playful Walking Buddy Track along the bottom wave */}
-        <div className="mascot-track" aria-label="Animated BolaLikha buddy walking along the page">
-          <button
-            type="button"
-            className="mascot-walker"
-            onClick={() => scrollToId("how-it-works")}
-            aria-label="Jump to walkthrough preview"
-          >
-            <span className="mascot-bubble glass-pill">Check the fine print</span>
-            <span className="mascot-bob">
-              <img
-                src="/bolalikha-mascot.png"
-                alt=""
-                className="mascot-img"
-                draggable={false}
-              />
-            </span>
-            <span className="mascot-shadow" aria-hidden="true" />
-          </button>
         </div>
 
         <SilkWave className="hero-wave-bottom" />
