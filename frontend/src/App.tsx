@@ -16,6 +16,7 @@ import {
 import AudioTimeline from "./components/AudioTimeline";
 import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
+import ShareFamilyButton from "./components/ShareFamilyButton";
 import IndiaLanguageMap3D from "./components/IndiaLanguageMap3D";
 import LandingPage from "./components/LandingPage";
 import LiveSoundWave from "./components/LiveSoundWave";
@@ -1167,6 +1168,8 @@ export default function App() {
                 <FreeLookPanel sessionId={sessionId} hi={hi} lang={lang} />
               </div>
             )}
+
+            <ShareFamilyButton report={report} lang={lang} />
 
             <div className="report-action-row">
               <button

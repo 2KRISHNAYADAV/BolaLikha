@@ -2165,6 +2165,52 @@ select {
   padding: 0 4px;
 }
 
+/* ---------- Feature 2: 1-Tap Family / WhatsApp Summary ---------- */
+.share-family-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-family-panel {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-family-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+  color: #0f172a;
+}
+
+.share-wa-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #166534;
+  background: #e7f6ec;
+  border-color: #86d3a3;
+}
+
+.share-wa-link:hover {
+  background: #d5f0de;
+}
+
 .sum-chip {
   padding: 5px 12px;
   border-radius: 999px;
