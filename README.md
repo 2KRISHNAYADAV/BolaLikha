@@ -290,8 +290,7 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - [`sample_data/eval_pairs_40.json`](sample_data/eval_pairs_40.json) — 40 labelled claim-passage pairs (draft labels pending review).
 - Standalone scripts: `backend/scripts/try_saaras.py`, `backend/scripts/try_doc_ai.py`, `backend/scripts/eval_40.py`, `backend/scripts/generate_suraksha_pdf.py`.
 
----
-
+<!-- 
 ## Project Progress & Plan to Submission (Dec 29, 2026)
 
 ### Completed (Phases 0–5)
@@ -308,7 +307,7 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - Record final 90s demo video on the live URL (`docs/demo_script_90s.md`).
 - Push 1 final **Dec 29** commit for the 5/5 daily streak and submit before night of **29 Dec 2026**.
 
----
+ -->
 
 ## Hackathon Deliverables
 
