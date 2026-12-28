@@ -4401,6 +4401,204 @@ body {
   }
 }
 
+/* ---------- Tabbed Zero-Scroll Landing Page Navigation ---------- */
+.landing-tabbed {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-tab-home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.landing-nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.nav-tab-btn {
+  min-height: 34px;
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nav-tab-btn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.nav-tab-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
+}
+
+.nav-launch-btn {
+  min-height: 38px;
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.mobile-tab-bar {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .landing-nav-tabs {
+    display: none;
+  }
+  .mobile-tab-bar {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    max-width: 100%;
+    margin: 8px auto 0;
+    padding: 4px;
+    border-radius: 999px;
+    justify-content: flex-start;
+  }
+  .mobile-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-tab-bar .nav-tab-btn {
+    flex: 1 0 auto;
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+  }
+}
+
+.landing-view-enter {
+  animation: viewFadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes viewFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.landing-tab-section {
+  width: 100%;
+  padding: 28px 20px 22px;
+}
+
+.compact-head {
+  margin-bottom: 18px;
+}
+
+.compact-head h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+  margin-bottom: 6px;
+}
+
+.compact-head p {
+  font-size: 0.96rem;
+}
+
+.tab-next-bar {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compact-flow-grid .flow-card {
+  padding: 15px 16px;
+  gap: 5px;
+}
+
+.compact-flow-grid .flow-card p {
+  font-size: 0.86rem;
+  line-height: 1.44;
+}
+
+.compact-principles {
+  margin-top: 14px;
+}
+
+.compact-principles .feature-card {
+  padding: 15px 16px;
+  gap: 4px;
+}
+
+.compact-principles .feature-card p {
+  font-size: 0.86rem;
+  line-height: 1.44;
+}
+
+.sub-head-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 22px 2px 10px;
+}
+
+.sub-head-inline h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+.sub-head-inline .section-kicker {
+  margin: 0;
+}
+
+.landing-tabbed .landing-footer {
+  margin-top: auto;
+  padding: 8px 16px 14px;
+}
+
+.landing-tabbed .landing-footer-inner {
+  padding: 10px 18px;
+  font-size: 0.84rem;
+}
+
+.landing-tabbed .landing-footer-inner p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .landing-tab-section {
+    padding: 18px 12px 16px;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;
