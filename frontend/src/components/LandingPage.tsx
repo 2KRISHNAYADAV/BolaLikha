@@ -28,41 +28,93 @@ const SARVAM_ENGINES = [
 const FLOW_STEPS = [
   {
     num: "01",
-    tag: "23 languages",
-    title: "Pick your language",
-    detail: "Tap your state on the India map across 22 scheduled Indian languages and English (11 with native voice).",
+    tag: "23 langs",
+    title: "Pick language",
+    detail: "Tap your state — 11 with native voice.",
+    icon: "globe",
   },
   {
     num: "02",
     tag: "Saaras v4",
-    title: "Add what was said",
-    detail: "Record in the browser, upload a WhatsApp voice note, or type from memory. Audio over 30s switches to batch mode automatically.",
+    title: "Add the pitch",
+    detail: "Record, upload audio, or type memory.",
+    icon: "mic",
   },
   {
     num: "03",
-    tag: "Document AI",
-    title: "Upload the document",
-    detail: "Add a policy PDF or clear page photos (up to 150 pages, 50 MB each). Tables and page numbers stay intact.",
+    tag: "Doc AI",
+    title: "Add the paper",
+    detail: "PDF or photos, up to 150 pages.",
+    icon: "doc",
   },
   {
     num: "04",
     tag: "Review",
-    title: "Check the extracted list",
-    detail: "Read every promise pulled from the audio. Fix wording, delete noise, or add a line you remember before checking.",
+    title: "Confirm claims",
+    detail: "Edit, delete, or add any promise.",
+    icon: "check",
   },
   {
     num: "05",
     tag: "Python + Prism",
-    title: "Compare against the paper",
-    detail: "Python checks rupees, lakhs, years, percentages, and negations alongside Prism. If they disagree, the result stays Unclear.",
+    title: "Check the facts",
+    detail: "Numbers & wording checked together.",
+    icon: "code",
   },
   {
     num: "06",
-    tag: "Evidence",
-    title: "Hear proof and act",
-    detail: "Open any claim to play the exact clip, read the verified page line, translate it, hear questions aloud, or draft a 30-day letter.",
+    tag: "Proof",
+    title: "Hear proof & act",
+    detail: "Clip, page quote, translate, letter.",
+    icon: "play",
   },
 ];
+
+function StepIcon({ name }: { name: string }) {
+  switch (name) {
+    case "globe":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      );
+    case "mic":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "doc":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M14 2v5h5M8 13h8M8 17h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 11l3 3 8-8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "code":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M10 8.5l6 3.5-6 3.5v-7Z" fill="currentColor" />
+        </svg>
+      );
+  }
+}
 
 const BUILDER_LINKS = [
   { label: "LinkedIn", href: "https://linkedin.com/in/krishna203ker" },
@@ -281,21 +333,29 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         )}
 
         {activeTab === "steps" && (
-          <section key="tab-steps" className="landing-section landing-tab-section landing-view-enter">
-            <div className="section-head compact-head">
-              <span className="section-kicker">Six steps</span>
-              <h2>From conversation to proof</h2>
-              <p>
-                Built so older buyers and families can double-check terms without decoding dense
-                English fine print alone.
-              </p>
+          <section key="tab-steps" className="landing-section landing-tab-section steps-tab-fit landing-view-enter">
+            <div className="section-head compact-head steps-head">
+              <span className="section-kicker">How it works</span>
+              <h2>Six quick steps to proof</h2>
+              <p>Simple enough for anyone — no legal English required.</p>
             </div>
 
-            <div className="flow-grid compact-flow-grid">
-              {FLOW_STEPS.map((s) => (
-                <article key={s.num} className="flow-card glass-surface">
-                  <div className="flow-card-head">
-                    <span className="flow-num">{s.num}</span>
+            <div className="steps-rail-wrap" aria-hidden="true">
+              <div className="steps-rail-pulse" />
+            </div>
+
+            <div className="steps-visual-grid">
+              {FLOW_STEPS.map((s, idx) => (
+                <article
+                  key={s.num}
+                  className="step-tile glass-surface"
+                  style={{ animationDelay: `${idx * 65}ms` }}
+                >
+                  <div className="step-tile-top">
+                    <span className={`step-icon-orb orb-c-${idx + 1}`}>
+                      <StepIcon name={s.icon} />
+                    </span>
+                    <span className="step-tile-num">{s.num}</span>
                     <span className="flow-tag">{s.tag}</span>
                   </div>
                   <h3>{s.title}</h3>
@@ -304,19 +364,30 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               ))}
             </div>
 
-            <div className="feature-grid compact-principles">
-              <article className="feature-card glass-surface">
-                <h3>Four plain verdicts</h3>
-                <p><strong>Written</strong>, <strong>Paper says otherwise</strong>, <strong>Not found</strong>, or <strong>Unclear</strong>. Missing never means false.</p>
-              </article>
-              <article className="feature-card glass-surface">
-                <h3>Numbers checked in Python</h3>
-                <p>Normalizes lakhs, crores, years, Devanagari units, and negations. Disagreements stay <strong>Unclear</strong>.</p>
-              </article>
-              <article className="feature-card glass-surface">
-                <h3>Private by default</h3>
-                <p>IDs, PAN, emails, and phones masked in extracted text. Uploads wiped when you reset.</p>
-              </article>
+            <div className="trust-strip-glass glass-surface">
+              <div className="trust-item">
+                <strong>4 clear verdicts</strong>
+                <span>Written · Otherwise · Not found · Unclear</span>
+              </div>
+              <div className="trust-sep" aria-hidden="true" />
+              <div className="trust-item">
+                <strong>Python checks math</strong>
+                <span>Conflicts always stay Unclear</span>
+              </div>
+              <div className="trust-sep" aria-hidden="true" />
+              <div className="trust-item">
+                <strong>Private by default</strong>
+                <span>IDs masked · files deleted on reset</span>
+              </div>
+            </div>
+
+            <div className="tab-next-bar">
+              <button type="button" className="pill-light glass-pill btn-compact" onClick={() => openTab("results")}>
+                See measured results →
+              </button>
+              <button type="button" className="pill-dark btn-compact" onClick={onLaunch}>
+                Check a document
+              </button>
             </div>
           </section>
         )}

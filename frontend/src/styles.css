@@ -5126,6 +5126,208 @@ body {
   }
 }
 
+/* ==========================================================================
+   Visual Animated Steps Tab — Scannable 6-Step Journey + Trust Strip
+   ========================================================================== */
+.steps-tab-fit {
+  max-width: 980px;
+  padding: 14px 20px 10px;
+}
+
+.steps-head {
+  margin-bottom: 12px !important;
+}
+
+.steps-head h2 {
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem) !important;
+  margin-bottom: 3px !important;
+}
+
+.steps-head p {
+  font-size: 0.92rem !important;
+}
+
+.steps-rail-wrap {
+  position: relative;
+  height: 3px;
+  width: 72%;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+}
+
+.steps-rail-pulse {
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fb923c, #2563eb, #10b981, transparent);
+  animation: railGlide 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes railGlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+.steps-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .steps-visual-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .steps-visual-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .steps-rail-wrap {
+    width: 92%;
+  }
+}
+
+.step-tile {
+  padding: 16px 17px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: stepTileRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.step-tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 20px 42px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+@keyframes stepTileRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.step-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-icon-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  transition: transform 0.22s ease;
+}
+
+.step-tile:hover .step-icon-orb {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.orb-c-1 { background: linear-gradient(135deg, #fff1e6, #fed7aa); color: #c2410c; }
+.orb-c-2 { background: linear-gradient(135deg, #eff6ff, #bfdbfe); color: #1d4ed8; }
+.orb-c-3 { background: linear-gradient(135deg, #f3e8ff, #ddd6fe); color: #6d28d9; }
+.orb-c-4 { background: linear-gradient(135deg, #ecfdf5, #bbf7d0); color: #15803d; }
+.orb-c-5 { background: linear-gradient(135deg, #eef2ff, #c7d2fe); color: #3730a3; }
+.orb-c-6 { background: linear-gradient(135deg, #fff1f2, #fecdd3); color: #be123c; }
+
+.step-tile-num {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.step-tile-top .flow-tag {
+  margin-left: auto;
+}
+
+.step-tile h3 {
+  margin: 2px 0 0;
+  font-size: 1.04rem;
+  color: #0f172a;
+}
+
+.step-tile p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.trust-strip-glass {
+  margin-top: 12px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.trust-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+
+.trust-item strong {
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
+.trust-item span {
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+.trust-sep {
+  width: 1px;
+  height: 28px;
+  background: rgba(148, 163, 184, 0.32);
+}
+
+@media (max-width: 720px) {
+  .trust-sep {
+    display: none;
+  }
+  .trust-strip-glass {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps-rail-pulse,
+  .step-tile {
+    animation: none !important;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;
