@@ -6,7 +6,7 @@ interface SilkWaveProps {
 
 /**
  * Multi-layer gently drifting pastel silk wave divider
- * (low-intensity orange, Google blue, and mint green blending into white).
+ * (low-intensity saffron, blue, and mint green blending seamlessly into glass).
  */
 export default function SilkWave({ flip = false, compact = false, className = "" }: SilkWaveProps) {
   return (
@@ -32,11 +32,11 @@ export default function SilkWave({ flip = false, compact = false, className = ""
         <path
           className="silk-path silk-p3"
           d="M0,76 C240,118 520,26 840,78 C1100,120 1280,36 1440,72 L1440,120 L0,120 Z"
-          fill="rgba(52, 168, 83, 0.12)"
+          fill="rgba(52, 168, 83, 0.11)"
         />
         <path
           d="M0,92 C320,64 640,118 960,86 C1180,64 1340,96 1440,88 L1440,120 L0,120 Z"
-          fill="#ffffff"
+          fill="rgba(255, 255, 255, 0.18)"
         />
       </svg>
     </div>

@@ -205,22 +205,25 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 </div>
               </button>
 
-              <div className="hero-inner">
-                <div className="eyebrow-pill glass-pill">Insurance · Loans · Fixed Deposits</div>
+              <div className="hero-inner hero-choreo">
+                <div className="eyebrow-pill glass-pill hero-seq-1">
+                  <span className="eyebrow-dot" aria-hidden="true" />
+                  Insurance · Loans · Fixed Deposits
+                </div>
 
-                <h1 className="hero-title">
+                <h1 className="hero-title hero-seq-2">
                   They said it.
                   <br />
-                  <em>Is it written?</em>
+                  <em className="hero-title-accent">Is it written?</em>
                 </h1>
 
-                <p className="hero-sub">
-                  Upload a voice recording and the policy PDF. Check every promised return, lock-in,
-                  and charge against the exact page in 23 languages before the 30-day window closes.
+                <p className="hero-sub hero-seq-3">
+                  Record the pitch. Upload the policy. See the exact page line and numbers side by
+                  side — before your 30-day window closes.
                 </p>
 
-                <div className="hero-ctas">
-                  <button type="button" className="pill-dark pill-lg" onClick={onLaunch}>
+                <div className="hero-ctas hero-seq-4">
+                  <button type="button" className="pill-dark pill-lg pill-sheen" onClick={onLaunch}>
                     Check a document
                   </button>
                   <button
@@ -232,8 +235,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                   </button>
                 </div>
 
-                <p className="hero-meta">
-                  No sign-up · Includes a fictional 4-page sample · Files deleted on reset
+                <p className="hero-meta hero-seq-5">
+                  No sign-up · 23 languages · Fictional 4-page sample included · Files deleted on reset
                 </p>
               </div>
 

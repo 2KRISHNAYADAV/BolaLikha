@@ -4990,6 +4990,142 @@ body {
   }
 }
 
+/* ==========================================================================
+   Seamless Glass Footer + Refined Hero Typography & Staggered Choreography
+   ========================================================================== */
+.hero-tab-home .hero-wave-bottom {
+  bottom: 0;
+  opacity: 0.72;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  margin-right: 8px;
+  background: linear-gradient(135deg, #fb923c, #2563eb);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+  flex-shrink: 0;
+}
+
+.hero-title-accent {
+  background: linear-gradient(115deg, #1d357e 0%, #2563eb 55%, #0f4c81 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.hero-seq-1,
+.hero-seq-2,
+.hero-seq-3,
+.hero-seq-4,
+.hero-seq-5 {
+  animation: heroRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-seq-1 { animation-delay: 0ms; }
+.hero-seq-2 { animation-delay: 70ms; }
+.hero-seq-3 { animation-delay: 140ms; }
+.hero-seq-4 { animation-delay: 210ms; }
+.hero-seq-5 { animation-delay: 280ms; }
+
+.hero-tab-home .engine-strip {
+  animation: heroRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+.hero-tab-home .hero-mascot-btn {
+  animation: heroRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Soft sweeping light sheen on the primary CTA */
+.pill-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.pill-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: ctaSheen 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaSheen {
+  0%, 72% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Gentle breathing motion on ambient glass orbs */
+.glass-orb {
+  animation: orbFloat 14s ease-in-out infinite alternate;
+}
+
+.orb-sky {
+  animation-delay: -4s;
+  animation-duration: 17s;
+}
+
+.orb-mint {
+  animation-delay: -7s;
+  animation-duration: 15s;
+}
+
+.orb-indigo {
+  animation-delay: -10s;
+  animation-duration: 19s;
+}
+
+@keyframes orbFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(22px, -18px) scale(1.06); }
+}
+
+/* Subtle polish on the 6-engine frosted strip items */
+.landing-page .engine-item {
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.landing-page .engine-item:hover {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-seq-1,
+  .hero-seq-2,
+  .hero-seq-3,
+  .hero-seq-4,
+  .hero-seq-5,
+  .hero-tab-home .engine-strip,
+  .hero-tab-home .hero-mascot-btn,
+  .pill-sheen::after,
+  .glass-orb {
+    animation: none !important;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;
