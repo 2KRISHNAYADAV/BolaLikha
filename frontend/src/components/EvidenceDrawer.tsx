@@ -355,7 +355,50 @@ export default function EvidenceDrawer({
             </section>
           )}
 
-          {/* 4. Transparency: Model Probability + Related Passages */}
+          {/* 4. 3-Step Verification Audit Trail */}
+          <section className="ev-section">
+            <h3>{hi ? "यह निर्णय कैसे बना" : "Why this verdict (audit trail)"}</h3>
+            <div className="audit-strip">
+              <div className="audit-step">
+                <span className="audit-num">1 · {hi ? "मिलान" : "Retrieval"}</span>
+                <strong>
+                  {item.top_passages.length > 0
+                    ? `Page ${item.top_passages[0].page_num} · ${item.top_passages[0].score.toFixed(1)}`
+                    : hi
+                      ? "कोई अंश नहीं"
+                      : "No match"}
+                </strong>
+              </div>
+              <div className="audit-step">
+                <span className="audit-num">2 · {hi ? "पायथन जाँच" : "Python Check"}</span>
+                <strong>
+                  {!item.number_check || item.number_check.status === "not_applicable"
+                    ? hi
+                      ? "संख्या नियम नहीं"
+                      : "No numeric rule"
+                    : item.number_check.status.toUpperCase()}
+                </strong>
+              </div>
+              <div className="audit-step">
+                <span className="audit-num">3 · {hi ? "सत्यापन" : "Safety Gate"}</span>
+                <strong>
+                  {item.evidence?.verified_in_document
+                    ? `${hi ? "सत्यापित" : "Verified"} p.${item.evidence.page_num}${
+                        item.probability !== null ? ` · ${Math.round(item.probability * 100)}%` : ""
+                      }`
+                    : item.verdict === "not_found"
+                      ? hi
+                        ? "नहीं मिला (झूठा नहीं)"
+                        : "Not found (not false)"
+                      : hi
+                        ? "अस्पष्ट रखा गया"
+                        : "Kept Unclear"}
+                </strong>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. Transparency: Model Probability + Related Passages */}
           {item.probability !== null && (
             <p className="meta-small muted">
               {hi ? "मॉडल विश्वास (Sarvam Prism)" : "Model probability (Sarvam Prism)"}:{" "}

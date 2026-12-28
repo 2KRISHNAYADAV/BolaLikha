@@ -2211,6 +2211,42 @@ select {
   background: #d5f0de;
 }
 
+/* ---------- Feature 3: 3-Step Verification Audit Strip ---------- */
+.audit-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .audit-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.audit-step {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.audit-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.audit-step strong {
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+
 .sum-chip {
   padding: 5px 12px;
   border-radius: 999px;
