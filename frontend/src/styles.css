@@ -3894,16 +3894,20 @@ select {
   -webkit-backdrop-filter: blur(14px);
 }
 
-/* ---------- Hero-Left Animated Mascot Showcase (CSS Grid — Zero Overlap Ever) ---------- */
+/* ---------- Hero-Left Animated Mascot Showcase (Far-Left CSS Grid — Zero Overlap Ever) ---------- */
 .hero-stage {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1340px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
   justify-items: center;
   gap: 14px;
+}
+
+.hero-stage-spacer {
+  display: none;
 }
 
 .hero-mascot-btn {
@@ -3922,14 +3926,18 @@ select {
 
 @media (min-width: 1040px) {
   .hero-stage {
-    grid-template-columns: 220px minmax(0, 1fr) 90px;
-    gap: 24px;
+    grid-template-columns: 240px minmax(0, 1fr) 240px;
+    gap: 16px;
     align-items: center;
+  }
+  .hero-stage-spacer {
+    display: block;
   }
   .hero-mascot-btn {
     position: static;
     transform: none;
-    justify-self: center;
+    justify-self: start;
+    margin-left: 8px;
   }
 }
 
@@ -4056,7 +4064,7 @@ body {
     max-width: 1140px;
   }
   .hero-stage {
-    max-width: 1180px;
+    max-width: 1380px;
   }
   .mascot-stage {
     width: 224px;

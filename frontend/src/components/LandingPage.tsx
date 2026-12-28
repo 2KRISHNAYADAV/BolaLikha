@@ -236,6 +236,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                   No sign-up · Includes a fictional 4-page sample · Files deleted on reset
                 </p>
               </div>
+
+              <div className="hero-stage-spacer" aria-hidden="true" />
             </div>
 
             <div className="engine-strip glass-surface">
