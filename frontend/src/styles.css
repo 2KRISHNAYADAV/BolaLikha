@@ -4718,6 +4718,278 @@ body {
   }
 }
 
+/* ==========================================================================
+   Cinema Glass Preview Player — Compact Zero-Scroll Fit & Higher-Level Motion
+   ========================================================================== */
+.preview-tab-fit {
+  max-width: 900px;
+  padding: 12px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preview-head {
+  margin-bottom: 12px !important;
+  max-width: 560px;
+}
+
+.preview-head h2 {
+  font-size: clamp(1.5rem, 2.6vw, 1.98rem) !important;
+  margin-bottom: 3px !important;
+}
+
+.preview-head p {
+  font-size: 0.9rem !important;
+}
+
+.preview-tab-fit .video-shell {
+  width: 100%;
+  max-width: 820px;
+  border-radius: 24px;
+  position: relative;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 255, 0.50) 55%,
+    rgba(255, 255, 255, 0.66) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 26px 64px rgba(15, 23, 42, 0.12),
+    0 4px 14px rgba(37, 99, 235, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.preview-tab-fit .video-topbar {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.video-mini-mascot {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: rgba(239, 246, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+  flex-shrink: 0;
+}
+
+.preview-tab-fit .video-ctrl {
+  min-height: 28px;
+  padding: 3px 12px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(203, 213, 225, 0.75);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.preview-tab-fit .video-ctrl:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.preview-tab-fit .video-stage {
+  min-height: 214px;
+  padding: 18px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(52% 68% at 18% 18%, rgba(253, 186, 116, 0.34), transparent 68%),
+    radial-gradient(58% 72% at 86% 24%, rgba(147, 197, 253, 0.36), transparent 68%),
+    radial-gradient(54% 62% at 54% 96%, rgba(134, 239, 172, 0.28), transparent 68%),
+    rgba(255, 255, 255, 0.22);
+  background-size: 130% 130%;
+  animation: previewAuraDrift 10s ease-in-out infinite alternate;
+}
+
+@keyframes previewAuraDrift {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 60%; }
+}
+
+.preview-tab-fit .video-scene {
+  animation: cinemaSceneIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cinemaSceneIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Frosted glass inner scene cards */
+.preview-tab-fit .scene-transcript,
+.preview-tab-fit .scene-pdf-card,
+.preview-tab-fit .scene-action-card,
+.preview-tab-fit .scene-cmp-box {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.preview-tab-fit .scene-transcript {
+  padding: 15px 18px;
+  border-radius: 18px;
+}
+
+.preview-tab-fit .scene-type-line {
+  font-size: 1rem;
+  margin: 6px 0 8px;
+}
+
+.preview-tab-fit .scene-wave-row span {
+  background: linear-gradient(180deg, #fb923c 0%, #3b82f6 52%, #1d4ed8 100%);
+  border-radius: 999px;
+}
+
+.preview-tab-fit .scene-extracted .scene-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(203, 213, 225, 0.72);
+  animation: chipPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preview-tab-fit .scene-extracted .scene-chip:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.preview-tab-fit .scene-extracted .scene-chip:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+@keyframes chipPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.preview-tab-fit .mini-lang-pill {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.86);
+  transition: transform 0.2s ease;
+}
+
+.preview-tab-fit .scene-pdf-card {
+  padding: 14px 16px;
+}
+
+.preview-tab-fit .scene-scan-beam {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #3b82f6, #fb923c, transparent);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+}
+
+.preview-tab-fit .scene-verdict-pop {
+  animation: verdictSpring 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+@keyframes verdictSpring {
+  0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.preview-tab-fit .video-caption-bar {
+  padding: 10px 18px 4px;
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.preview-tab-fit .video-caption-bar h3 {
+  font-size: 1.04rem;
+  margin: 1px 0 2px;
+}
+
+.preview-tab-fit .video-caption-bar p {
+  font-size: 0.84rem;
+  line-height: 1.38;
+}
+
+.preview-tab-fit .video-timeline {
+  padding: 6px 18px 12px;
+  background: rgba(255, 255, 255, 0.36);
+  gap: 8px;
+}
+
+.preview-tab-fit .vt-item {
+  min-height: 34px;
+  padding: 4px 2px;
+  font-size: 0.74rem;
+  gap: 4px;
+}
+
+.preview-tab-fit .tab-next-bar {
+  margin-top: 12px;
+}
+
+.btn-compact {
+  min-height: 38px;
+  padding: 8px 18px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 640px) {
+  .preview-tab-fit {
+    padding: 10px 10px 14px;
+  }
+  .preview-tab-fit .video-shell {
+    border-radius: 18px;
+  }
+  .preview-tab-fit .video-topbar {
+    padding: 8px 10px;
+  }
+  .preview-tab-fit .video-stage {
+    min-height: 196px;
+    padding: 16px 12px;
+  }
+  .preview-tab-fit .scene-transcript {
+    padding: 12px 12px;
+  }
+  .preview-tab-fit .scene-type-line {
+    font-size: 0.92rem;
+  }
+  .preview-tab-fit .tab-next-bar {
+    width: 100%;
+    flex-direction: column;
+  }
+  .preview-tab-fit .tab-next-bar button {
+    width: 100%;
+  }
+  .video-mini-mascot {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-tab-fit .video-stage,
+  .preview-tab-fit .video-scene,
+  .preview-tab-fit .scene-chip,
+  .preview-tab-fit .scene-verdict-pop {
+    animation: none !important;
+  }
+}
+
 @media print {
   .app-aura-bg {
     background: #ffffff !important;

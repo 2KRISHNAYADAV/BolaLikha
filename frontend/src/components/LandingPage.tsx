@@ -259,21 +259,18 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
         )}
 
         {activeTab === "preview" && (
-          <section key="tab-preview" className="landing-section landing-tab-section landing-view-enter">
-            <div className="section-head compact-head">
+          <section key="tab-preview" className="landing-section landing-tab-section preview-tab-fit landing-view-enter">
+            <div className="section-head compact-head preview-head">
               <span className="section-kicker">Preview</span>
               <h2>How a claim gets checked</h2>
-              <p>
-                A line-by-line record: audio clip timestamps, exact page quotes, Python number
-                checks, and a cancellation deadline.
-              </p>
+              <p>Audio timestamps, page quotes, Python checks, and a deadline.</p>
             </div>
             <HowItWorksPlayer />
             <div className="tab-next-bar">
-              <button type="button" className="pill-light glass-pill" onClick={() => openTab("steps")}>
+              <button type="button" className="pill-light glass-pill btn-compact" onClick={() => openTab("steps")}>
                 See all 6 steps →
               </button>
-              <button type="button" className="pill-dark" onClick={onLaunch}>
+              <button type="button" className="pill-dark btn-compact" onClick={onLaunch}>
                 Check a document
               </button>
             </div>

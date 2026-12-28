@@ -85,6 +85,12 @@ export default function HowItWorksPlayer() {
           <span />
         </div>
         <span className="video-badge">
+          <img
+            src="/bolalikha-mascot.gif"
+            alt=""
+            className="video-mini-mascot"
+            draggable={false}
+          />
           <span className={playing ? "live-dot on" : "live-dot"} aria-hidden="true" />
           Walkthrough · Fictional Suraksha Plus sample
         </span>
