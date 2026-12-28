@@ -54,6 +54,15 @@ const FLOW_STEPS = [
   },
 ];
 
+const BUILDER_LINKS = [
+  { label: "LinkedIn", href: "https://linkedin.com/in/krishna203ker" },
+  { label: "GitHub", href: "https://github.com/2KRISHNAYADAV" },
+  { label: "Portfolio", href: "https://er-krishna-yadav.vercel.app" },
+  { label: "Kaggle", href: "https://www.kaggle.com/krishnayadav456wrsty" },
+  { label: "LeetCode", href: "https://leetcode.com/u/krishnadyvansy58/" },
+  { label: "Email", href: "mailto:darya780945@gmail.com" },
+];
+
 const FUTURE_CONCEPTS = [
   {
     num: "A",
@@ -132,6 +141,9 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             </button>
             <button type="button" className="pill-ghost" onClick={() => scrollToId("results")}>
               Results
+            </button>
+            <button type="button" className="pill-ghost" onClick={() => scrollToId("about")}>
+              About
             </button>
             <button type="button" className="pill-dark" onClick={onLaunch}>
               Open checker
@@ -341,6 +353,117 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               <p>{f.how}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* About Builder & Sarvam AI Hackathon Collaboration */}
+      <section className="landing-section reveal-on-scroll" id="about">
+        <div className="section-head">
+          <span className="section-kicker">About</span>
+          <h2>The builder &amp; the platform</h2>
+          <p>
+            Created as an independent project for the Sarvam AI Year-End Hackathon 2026 under the{" "}
+            <strong>Save More Money</strong> track.
+          </p>
+        </div>
+
+        <div className="about-grid">
+          {/* Builder Card */}
+          <article className="about-card glass-surface">
+            <div className="about-builder-head">
+              <img
+                src="/krishna-yadav.jpg"
+                alt="Krishna Yadav"
+                className="about-avatar"
+              />
+              <div>
+                <span className="about-role-tag">Independent Builder</span>
+                <h3>Krishna Yadav</h3>
+                <p className="about-sub">
+                  Final-year B.Tech CSE · Parul University (2027) · Vadodara &amp; Surat
+                </p>
+              </div>
+            </div>
+
+            <p className="about-bio">
+              I&rsquo;m a Computer Science student who enjoys turning real-world problems into
+              clean, trustworthy software. I built BolaLikha end-to-end so everyday buyers and
+              families can check spoken financial promises against the actual document — in plain
+              language, with verifiable proof.
+            </p>
+
+            <div className="about-highlights">
+              <span>Kaggle Medalist</span>
+              <span>250+ LeetCode</span>
+              <span>Python · FastAPI · React</span>
+            </div>
+
+            <div className="about-links" aria-label="Krishna Yadav links">
+              {BUILDER_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="about-link-pill"
+                  target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </article>
+
+          {/* Sarvam AI Hackathon Partner / Platform Card */}
+          <article className="about-card about-sarvam-card glass-surface">
+            <div className="about-sarvam-head">
+              <img
+                src="/sarvam-logo.png"
+                alt="Sarvam AI"
+                className="about-sarvam-logo"
+              />
+              <span className="about-role-tag about-role-sarvam">Hackathon 2026</span>
+            </div>
+
+            <h3>Built with Sarvam AI</h3>
+            <p className="about-bio">
+              Sarvam AI builds India&rsquo;s full-stack sovereign AI platform — designed from the
+              ground up for Indian languages, natural voice, and practical population-scale tools.
+              For the <strong>Save More Money</strong> track, BolaLikha connects{" "}
+              <strong>6 live Sarvam services</strong> into one honest evidence flow.
+            </p>
+
+            <div className="about-highlights">
+              <span>Saaras v4</span>
+              <span>Document AI</span>
+              <span>Sarvam 105B</span>
+              <span>Sarvam Prism</span>
+              <span>Bulbul TTS</span>
+              <span>Sarvam Translate</span>
+            </div>
+
+            <div className="about-links">
+              <a
+                href="https://www.sarvam.ai"
+                className="about-link-pill about-link-dark"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit Sarvam AI →
+              </a>
+              <a
+                href="https://docs.sarvam.ai"
+                className="about-link-pill"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                API Docs
+              </a>
+            </div>
+
+            <p className="about-disclaimer">
+              Independent hackathon submission — not an official Sarvam AI product or endorsement.
+            </p>
+          </article>
         </div>
       </section>
 

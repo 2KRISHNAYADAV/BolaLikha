@@ -3424,6 +3424,195 @@ select {
   gap: 12px;
 }
 
+/* ---------- About Builder & Sarvam AI Hackathon Cards ---------- */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.about-card {
+  border-radius: 24px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.about-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 22px 48px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.about-sarvam-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(238, 244, 255, 0.56) 100%
+  );
+}
+
+.about-builder-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .about-builder-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .about-card {
+    padding: 20px;
+  }
+}
+
+.about-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  flex-shrink: 0;
+}
+
+.about-role-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 237, 213, 0.9);
+  color: #9a3412;
+  margin-bottom: 4px;
+}
+
+.about-role-sarvam {
+  background: rgba(219, 234, 254, 0.9);
+  color: #1d4ed8;
+  margin-bottom: 0;
+}
+
+.about-card h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+}
+
+.about-sub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.about-sarvam-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+}
+
+.about-sarvam-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+  filter: brightness(0);
+  opacity: 0.92;
+}
+
+.about-bio {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.about-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.about-highlights span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  color: #1e293b;
+}
+
+.about-links {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.about-link-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  color: #0f172a;
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.about-link-pill:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+}
+
+.about-link-dark {
+  background: #171d33;
+  border-color: #171d33;
+  color: #ffffff;
+}
+
+.about-link-dark:hover {
+  background: #0f1326;
+}
+
+.about-disclaimer {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
 .landing-page .landing-footer {
   border-top: none;
   background: transparent;
