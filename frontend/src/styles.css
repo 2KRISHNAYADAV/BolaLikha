@@ -2087,6 +2087,84 @@ select {
   gap: 8px;
 }
 
+/* ---------- Feature 1: Clickable Verdict-Colored Audio Timeline ---------- */
+.timeline-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: #1e293b;
+}
+
+.timeline-rail {
+  position: relative;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.65);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  overflow: hidden;
+}
+
+.timeline-seg {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  min-height: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  border-width: 1.5px;
+  border-style: solid;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.timeline-seg:hover,
+.timeline-seg:focus-visible {
+  transform: scaleY(1.08);
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.timeline-seg-time {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+@media (max-width: 480px) {
+  .timeline-seg-time {
+    display: none;
+  }
+}
+
+.timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #64748b;
+  padding: 0 4px;
+}
+
 .sum-chip {
   padding: 5px 12px;
   border-radius: 999px;

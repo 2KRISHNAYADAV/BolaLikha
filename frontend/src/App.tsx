@@ -13,6 +13,7 @@ import {
   uploadAudio,
   uploadDocument,
 } from "./api/client";
+import AudioTimeline from "./components/AudioTimeline";
 import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
 import IndiaLanguageMap3D from "./components/IndiaLanguageMap3D";
@@ -1023,6 +1024,12 @@ export default function App() {
                 <span className="sum-chip verdict-grey">! {counts.unclear}</span>
               </div>
             )}
+
+            <AudioTimeline
+              verdicts={report.verdicts}
+              lang={lang}
+              onSelect={(v) => setSelectedVerdict(v)}
+            />
 
             <div className="stack">
               {report.verdicts.map((v, idx) => {
