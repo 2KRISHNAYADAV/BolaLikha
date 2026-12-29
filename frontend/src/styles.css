@@ -1382,7 +1382,7 @@ body {
 }
 
 /* Lock Step 1 to exact viewport height on desktop so the FULL India map fits at 100% zoom with ZERO scroll */
-@media (min-width: 860px) {
+@media (min-width: 1024px) {
   .app-viewport-lock {
     height: 100dvh;
     overflow: hidden;
@@ -1447,14 +1447,20 @@ body {
   border-width: 1px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1023px) {
   .topbar-compact {
     flex-wrap: wrap;
+    gap: 10px;
   }
   .progress-inline {
     order: 3;
     width: 100%;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .progress-inline .step-pill {
+    justify-content: center;
+    padding: 5px 6px;
+    min-width: 0;
   }
 }
 
@@ -1776,7 +1782,10 @@ select:focus-visible {
   align-items: stretch;
 }
 
-@media (max-width: 740px) {
+@media (max-width: 780px) {
+  .shell-doc-fit {
+    padding: 12px 14px 18px;
+  }
   .doc-grid {
     grid-template-columns: 1fr;
   }
@@ -2731,9 +2740,83 @@ select {
   align-items: stretch;
 }
 
-@media (max-width: 860px) {
+@media (min-width: 1024px) and (max-width: 1139px) {
   .map3d-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .map-card {
+    flex: 0 0 auto;
+    padding: 14px;
+  }
+  .map3d-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+  .map3d-rail {
+    display: contents;
+  }
+  .map3d-rail-head {
+    order: 1;
+    align-items: center;
+  }
+  .map3d-stage {
+    order: 2;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 12px 12px 16px;
+  }
+  .map3d-stage .map3d-legend {
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 10px;
+    justify-content: center;
+  }
+  .map3d-stage .map3d-plane {
+    width: 100%;
+    height: auto;
+    flex: 0 0 auto;
+  }
+  .map3d-stage .map3d-svg {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    max-height: 510px;
+    aspect-ratio: 700 / 740;
+    margin: 0 auto;
+  }
+  .map3d-stage-wave {
+    height: 58px;
+  }
+  .map3d-preview {
+    order: 3;
+    padding: 12px 14px;
+  }
+  .map3d-subtabs {
+    order: 4;
+  }
+  .map3d-chips {
+    order: 5;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .map3d-chips-scroll {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+  .map3d-credit {
+    order: 6;
+    text-align: center;
   }
 }
 
@@ -2843,6 +2926,8 @@ select {
 }
 
 .map3d-chip {
+  min-width: 0;
+  width: 100%;
   min-height: 36px;
   padding: 5px 10px;
   border-radius: 999px;
@@ -2854,6 +2939,7 @@ select {
   border: 1px solid #e2e8f0;
   font-size: 0.82rem;
   font-weight: 600;
+  overflow: hidden;
   transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -2871,6 +2957,9 @@ select {
 
 .map3d-chip-native {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .map3d-chip-eng {
@@ -2878,6 +2967,8 @@ select {
   font-size: 0.72rem;
   color: #64748b;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .map3d-credit {
@@ -2904,11 +2995,7 @@ select {
   height: 100%;
 }
 
-@media (max-width: 860px) {
-  .map3d-stage {
-    min-height: 400px;
-  }
-}
+/* (stacked tablet & phone map sizing handled above in @media max-width: 1023px) */
 
 .map3d-dots {
   position: absolute;
@@ -4444,10 +4531,53 @@ body {
     flex-direction: column;
     align-items: stretch;
   }
-  .map3d-legend {
-    position: static;
-    margin: 8px 8px 0;
+  .map-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .map3d-title {
+    font-size: 1.28rem;
+  }
+  .map3d-sub {
+    font-size: 0.82rem;
+  }
+  .map3d-stage {
+    padding: 10px 8px 14px;
+    border-radius: 14px;
+  }
+  .map3d-stage .map3d-legend {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    margin: 0 auto 8px;
+  }
+  .map3d-stage .map3d-svg {
+    max-width: 390px;
+    max-height: 420px;
+  }
+  .map3d-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .map3d-chip {
+    padding: 6px 9px;
+    font-size: 0.8rem;
+  }
+  .doc-dropzone {
+    min-height: 162px;
+    padding: 16px 12px;
+  }
+  .dictate-row,
+  .memory-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dictate-row .rec-inline-btn {
+    width: 100%;
     justify-content: center;
+  }
+  .step-pill {
+    justify-content: center;
+    padding: 5px 4px;
   }
   .drawer-sheet {
     max-height: 92dvh;
