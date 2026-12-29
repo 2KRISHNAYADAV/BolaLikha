@@ -20,6 +20,7 @@ from app.models.schemas import (
     ClaimSource,
     ClaimsResponse,
     ClaimsUpdateRequest,
+    DictateResponse,
     LanguageCode,
     LetterRequest,
     LetterResponse,
@@ -34,6 +35,7 @@ from app.models.schemas import (
 )
 from app.sarvam.bulbul import BulbulTTSClient
 from app.sarvam.chat import SarvamChatClient
+from app.sarvam.dictate import SarvamDictateClient
 from app.sarvam.doc_ai import DocumentAIClient
 from app.sarvam.http import SarvamAPIError, SarvamHTTPClient
 from app.sarvam.prism import SarvamPrismClient
@@ -565,6 +567,54 @@ def translate_text(
         source_language_code=resolved_source,
         target_language_code=target,
         model=settings.sarvam_translate_model,
+    )
+
+
+@router.post("/sessions/{session_id}/dictate", response_model=DictateResponse)
+def dictate_memory(
+    session_id: str,
+    file: UploadFile = File(...),
+    settings: Settings = Depends(get_settings),
+    store: SessionStore = Depends(get_store),
+) -> DictateResponse:
+    """Turn a spoken recollection (<=30s) into clean claim text via Sarvam Dictate."""
+    _load_session_or_404(store, session_id)
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported audio format '{ext}'. Use WAV, MP3, M4A, OGG, OPUS, or WebM.",
+        )
+    raw_bytes = file.file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+    if len(raw_bytes) > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Audio file exceeds {settings.max_upload_mb} MB limit.",
+        )
+
+    folder = store.session_upload_dir(session_id)
+    temp_path = folder / _safe_filename(file.filename or "memory.webm", "dictate")
+    temp_path.write_bytes(raw_bytes)
+    try:
+        with _make_sarvam_http(settings) as http:
+            dictate = SarvamDictateClient(http, model=settings.sarvam_dictate_model)
+            result = dictate.dictate(temp_path)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except SarvamAPIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    finally:
+        # Remove short dictation clip right away — only edited text is kept.
+        temp_path.unlink(missing_ok=True)
+
+    return DictateResponse(
+        text=mask_sensitive_text(result["text"]),
+        transcript=mask_sensitive_text(result["transcript"]),
+        language_code=result["language_code"],
+        model=result["model"],
+        corrections=result["corrections"],
     )
 
 

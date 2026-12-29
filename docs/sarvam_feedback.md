@@ -1,6 +1,6 @@
 # Sarvam AI Product Feedback (BolaLikha — Year-End Hackathon 2026)
 
-*Ready to paste into the hackathon product feedback form (10 leaderboard points). Every item below was encountered live while building BolaLikha across all 6 APIs.*
+*Ready to paste into the hackathon product feedback form (10 leaderboard points). Every item below was encountered live while building BolaLikha across all 7 APIs.*
 
 ---
 
@@ -10,6 +10,7 @@
 3. **Document AI (`POST /doc-ai/v1/job/parse`):** Clean reading order and accurate HTML `<table>` extraction on our 4-page multi-table policy PDF.
 4. **Bulbul TTS:** Reliable voice synthesis across **all 11 voice-enabled languages** (`hi`, `en`, `ta`, `te`, `kn`, `ml`, `bn`, `od`, `mr`, `gu`, `pa`) on the first run.
 5. **Sarvam Translate (`POST /translate`, `sarvam-translate:v1`):** Fast, clean formal translations across Hindi (`hi-IN`), Tamil (`ta-IN`), and Assamese (`as-IN`) with `numerals_format="international"` preserving `10%` and `12%` cleanly for financial quotes.
+6. **Sarvam Dictate (`POST /v2/dictate`, `dictate-v1`):** Removed filler `"Um,"`, normalized `"12 percent" → "12%"`, and accurately applied custom phonetic vocabulary (`सुरक्षा प्लस → Suraksha Plus`, `लॉक-इन → lock-in`), returning explicit `corrections[]`.
 
 ## Specific Issues / Docs Suggestions Found
 1. **Document AI endpoint naming & JSON key consistency:**
@@ -20,6 +21,8 @@
    - Sync `/speech-to-text` supports `timestamp_granularity="word"` cleanly (returned 31 word timestamps on our sample). Batch `/speech-to-text/job/v1` with `with_timestamps=True` returned coarse chunks (2 entries) on a 668 KB MP3. Clear docs on exact `timestamp_granularity="word"` support in Batch JSON `job_parameters` would help long-call audio apps align individual sentences accurately.
 4. **Bulbul v4-flash regional voice coverage:**
    - `bulbul:v4-flash` gives great Hindi personas (`simran_hi_conversation`), but Malayalam (`ml-IN`) and Odia (`od-IN`) required falling back to `bulbul:v3`. Adding a clear model×language compatibility matrix table on the TTS Voices page (plus listing recommended default speakers per language) would make pan-India apps effortless.
+5. **Dictate API `model` & `vocabulary` schema mismatch:**
+   - Docs snippets show `model=dictate` and string arrays (`["term"]`), whereas live `POST /v2/dictate` rejects both with HTTP `400`, requiring `model="dictate-v1"` (or dated snapshots) and `vocabulary` as JSON objects (`[{"word": "term"}]`). Aligning the Quickstart cURL example with the live schema saves immediate trial-and-error.
 
 ## Overall Experience
-Building with all 6 Sarvam APIs in one cohesive Indian-language app felt cohesive, fast, and genuinely built for real India (especially code-mixed speech, regional voices, and 23-language translation).
+Building with all 7 Sarvam APIs in one cohesive Indian-language app felt cohesive, fast, and genuinely built for real India (especially code-mixed speech, domain-specific dictation, regional voices, and 23-language translation).

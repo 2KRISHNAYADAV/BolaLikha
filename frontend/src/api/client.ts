@@ -131,6 +131,20 @@ export interface TranslateResponse {
   model: string;
 }
 
+export interface DictateCorrection {
+  heard: string;
+  wrote: string;
+  source: string;
+}
+
+export interface DictateResponse {
+  text: string;
+  transcript: string;
+  language_code: string;
+  model: string;
+  corrections: DictateCorrection[];
+}
+
 export interface LetterRequest {
   policy_type: "life" | "health";
   document_received_date: string;
@@ -275,6 +289,20 @@ export async function draftLetter(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+  });
+  if (!resp.ok) throw new Error(await parseError(resp));
+  return resp.json();
+}
+
+export async function dictateMemoryAudio(
+  sessionId: string,
+  file: File
+): Promise<DictateResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const resp = await fetch(`/api/sessions/${sessionId}/dictate`, {
+    method: "POST",
+    body: form,
   });
   if (!resp.ok) throw new Error(await parseError(resp));
   return resp.json();

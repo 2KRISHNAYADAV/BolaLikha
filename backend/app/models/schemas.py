@@ -217,6 +217,24 @@ class TranslateResponse(BaseModel):
     model: str = "sarvam-translate:v1"
 
 
+class DictateCorrection(BaseModel):
+    """One phonetic vocabulary fix returned by Sarvam Dictate."""
+
+    heard: str
+    wrote: str
+    source: str = "vocabulary"
+
+
+class DictateResponse(BaseModel):
+    """Cleaned spoken recollection from POST /api/sessions/{id}/dictate."""
+
+    text: str
+    transcript: str
+    language_code: str
+    model: str
+    corrections: list[DictateCorrection] = Field(default_factory=list)
+
+
 class LetterRequest(BaseModel):
     """Request body for POST /api/sessions/{id}/letter."""
 

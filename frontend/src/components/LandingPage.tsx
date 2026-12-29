@@ -18,6 +18,7 @@ const NAV_TABS: Array<{ id: LandingTab; label: string }> = [
 
 const SARVAM_ENGINES = [
   { name: "Saaras v4", role: "Speech to text" },
+  { name: "Dictate", role: "Memory dictation" },
   { name: "Document AI", role: "PDF & table reading" },
   { name: "Sarvam 105B", role: "Claim extraction" },
   { name: "Sarvam Prism", role: "Verdict scoring" },
@@ -274,7 +275,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
             <div className="engine-strip glass-surface">
               <div className="engine-strip-label">
-                Built with 6 live Sarvam services
+                Built with 7 live Sarvam services
               </div>
               <div className="engine-row">
                 {SARVAM_ENGINES.map((e) => (
@@ -421,7 +422,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               </div>
               <div className="trust-sep" aria-hidden="true" />
               <div className="trust-item">
-                <strong>31 / 31 tests pass</strong>
+                <strong>34 / 34 tests pass</strong>
                 <span>Live APIs verified end-to-end</span>
               </div>
             </div>
@@ -508,11 +509,12 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                   Sarvam AI builds India&rsquo;s full stack sovereign AI platform  designed from
                   the ground up for Indian languages, natural voice, and practical population scale
                   tools. For the <strong>Save More Money</strong> track, BolaLikha connects{" "}
-                  <strong>6 live Sarvam services</strong> into one honest evidence flow.
+                  <strong>7 live Sarvam services</strong> into one honest evidence flow.
                 </p>
 
                 <div className="about-highlights">
                   <span>Saaras v4</span>
+                  <span>Dictate</span>
                   <span>Document AI</span>
                   <span>Sarvam 105B</span>
                   <span>Sarvam Prism</span>
@@ -563,7 +565,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                   <strong>What works today</strong>
                   <span>
                     Checks audio or remembered claims against PDFs/photos (up to 150 pages /
-                    50 MB) using 6 live Sarvam APIs, Python number &amp; quote verification,
+                    50 MB) using 7 live Sarvam APIs, Python number &amp; quote verification,
                     audio timeline, WhatsApp family summary, and a 30-day free-look draft.
                   </span>
                 </div>

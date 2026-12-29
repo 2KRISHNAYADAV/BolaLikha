@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   Claim,
   ClaimType,
+  DictateCorrection,
   LanguageCode,
   ReportResponse,
   VerdictItem,
   createSession,
   deleteSession,
+  dictateMemoryAudio,
   runCheck,
   speakText,
   updateClaims,
@@ -54,6 +56,11 @@ export default function App() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioDragActive, setAudioDragActive] = useState(false);
   const [memoryText, setMemoryText] = useState("");
+  const [dictating, setDictating] = useState(false);
+  const [dictateRecording, setDictateRecording] = useState(false);
+  const [dictateFixes, setDictateFixes] = useState<DictateCorrection[]>([]);
+  const dictateMediaRef = useRef<MediaRecorder | null>(null);
+  const dictateChunksRef = useRef<Blob[]>([]);
   const [useBatch, setUseBatch] = useState(false);
   const [docFiles, setDocFiles] = useState<File[]>([]);
   const [docDragActive, setDocDragActive] = useState(false);
@@ -153,6 +160,50 @@ export default function App() {
         hi
           ? "माइक्रोफ़ोन की अनुमति नहीं मिली। फ़ाइल अपलोड करें।"
           : "Could not access microphone. Upload a file instead."
+      );
+    }
+  }
+
+  async function toggleDictateMemory() {
+    if (!sessionId) return;
+    setError(null);
+    if (dictateRecording && dictateMediaRef.current) {
+      dictateMediaRef.current.stop();
+      setDictateRecording(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      dictateChunksRef.current = [];
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) dictateChunksRef.current.push(ev.data);
+      };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const mime = rec.mimeType || "audio/webm";
+        const ext = mime.includes("mp4") ? ".mp4" : mime.includes("ogg") ? ".ogg" : ".webm";
+        const blob = new Blob(dictateChunksRef.current, { type: mime });
+        const file = new File([blob], `memory_note${ext}`, { type: mime });
+        setDictating(true);
+        try {
+          const res = await dictateMemoryAudio(sessionId, file);
+          setMemoryText((prev) => (prev.trim() ? `${prev.trim()} ${res.text}` : res.text));
+          setDictateFixes(res.corrections);
+        } catch (e) {
+          setError((e as Error).message);
+        } finally {
+          setDictating(false);
+        }
+      };
+      dictateMediaRef.current = rec;
+      rec.start();
+      setDictateRecording(true);
+    } catch {
+      setError(
+        hi
+          ? "माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया नीचे टाइप करें।"
+          : "Could not access microphone. Please type below instead."
       );
     }
   }
@@ -711,11 +762,45 @@ export default function App() {
               </div>
             ) : (
               <div className="memory-panel">
-                <p className="muted doc-sub">
-                  {hi
-                    ? "यह आपकी याददाश्त के रूप में स्पष्ट चिह्नित रहेगा।"
-                    : "Clearly labelled as your recollection in the final report."}
-                </p>
+                <div className="dictate-row">
+                  <p className="muted doc-sub">
+                    {hi
+                      ? "यह आपकी याददाश्त के रूप में स्पष्ट चिह्नित रहेगा।"
+                      : "Clearly labelled as your recollection in the final report."}
+                  </p>
+                  <button
+                    type="button"
+                    className={dictateRecording ? "btn-recording rec-inline-btn" : "rec-inline-btn"}
+                    disabled={dictating || !!loading}
+                    onClick={toggleDictateMemory}
+                  >
+                    {dictateRecording ? (
+                      <span className="rec-live-wrap">
+                        <span className="rec-dot" aria-hidden="true" />
+                        <span>{hi ? "रोकें और साफ़ करें" : "Stop & polish"}</span>
+                      </span>
+                    ) : dictating ? (
+                      <span>{hi ? "साफ़ हो रहा है..." : "Polishing..."}</span>
+                    ) : (
+                      <>
+                        <span className="rec-idle-dot" aria-hidden="true" />
+                        <span>{hi ? "बोलकर लिखें (Dictate)" : "Speak from memory (Dictate)"}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                {dictateFixes.length > 0 && (
+                  <div className="dictate-fixes" aria-label="Dictionary corrections">
+                    <span className="meta-small muted">
+                      {hi ? "Dictate सुधार:" : "Dictate fixes:"}
+                    </span>
+                    {dictateFixes.map((f, i) => (
+                      <span key={i} className="dictate-chip">
+                        {f.heard} → <strong>{f.wrote}</strong>
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <textarea
                   className="memory-editor"
                   rows={5}

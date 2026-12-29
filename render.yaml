@@ -38,6 +38,8 @@ services:
         value: simran_hi_conversation
       - key: SARVAM_TRANSLATE_MODEL
         value: sarvam-translate:v1
+      - key: SARVAM_DICTATE_MODEL
+        value: dictate-v1
       - key: SARVAM_TIMEOUT_SECONDS
         value: "60"
       - key: SARVAM_MAX_RETRIES

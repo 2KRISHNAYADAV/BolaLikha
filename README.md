@@ -3,9 +3,9 @@
 **They said it. Is it written?**
 
 [![Live App](https://img.shields.io/badge/Live_App-bolalikha.onrender.com-16a34a?style=flat-square)](https://bolalikha.onrender.com)
-[![Sarvam APIs](https://img.shields.io/badge/Sarvam_AI-6_Live_APIs-2563eb?style=flat-square)](#how-all-6-sarvam-ai-products-are-used)
+[![Sarvam APIs](https://img.shields.io/badge/Sarvam_AI-7_Live_APIs-2563eb?style=flat-square)](#how-all-7-sarvam-ai-products-are-used)
 [![Languages](https://img.shields.io/badge/Languages-23_(11_Native_Voice)-ea580c?style=flat-square)](#all-22-scheduled-indian-languages--english-23-total)
-[![Tests](https://img.shields.io/badge/pytest-31_Passed-15803d?style=flat-square)](#measured-results-zero-mocks--live-sarvam-prism)
+[![Tests](https://img.shields.io/badge/pytest-34_Passed-15803d?style=flat-square)](#measured-results-zero-mocks--live-sarvam-prism)
 
 Built in India with **Sarvam AI** for the **Sarvam AI Year-End Hackathon 2026** (track: *Save More Money*).
 
@@ -116,17 +116,18 @@ flowchart TD
 
 ---
 
-## How All 6 Sarvam AI Products Are Used
+## How All 7 Sarvam AI Products Are Used
 
-All 6 clients live in separate files under `backend/app/sarvam/` using direct `httpx` with timeouts, exponential backoff on HTTP `429`/transient `5xx`, and clear errors (zero LangChain wrapper overhead).
+All 7 clients live in separate files under `backend/app/sarvam/` using direct `httpx` with timeouts, exponential backoff on HTTP `429`/transient `5xx`, and clear errors (zero LangChain wrapper overhead).
 
 | Sarvam Product | Client File | Endpoint & Model | Role in BolaLikha | Status |
 |---|---|---|---|---|
 | **Saaras STT** | [`saaras.py`](backend/app/sarvam/saaras.py) | `POST /speech-to-text` (`saaras:v4`, `mode="codemix"`, `timestamp_granularity="word"`) + Batch `/speech-to-text/job/v1` | Transcribes Hinglish/regional audio with word timestamps (`words[]`). **Auto-switches to Batch API (`>30s`)** with speaker diarization if sync returns HTTP `400`. | Live-verified (sync + batch) |
+| **Sarvam Dictate** | [`dictate.py`](backend/app/sarvam/dictate.py) | `POST /v2/dictate` (`dictate-v1`, custom `[{"word": ...}]` vocabulary) | Powers **Speak from memory** — cleans fillers/numbers and phonetically corrects terms (`सुरक्षा प्लस → Suraksha Plus`, `लॉक-इन → lock-in`); temp clip deleted right after. | Live-verified |
 | **Document AI** | [`doc_ai.py`](backend/app/sarvam/doc_ai.py) | `POST /doc-ai/v1/job/parse` → poll `/status` → `/results` | Parses PDF/JPG/PNG (up to 150 pages), preserves reading order, layout blocks, HTML tables, and `page_num`. | Live-verified |
 | **Sarvam 105B** | [`chat.py`](backend/app/sarvam/chat.py) | `POST /v2/chat/completions` (`sarvam-105b`, JSON mode) | Extracts structured `Claim` items (with Python timestamp alignment) and writes polite follow-up questions in English + the user's selected Indian language. | Live-verified |
 | **Sarvam Prism** | [`prism.py`](backend/app/sarvam/prism.py) | `POST /v2/systemone` (`sarvam-prism`, `criteria` map, `output_tokens=0`) | Single-pass calibrated verdict (`written`, `contradicted`, `not_found`, `unclear`) + supporting `passage_index` with probabilities. | Live-verified |
-| **Bulbul TTS** | [`bulbul.py`](backend/app/sarvam/bulbul.py) | `POST /text-to-speech` (`bulbul:v4-flash` for Hindi; `bulbul:v3` for the other 10 voice languages) | Reads seller follow-up questions aloud as MP3 audio (falls back to `hi-IN` audio for the 12 STT-only scheduled languages). | Live-verified (11/11 native) |
+| **Bulbul TTS** | [`bulbul.py`](backend/app/sarvam/bulbul.py) | `POST /text-to-speech` (`bulbul:v4-flash` for Hindi; `bulbul:v3` for the other 10 voice languages) | Reads seller follow-up questions & translated quotes aloud as MP3 audio (falls back to `hi-IN` audio for the 12 STT-only scheduled languages). | Live-verified (11/11 native) |
 | **Sarvam Translate** | [`translate.py`](backend/app/sarvam/translate.py) | `POST /translate` (`sarvam-translate:v1`, `numerals_format="international"`) | Translates verified English document quotes & 30-day free-look draft letters into **all 22 scheduled Indian languages + English** (helper only; original verbatim quote stays untouched above it). | Live-verified (`hi`, `ta`, `as`) |
 
 ### Real API Doc Findings (Submitted as Sarvam Feedback)
@@ -201,10 +202,11 @@ unclear        0        0             2          5
 ```
 
 **Zero cross-confusion between `written` and `contradicted`.**  
-*Automated tests:* **`31 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
-*End-to-end live speech & translation tests:*
+*Automated tests:* **`34 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, Sarvam Dictate, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
+*End-to-end live speech, dictation & translation tests:*
 - Sync: Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
 - Batch (`>30s`): Bulbul MP3 (`668,316 bytes`) → Saaras Batch API (`used_batch=True`, `lang=hi-IN`, diarized segments returned cleanly).
+- Dictate (`dictate-v1`): verified live on a 7.0s Hinglish clip — stripped filler `"Um,"`, normalized `"12 percent"` → `"12%"`, and applied vocabulary fixes (`सुरक्षा प्लस → Suraksha Plus`, `लॉक-इन → lock-in`).
 - Translate (`sarvam-translate:v1`, `numerals_format="international"`): verified live on *Suraksha Plus* Page 2 quote across `hi-IN`, `ta-IN`, and `as-IN` (preserving `10%`, `12%` digits cleanly).
 
 ---
@@ -212,7 +214,7 @@ unclear        0        0             2          5
 ## Engineering Decisions & Privacy
 
 - **Why no Vector DB?** Even 89–150 page policy booklets (~250–600 passages) search in milliseconds with plain Python keyword + Hinglish/English financial synonym matching — zero embedding cost, fully inspectable ranking, and accurate on exact numbers (`12%` vs `8%`).
-- **Why no LangChain?** Direct `httpx` keeps all 6 API integrations transparent, made live schema fixes instantaneous, shrinks the Docker image, and keeps retry/429 handling explicit.
+- **Why no LangChain?** Direct `httpx` keeps all 7 API integrations transparent, made live schema fixes instantaneous, shrinks the Docker image, and keeps retry/429 handling explicit.
 - **Why no live call interception, product recommendations, or auto-complaint filing?** Consent/legal boundaries, neutrality (never regulated financial advice), and human-in-the-loop safety (`87.5%` is an information aid, not an autonomous legal filer).
 - **Privacy by design:**
   - `SARVAM_API_KEY` lives only in server `.env` (`.env` is gitignored before first commit).
@@ -239,6 +241,7 @@ unclear        0        0             2          5
 | `POST` | `/api/sessions/{id}/check` | Run retrieval, Python number checks, Prism verdict, safety gates, questions |
 | `GET` | `/api/sessions/{id}/report` | Fetch full evidence report |
 | `POST` | `/api/sessions/{id}/speak` | Synthesize native-language question audio via Bulbul (`audio/mpeg`) |
+| `POST` | `/api/sessions/{id}/dictate` | Polish spoken recollection (<=30s) via Sarvam Dictate (`dictate-v1`, custom financial vocabulary, temp audio deleted immediately) |
 | `POST` | `/api/sessions/{id}/translate` | Translate verified English quotes & draft letters via Sarvam Translate (`sarvam-translate:v1`, all 23 languages, PII masked) |
 | `POST` | `/api/sessions/{id}/letter` | Compute 30-day free-look deadline and draft cancellation letter |
 | `DELETE` | `/api/sessions/{id}` | Delete session row and uploaded files from disk |
@@ -302,11 +305,12 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - **Phase 4:** Tap-to-play **Evidence Drawer**, **Bulbul TTS across 11 Indian languages**, **30-day free-look letter**, multi-stage `Dockerfile` + deploy guide, **light Google-style zero-scroll 3D India Map**, **Sarvam-inspired landing page** with 5-scene walkthrough, flow animations, **automatic `>30s` Batch STT fallback**, **150-page (`50 MB`, `360s`) document support**, and live bug fixes (`FRONTEND_DIST`, stale claim numbers, `DATA_DIR` resolution, audio seek).
 - **Phase 5:** **Live ablation eval** (`+7.5 pts` accuracy, `+4.6 pts` precision over Prism alone), **all 22 scheduled Indian languages + English (`23` total: 11 native Bulbul voices + 12 Saaras v4 speech with Hindi audio fallback)**, **6th live Sarvam API — Sarvam Translate (`sarvam-translate:v1`)** in the Evidence Drawer & Free-Look Letter (with **`🔊 Listen`** voice playback in native supported languages), **1-click fictional *Suraksha Plus* demo** (Step 2 sample claims + Step 3 PDF endpoint copied into Docker), **soft PDF line-wrap joining & word-safe quote trim** in [`evidence.py`](backend/app/core/evidence.py), **frosted-glass UI overhaul** across landing + floating nav + zero-scroll drag-and-drop **Step 2 Audio Studio** & **Step 3 Document Upload**, **real 89-page health policy screenshots** in `docs/screenshots/`, **`render.yaml` Render Blueprint** (1-click auto-deploy on `main`), **`All 23 Languages` default 3D map tab + legend pill**, **flowing tricolor pastel silk waves & live Web Audio mic sound-wave ribbon**, `<mark>` exact-quote highlighting, **printable 1-page evidence report** (`@media print`), landing-page fact-check audit, **`Cache-Control: no-store` HTML header fix**, ready-to-enable CI workflow ([`docs/ci.yml.example`](docs/ci.yml.example)), readiness `/api/health`, [`docs/demo_script_90s.md`](docs/demo_script_90s.md), [`docs/social_posts.md`](docs/social_posts.md), and [`docs/sarvam_feedback.md`](docs/sarvam_feedback.md).
 
-### Remaining Plan (Phase 6 — Final Polish & Submit, Dec 28–29)
-- **Done:** Deployed live Docker container via Render Blueprint (`render.yaml`) at **[https://bolalikha.onrender.com](https://bolalikha.onrender.com)** (verified `/api/health`, `suraksha-plus.pdf`, and `bolalikha-mascot.gif` live; auto-deploys on every `git push` to `main`).
-- Review `eval_pairs_40.json` labels (`#18`, `#26`, `#29`, `#32`, `#38`) and re-run `eval_40.py --ablation` if any label changes.
-- Record final 90s demo video on the live URL (`docs/demo_script_90s.md`).
-- Push 1 final **Dec 29** commit for the 5/5 daily streak and submit before night of **29 Dec 2026**.
+### Completed (Phase 6 — Final Polish & Live Launch, Dec 28–29)
+- **Live Render deployment:** Deployed via [`render.yaml`](render.yaml) at **[https://bolalikha.onrender.com](https://bolalikha.onrender.com)** (verified `/api/health`, `suraksha-plus.pdf`, and 16-frame animated `bolalikha-mascot.gif`; auto-deploys on every `git push` to `main`).
+- **7th live Sarvam API — Sarvam Dictate (`POST /v2/dictate`, `dictate-v1`):** Added **Speak from memory** mic button inside Step 2 Memory mode with custom financial vocabulary (`[{"word": ...}]`), live correction chips, PII masking, and immediate temp-clip deletion.
+- **Unique trust & UX upgrades:** Clickable **verdict-colored Audio Timeline** (`AudioTimeline.tsx`), 1-tap **Share with Family / WhatsApp** PII-free summary (`ShareFamilyButton.tsx`), and **3-step Verification Audit Trail** inside the Evidence Drawer.
+- **Tabbed frosted-glass site:** Zero-scroll **`Home` / `Preview` / `Steps` / `Results` / `About`** tabs (with compact mobile tab bar & animated 16-frame mascot), **cinema-glass Preview player**, **icon-based animated Steps journey**, **Krishna Yadav + Sarvam AI Hackathon About cards**, and explicit **Hackathon Prototype Notice**.
+- **Remaining:** Review the 5 flagged labels in `eval_pairs_40.json` if desired, record final 90s demo video (V2) on the live URL, and submit before tonight's deadline.
 
 ---
 
@@ -344,5 +348,5 @@ These are planned post-hackathon concepts — **not live yet**:
 ## Attribution & Disclaimer
 
 - Interactive India map geometry: [`@svg-maps/india`](https://github.com/VictorCazanave/svg-maps/tree/master/packages/india) (CC BY 4.0).
-- Powered by **Sarvam AI** (`Saaras v4`, `Document AI`, `Sarvam 105B`, `Sarvam Prism`, `Bulbul TTS`, `Sarvam Translate`). This is an independent hackathon project, not an official Sarvam AI product.
+- Powered by **Sarvam AI** (`Saaras v4`, `Sarvam Dictate`, `Document AI`, `Sarvam 105B`, `Sarvam Prism`, `Bulbul TTS`, `Sarvam Translate`). This is an independent hackathon project, not an official Sarvam AI product.
 - **This is an information aid, not legal or financial advice.**
