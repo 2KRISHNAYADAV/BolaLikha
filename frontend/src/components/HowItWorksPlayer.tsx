@@ -20,7 +20,7 @@ const SCENES: SceneMeta[] = [
     id: 1,
     tag: "02 · Saaras v4",
     title: "Hear & transcribe what was said",
-    caption: "Upload a call/WhatsApp voice note or speak from memory. Saaras v4 captures codemix speech with word timestamps.",
+    caption: "Record up to 1 min (auto-switches to batch past 30s), upload a voice note, or dictate from memory.",
     durationMs: 4200,
   },
   {

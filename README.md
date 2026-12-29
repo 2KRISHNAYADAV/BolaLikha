@@ -33,7 +33,7 @@ Bank employees and agents often make spoken promises when selling insurance, loa
 
 **BolaLikha** compares what was **SAID** against what is **WRITTEN**:
 
-1. **What was said:** Upload a call/WhatsApp voice note, record directly in the browser, enable batch speaker separation for recordings > 30 seconds, or use **Tell from memory** (clearly labelled as your recollection).
+1. **What was said:** Upload a call/WhatsApp voice note, record directly in the browser (**up to 1 minute**, auto-switching to batch speaker separation past 30 seconds), or use **Tell from memory** with optional **Sarvam Dictate** (`<= 30s`, `<= 10 MB`).
 2. **What is written:** Upload the policy PDF or photos (up to 150 pages, 50 MB max per file).
 3. **Human confirmation:** Review, edit, delete, or add every extracted claim before verification.
 4. **Evidence-backed verdicts:** Every claim receives one of four clear verdicts (colour + icon + plain words): **Written**, **Paper says otherwise**, **Not found in uploaded pages**, or **Unclear**.
@@ -202,7 +202,7 @@ unclear        0        0             2          5
 ```
 
 **Zero cross-confusion between `written` and `contradicted`.**  
-*Automated tests:* **`34 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, Sarvam Dictate, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
+*Automated tests:* **`35 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, Sarvam Dictate + 10 MB cap, HEAD endpoints & security headers, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
 *End-to-end live speech, dictation & translation tests:*
 - Sync: Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
 - Batch (`>30s`): Bulbul MP3 (`668,316 bytes`) → Saaras Batch API (`used_batch=True`, `lang=hi-IN`, diarized segments returned cleanly).
@@ -241,7 +241,7 @@ unclear        0        0             2          5
 | `POST` | `/api/sessions/{id}/check` | Run retrieval, Python number checks, Prism verdict, safety gates, questions |
 | `GET` | `/api/sessions/{id}/report` | Fetch full evidence report |
 | `POST` | `/api/sessions/{id}/speak` | Synthesize native-language question audio via Bulbul (`audio/mpeg`) |
-| `POST` | `/api/sessions/{id}/dictate` | Polish spoken recollection (<=30s) via Sarvam Dictate (`dictate-v1`, custom financial vocabulary, temp audio deleted immediately) |
+| `POST` | `/api/sessions/{id}/dictate` | Polish spoken recollection (<=30s, <=10 MB) via Sarvam Dictate (`dictate-v1`, custom financial vocabulary, temp audio deleted immediately) |
 | `POST` | `/api/sessions/{id}/translate` | Translate verified English quotes & draft letters via Sarvam Translate (`sarvam-translate:v1`, all 23 languages, PII masked) |
 | `POST` | `/api/sessions/{id}/letter` | Compute 30-day free-look deadline and draft cancellation letter |
 | `DELETE` | `/api/sessions/{id}` | Delete session row and uploaded files from disk |

@@ -105,3 +105,28 @@ def test_dictate_route_masks_pii_and_deletes_temp_clip(tmp_path: Path, monkeypat
         assert remaining == []
     finally:
         app.dependency_overrides.clear()
+
+
+def test_head_endpoints_security_headers_and_dictate_10mb_limit(tmp_path: Path) -> None:
+    store = SessionStore(tmp_path / "test.db", tmp_path / "uploads")
+    session = store.create_session(language="en")
+    app.dependency_overrides[routes.get_store] = lambda: store
+    app.dependency_overrides[routes.get_settings] = lambda: Settings(sarvam_api_key="dummy_key")
+    try:
+        client = TestClient(app)
+        h_health = client.head("/api/health")
+        assert h_health.status_code == 200
+        assert h_health.headers.get("x-content-type-options") == "nosniff"
+        assert h_health.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+        h_sample = client.head("/api/sample/suraksha-plus.pdf")
+        assert h_sample.status_code == 200
+        assert h_sample.headers.get("content-type") == "application/pdf"
+
+        big = client.post(
+            f"/api/sessions/{session['id']}/dictate",
+            files={"file": ("long.webm", b"0" * 10_000_001, "audio/webm")},
+        )
+        assert big.status_code == 413
+    finally:
+        app.dependency_overrides.clear()

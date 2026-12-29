@@ -99,7 +99,7 @@ def _safe_filename(original: str, fallback: str) -> str:
     return f"{fallback}_{uuid.uuid4().hex[:8]}{ext}"
 
 
-@router.get("/health")
+@router.api_route("/health", methods=["GET", "HEAD"])
 def health(
     settings: Settings = Depends(get_settings),
     store: SessionStore = Depends(get_store),
@@ -122,7 +122,7 @@ def health(
     }
 
 
-@router.get("/sample/suraksha-plus.pdf")
+@router.api_route("/sample/suraksha-plus.pdf", methods=["GET", "HEAD"])
 def get_sample_pdf() -> FileResponse:
     """Serve the fictional 4-page Suraksha Plus policy PDF for 1-click demos."""
     sample_path = REPO_ROOT / "sample_data" / "suraksha_plus.pdf"
@@ -588,10 +588,10 @@ def dictate_memory(
     raw_bytes = file.file.read()
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
-    if len(raw_bytes) > settings.max_upload_mb * 1024 * 1024:
+    if len(raw_bytes) > min(settings.max_upload_mb * 1024 * 1024, 10_000_000):
         raise HTTPException(
             status_code=413,
-            detail=f"Audio file exceeds {settings.max_upload_mb} MB limit.",
+            detail="Dictation clip exceeds 10 MB limit. Use Audio Studio for recordings up to 1 minute.",
         )
 
     folder = store.session_upload_dir(session_id)
@@ -604,6 +604,12 @@ def dictate_memory(
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
     except SarvamAPIError as exc:
+        detail_low = (exc.detail or str(exc)).lower()
+        if exc.status_code == 400 and ("30 second" in detail_low or "duration" in detail_low or "too long" in detail_low):
+            raise HTTPException(
+                status_code=400,
+                detail="Dictation clips can be up to 30 seconds. Keep it short or switch to Audio Studio (up to 1 minute).",
+            )
         raise HTTPException(status_code=502, detail=str(exc))
     finally:
         # Remove short dictation clip right away — only edited text is kept.

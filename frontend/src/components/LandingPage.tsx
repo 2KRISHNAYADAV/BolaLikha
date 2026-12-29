@@ -31,14 +31,14 @@ const FLOW_STEPS = [
     num: "01",
     tag: "23 langs",
     title: "Pick language",
-    detail: "Tap your state   11 with native voice.",
+    detail: "Tap your state · 11 with native voice.",
     icon: "globe",
   },
   {
     num: "02",
-    tag: "Saaras v4",
+    tag: "Saaras + Dictate",
     title: "Add the pitch",
-    detail: "Record, upload audio, or type memory.",
+    detail: "Record up to 1 min, upload, or dictate.",
     icon: "mic",
   },
   {
@@ -239,6 +239,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                       src="/bolalikha-mascot.gif"
                       alt="BolaLikha animated buddy"
                       className="mascot-img"
+                      decoding="async"
                       draggable={false}
                     />
                   </span>
@@ -259,8 +260,8 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 </h1>
 
                 <p className="hero-sub hero-seq-3">
-                  Record the pitch. Upload the policy. See the exact page line and numbers side by
-                  side  before your 30 day window closes.
+                  Record up to 1 minute of the pitch. Upload the policy. See the exact page line
+                  and numbers side by side, before your 30 day window closes.
                 </p>
 
                 <div className="hero-ctas hero-seq-4">
@@ -326,7 +327,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             <div className="section-head compact-head steps-head">
               <span className="section-kicker">How it works</span>
               <h2>Six quick steps to proof</h2>
-              <p>Simple enough for anyone  no legal English required.</p>
+              <p>Simple enough for anyone, no legal English required.</p>
             </div>
 
             <div className="steps-rail-wrap" aria-hidden="true">
@@ -433,7 +434,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               </div>
               <div className="trust-sep" aria-hidden="true" />
               <div className="trust-item">
-                <strong>34 / 34 tests pass</strong>
+                <strong>35 / 35 tests pass</strong>
                 <span>Live APIs verified end-to-end</span>
               </div>
             </div>
@@ -467,6 +468,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                     src="/krishna-yadav.jpg"
                     alt="Krishna Yadav"
                     className="about-avatar"
+                    decoding="async"
                   />
                   <div>
                     <span className="about-role-tag">Independent Builder</span>
@@ -480,7 +482,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
                 <p className="about-bio">
                   I&rsquo;m a Computer Science student who enjoys turning real world problems into
                   clean, trustworthy software. I built BolaLikha end to end so everyday buyers and
-                  families can check spoken financial promises against the actual document  in
+                  families can check spoken financial promises against the actual document, in
                   plain language, with verifiable proof.
                 </p>
 
@@ -517,7 +519,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
 
                 <h3>Built with Sarvam AI</h3>
                 <p className="about-bio">
-                  Sarvam AI builds India&rsquo;s full stack sovereign AI platform  designed from
+                  Sarvam AI builds India&rsquo;s full stack sovereign AI platform, designed from
                   the ground up for Indian languages, natural voice, and practical population scale
                   tools. For the <strong>Save More Money</strong> track, BolaLikha connects{" "}
                   <strong>7 live Sarvam services</strong> into one honest evidence flow.

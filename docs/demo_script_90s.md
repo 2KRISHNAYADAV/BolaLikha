@@ -18,7 +18,7 @@
 - **Say:** *"Buyers tap their state across 22 scheduled Indian languages plus English — 11 with live Sarvam Bulbul voices, and all 23 supported for speech and translation."*
 
 ### `[0:22 – 0:36]` What Was Said + What Is Written
-- **Show:** Step 2 (audio upload/recording + permission checkbox; note >30s auto-switches to Batch API) → Step 3 (upload `suraksha_plus.pdf`).
+- **Show:** Step 2 (audio upload / up to 1-min mic recording + permission checkbox; note >30s auto-switches to Batch API; optional 30s **Dictate** button in memory mode) → Step 3 (1-click *Suraksha Plus* sample or upload `suraksha_plus.pdf`).
 - **Say:** *"We upload the sales clip with permission — Saaras v4 transcribes codemix Hinglish with word timestamps, and auto-switches to the Batch API if it crosses 30 seconds. Document AI parses the policy PDF with tables and exact page numbers."*
 - **Action:** Step 4 — briefly point to the 4 editable claims extracted by **Sarvam 105B**, then click **Confirm & Check Against Paper**.
 
@@ -33,7 +33,7 @@
 
 ### `[1:18 – 1:30]` Real Engineering & Privacy Close
 - **Show:** Switch back to repo `README.md` or bottom of report (**Delete & Reset** button + disclaimer).
-- **Say:** *"6 live Sarvam APIs, 87.5% accuracy and 84.6% contradicted precision measured live on 40 pairs with zero cross-confusion between Written and Paper Says Otherwise, PII masked, and Delete & Reset wipes files instantly. BolaLikha — they said it, is it written?"*
+- **Say:** *"7 live Sarvam APIs, 87.5% accuracy and 84.6% contradicted precision measured live on 40 pairs with zero cross-confusion between Written and Paper Says Otherwise, PII masked, and Delete & Reset wipes files instantly. BolaLikha — they said it, is it written?"*
 
 ---
 

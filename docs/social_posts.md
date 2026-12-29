@@ -18,10 +18,11 @@ Repo: https://github.com/2KRISHNAYADAV/BolaLikha
 
 ---
 
-### Post 2 — All 6 Sarvam APIs + 23 Languages (Visual: attach 3D India Map screenshot!)
-One app, **6 live Sarvam AI APIs**, **22 scheduled Indian languages + English (23 total)**:
+### Post 2 — All 7 Sarvam APIs + 23 Languages (Visual: attach 3D India Map screenshot!)
+One app, **7 live Sarvam AI APIs**, **22 scheduled Indian languages + English (23 total)**:
 
-- **Saaras v4** (`codemix`, word timestamps + auto Batch API >30s)
+- **Saaras v4** (`codemix`, word timestamps, 1-min recording + auto Batch API >30s)
+- **Sarvam Dictate** (`dictate-v1`, voice-to-claim memory polish with financial vocabulary)
 - **Document AI** (`/doc-ai/v1/job/parse` OCR & HTML tables)
 - **Sarvam 105B** (claims & polite local-language questions)
 - **Sarvam Prism** (`/v2/systemone` calibrated verdicts, `output_tokens=0`)

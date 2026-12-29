@@ -58,9 +58,11 @@ export default function App() {
   const [memoryText, setMemoryText] = useState("");
   const [dictating, setDictating] = useState(false);
   const [dictateRecording, setDictateRecording] = useState(false);
+  const [dictateSeconds, setDictateSeconds] = useState(0);
   const [dictateFixes, setDictateFixes] = useState<DictateCorrection[]>([]);
   const dictateMediaRef = useRef<MediaRecorder | null>(null);
   const dictateChunksRef = useRef<Blob[]>([]);
+  const autoBatchRef = useRef(false);
   const [useBatch, setUseBatch] = useState(false);
   const [docFiles, setDocFiles] = useState<File[]>([]);
   const [docDragActive, setDocDragActive] = useState(false);
@@ -89,6 +91,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const MAX_RECORD_SECONDS = 60;
+  const MAX_DICTATE_SECONDS = 30;
+
   useEffect(() => {
     if (!recording) {
       setRecordSeconds(0);
@@ -97,12 +102,45 @@ export default function App() {
     const timer = window.setInterval(() => {
       setRecordSeconds((s) => {
         const next = s + 1;
-        if (next >= 30) setUseBatch(true);
+        if (next === 30) {
+          setUseBatch((prev) => {
+            if (!prev) autoBatchRef.current = true;
+            return true;
+          });
+        }
+        if (next >= MAX_RECORD_SECONDS) {
+          if (mediaRef.current && mediaRef.current.state === "recording") {
+            mediaRef.current.stop();
+          }
+          setRecording(false);
+          return MAX_RECORD_SECONDS;
+        }
         return next;
       });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [recording]);
+
+  useEffect(() => {
+    if (!dictateRecording) {
+      setDictateSeconds(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setDictateSeconds((s) => {
+        const next = s + 1;
+        if (next >= MAX_DICTATE_SECONDS) {
+          if (dictateMediaRef.current && dictateMediaRef.current.state === "recording") {
+            dictateMediaRef.current.stop();
+          }
+          setDictateRecording(false);
+          return MAX_DICTATE_SECONDS;
+        }
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [dictateRecording]);
 
   const hi = lang === "hi";
   const langInfo = getLangOption(lang);
@@ -111,6 +149,12 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (ttsUrlRef.current) URL.revokeObjectURL(ttsUrlRef.current);
+      if (mediaRef.current && mediaRef.current.state === "recording") {
+        mediaRef.current.stream.getTracks().forEach((t) => t.stop());
+      }
+      if (dictateMediaRef.current && dictateMediaRef.current.state === "recording") {
+        dictateMediaRef.current.stream.getTracks().forEach((t) => t.stop());
+      }
     };
   }, []);
 
@@ -152,6 +196,7 @@ export default function App() {
         stream.getTracks().forEach((t) => t.stop());
         setLiveStream(null);
       };
+      autoBatchRef.current = false;
       mediaRef.current = rec;
       rec.start();
       setRecording(true);
@@ -613,6 +658,10 @@ export default function App() {
                       setAudioDragActive(false);
                       const f = e.dataTransfer.files?.[0];
                       if (f) {
+                        if (autoBatchRef.current) {
+                          setUseBatch(false);
+                          autoBatchRef.current = false;
+                        }
                         setAudioFile(f);
                         setError(null);
                       }
@@ -626,6 +675,10 @@ export default function App() {
                         onChange={(e) => {
                           const f = e.target.files?.[0] ?? null;
                           if (f) {
+                            if (autoBatchRef.current) {
+                              setUseBatch(false);
+                              autoBatchRef.current = false;
+                            }
                             setAudioFile(f);
                             setError(null);
                           }
@@ -674,20 +727,41 @@ export default function App() {
                           <span className="rec-live-wrap">
                             <span className="rec-dot" aria-hidden="true" />
                             <span>
-                              {hi ? "रोकें" : "Stop"} · 00:{String(recordSeconds % 60).padStart(2, "0")}
+                              {hi ? "रोकें" : "Stop"} ·{" "}
+                              {String(Math.floor(recordSeconds / 60)).padStart(2, "0")}:
+                              {String(recordSeconds % 60).padStart(2, "0")} / 01:00
                             </span>
                           </span>
                         ) : (
                           <>
                             <span className="rec-idle-dot" aria-hidden="true" />
-                            <span>{hi ? "माइक से रिकॉर्ड करें" : "Record with mic"}</span>
+                            <span>{hi ? "माइक से रिकॉर्ड करें (1 मिनट)" : "Record with mic (up to 1 min)"}</span>
                           </>
                         )}
                       </button>
                     </div>
                   </div>
 
-                  {recording && <LiveSoundWave active={recording} stream={liveStream} height={46} />}
+                  {recording && (
+                    <div className="rec-meter-block">
+                      <LiveSoundWave active={recording} stream={liveStream} height={46} />
+                      <div className="rec-progress-track" aria-label="Recording progress">
+                        <div
+                          className={recordSeconds >= 30 ? "rec-progress-fill is-batch" : "rec-progress-fill"}
+                          style={{ width: `${Math.min(100, (recordSeconds / MAX_RECORD_SECONDS) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="rec-limit-note">
+                        {recordSeconds >= 30
+                          ? hi
+                            ? "30s से ऊपर — बैच स्पीकर मोड चालू (60s पर स्वतः रुकेगा)"
+                            : "Over 30s — batch speaker mode active (auto-stops at 01:00)"
+                          : hi
+                            ? "अधिकतम 1 मिनट (30s के बाद बैच मोड अपने-आप चालू होगा)"
+                            : "Up to 1 minute (auto-switches to batch past 30s)"}
+                      </span>
+                    </div>
+                  )}
 
                   {audioFile && (
                     <div className="doc-file-chip">
@@ -699,7 +773,13 @@ export default function App() {
                       <button
                         type="button"
                         className="doc-file-remove"
-                        onClick={() => setAudioFile(null)}
+                        onClick={() => {
+                          setAudioFile(null);
+                          if (autoBatchRef.current) {
+                            setUseBatch(false);
+                            autoBatchRef.current = false;
+                          }
+                        }}
                         aria-label={`Remove ${audioFile.name}`}
                       >
                         ✕
@@ -730,7 +810,10 @@ export default function App() {
                       <input
                         type="checkbox"
                         checked={useBatch}
-                        onChange={(e) => setUseBatch(e.target.checked)}
+                        onChange={(e) => {
+                          autoBatchRef.current = false;
+                          setUseBatch(e.target.checked);
+                        }}
                       />
                       <span>
                         <strong>{hi ? "स्पीकर अलग करें (बैच)" : "Separate speakers (batch)"}</strong>
@@ -777,14 +860,16 @@ export default function App() {
                     {dictateRecording ? (
                       <span className="rec-live-wrap">
                         <span className="rec-dot" aria-hidden="true" />
-                        <span>{hi ? "रोकें और साफ़ करें" : "Stop & polish"}</span>
+                        <span>
+                          {hi ? "रोकें" : "Stop"} · 00:{String(dictateSeconds).padStart(2, "0")} / 00:30
+                        </span>
                       </span>
                     ) : dictating ? (
                       <span>{hi ? "साफ़ हो रहा है..." : "Polishing..."}</span>
                     ) : (
                       <>
                         <span className="rec-idle-dot" aria-hidden="true" />
-                        <span>{hi ? "बोलकर लिखें (Dictate)" : "Speak from memory (Dictate)"}</span>
+                        <span>{hi ? "बोलकर लिखें · 30s (Dictate)" : "Speak from memory · 30s (Dictate)"}</span>
                       </>
                     )}
                   </button>
