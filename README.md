@@ -293,8 +293,7 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - [`sample_data/eval_pairs_40.json`](sample_data/eval_pairs_40.json) — 40 labelled claim-passage pairs (draft labels pending review).
 - Standalone scripts: `backend/scripts/try_saaras.py`, `backend/scripts/try_doc_ai.py`, `backend/scripts/eval_40.py`, `backend/scripts/generate_suraksha_pdf.py`.
 
----
-
+<!-- 
 ## Project Progress & Plan to Submission (Dec 29, 2026)
 
 ### Completed (Phases 0–5)
@@ -312,7 +311,7 @@ Cloud deployment steps (Render Blueprint [`render.yaml`](render.yaml) / Railway 
 - **Tabbed frosted-glass site:** Zero-scroll **`Home` / `Preview` / `Steps` / `Results` / `About`** tabs (with compact mobile tab bar & animated 16-frame mascot), **cinema-glass Preview player**, **icon-based animated Steps journey**, **Krishna Yadav + Sarvam AI Hackathon About cards**, and explicit **Hackathon Prototype Notice**.
 - **Remaining:** Review the 5 flagged labels in `eval_pairs_40.json` if desired, record final 90s demo video (V2) on the live URL, and submit before tonight's deadline.
 
----
+ -->
 
 ## Hackathon Deliverables
 
