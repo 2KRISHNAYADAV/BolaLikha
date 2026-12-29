@@ -187,9 +187,20 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
             ))}
           </nav>
 
-          <button type="button" className="pill-dark nav-launch-btn" onClick={onLaunch}>
-            Open checker
-          </button>
+          <div className="nav-right-group">
+            <span className="nav-rec-badge" aria-hidden="true" title="Voice-ready">
+              <span className="nav-rec-dot" />
+              <span className="nav-rec-bars">
+                <span />
+                <span />
+                <span />
+                <span />
+              </span>
+            </span>
+            <button type="button" className="pill-dark nav-launch-btn" onClick={onLaunch}>
+              Open checker
+            </button>
+          </div>
         </div>
 
         {/* Mobile Tab Bar so every section is 1 tap away on phones too */}

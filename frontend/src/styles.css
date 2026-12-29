@@ -66,35 +66,40 @@ body {
 }
 
 .brand-wordmark {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #090b10;
 }
 
 .brand-wordmark-sm {
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #090b10;
 }
 
 .brand-divider {
-  color: #8b93ab;
+  color: rgba(9, 11, 16, 0.45);
   font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.94rem;
+  line-height: 1;
 }
 
 .sarvam-logo {
-  height: 18px;
+  height: 14.5px;
   width: auto;
   display: block;
+  transform: translateY(-0.5px);
 }
 
 .sarvam-logo-dark {
   filter: brightness(0);
-  opacity: 0.92;
+  opacity: 0.96;
 }
 
 /* ---------- Landing Page (Sarvam Luminous Editorial Style) ---------- */
@@ -478,13 +483,21 @@ body {
 
 @media (max-width: 1080px) {
   .engine-row {
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .engine-row .engine-item {
+    flex: 0 1 calc(25% - 8px);
+    min-width: 138px;
   }
 }
 
 @media (max-width: 600px) {
-  .engine-row {
-    grid-template-columns: repeat(2, 1fr);
+  .engine-row .engine-item {
+    flex: 0 1 calc(50% - 6px);
+    min-width: 120px;
   }
 }
 
@@ -4192,13 +4205,13 @@ body {
     gap: 8px;
   }
   .brand-wordmark {
-    font-size: 1.24rem;
+    font-size: 1.06rem;
   }
   .sarvam-logo {
-    height: 14px;
+    height: 12px;
   }
   .brand-divider {
-    font-size: 0.88rem;
+    font-size: 0.82rem;
   }
   .landing-nav-actions .pill-ghost {
     display: none;
@@ -4428,11 +4441,14 @@ body {
   .map3d-chips {
     grid-template-columns: 1fr;
   }
-  .engine-row {
-    grid-template-columns: 1fr;
+  .engine-row .engine-item {
+    flex: 1 1 100%;
   }
   .brand-wordmark {
-    font-size: 1.12rem;
+    font-size: 0.98rem;
+  }
+  .sarvam-logo {
+    height: 11px;
   }
   .landing-nav-actions .pill-dark {
     padding: 7px 11px;
@@ -4503,6 +4519,144 @@ body {
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
 }
 
+/* Animated navbar border beam + recording voice pulse */
+.landing-nav-wrap .landing-nav {
+  position: relative;
+  isolation: isolate;
+}
+
+.landing-nav-wrap .landing-nav::before,
+.mobile-tab-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    110deg,
+    rgba(249, 168, 118, 0.72),
+    rgba(57, 73, 171, 0.58),
+    rgba(52, 211, 153, 0.56),
+    rgba(96, 165, 250, 0.66),
+    rgba(249, 168, 118, 0.72)
+  );
+  background-size: 260% 100%;
+  animation: navBorderFlow 6.5s linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.landing-nav-wrap .landing-nav::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(234, 88, 12, 0.45) 22%,
+    rgba(57, 73, 171, 0.58) 52%,
+    rgba(16, 185, 129, 0.48) 78%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: navShimmerLine 4.6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes navBorderFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 260% 50%; }
+}
+
+@keyframes navShimmerLine {
+  0% { background-position: -100% 50%; opacity: 0.55; }
+  50% { background-position: 100% 50%; opacity: 1; }
+  100% { background-position: -100% 50%; opacity: 0.55; }
+}
+
+.nav-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+}
+
+.nav-rec-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
+  background: #e5484d;
+  box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55);
+  animation: navRecPulse 1.8s ease-out infinite;
+}
+
+@keyframes navRecPulse {
+  0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.52); transform: scale(1); }
+  65% { box-shadow: 0 0 0 5px rgba(229, 72, 77, 0); transform: scale(1.06); }
+  100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); transform: scale(1); }
+}
+
+.nav-rec-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.nav-rec-bars span {
+  width: 2.2px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ea580c 0%, #25408f 55%, #0ea5a4 100%);
+  transform-origin: center;
+  animation: navWaveBar 1.15s ease-in-out infinite;
+}
+
+.nav-rec-bars span:nth-child(1) { animation-delay: 0s; height: 55%; }
+.nav-rec-bars span:nth-child(2) { animation-delay: 0.16s; height: 100%; }
+.nav-rec-bars span:nth-child(3) { animation-delay: 0.32s; height: 75%; }
+.nav-rec-bars span:nth-child(4) { animation-delay: 0.48s; height: 48%; }
+
+@keyframes navWaveBar {
+  0%, 100% { transform: scaleY(0.38); opacity: 0.72; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-nav-wrap .landing-nav::before,
+  .landing-nav-wrap .landing-nav::after,
+  .mobile-tab-bar::before,
+  .nav-rec-dot,
+  .nav-rec-bars span {
+    animation: none;
+  }
+}
+
 .nav-launch-btn {
   min-height: 38px;
   padding: 8px 18px;
@@ -4514,30 +4668,117 @@ body {
   display: none;
 }
 
-@media (max-width: 780px) {
+/* iPad / Tablet (681px - 1023px): keep brand, tabs, wave, and CTA on ONE clean row */
+@media (min-width: 681px) and (max-width: 1023px) {
+  .landing-nav-wrap .landing-nav {
+    padding: 7px 10px 7px 15px;
+    gap: 8px;
+  }
+  .brand-wordmark {
+    font-size: 1.1rem;
+  }
+  .sarvam-logo {
+    height: 12.5px;
+  }
+  .brand-divider {
+    font-size: 0.84rem;
+  }
+  .brand-home-btn {
+    gap: 6px;
+  }
+  .landing-nav-tabs {
+    gap: 2px;
+    padding: 2px;
+  }
+  .nav-tab-btn {
+    min-height: 30px;
+    padding: 4px 8.5px;
+    font-size: 0.77rem;
+  }
+  .nav-rec-badge {
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .nav-launch-btn {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Phones (<= 680px): balanced stacked header + full-width centered 5-tab bar (no clipping) */
+@media (max-width: 680px) {
   .landing-nav-tabs {
     display: none;
   }
-  .mobile-tab-bar {
-    display: flex;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+  .landing-nav-wrap .landing-nav {
+    padding: 7px 8px 7px 13px;
+    gap: 6px;
+  }
+  .brand-home-btn {
+    gap: 5px;
+  }
+  .nav-right-group {
+    gap: 6px;
+  }
+  .nav-rec-badge {
+    padding: 5px 7px;
     gap: 4px;
-    max-width: 100%;
+  }
+  .nav-rec-dot {
+    width: 5.5px;
+    height: 5.5px;
+  }
+  .nav-rec-bars {
+    height: 10px;
+    gap: 1.5px;
+  }
+  .nav-rec-bars span {
+    width: 2px;
+  }
+  .nav-launch-btn {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 0.77rem;
+  }
+  .mobile-tab-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    max-width: 440px;
     margin: 8px auto 0;
     padding: 4px;
+    gap: 2px;
     border-radius: 999px;
-    justify-content: flex-start;
-  }
-  .mobile-tab-bar::-webkit-scrollbar {
-    display: none;
+    overflow: hidden;
   }
   .mobile-tab-bar .nav-tab-btn {
-    flex: 1 0 auto;
+    min-width: 0;
     min-height: 32px;
-    padding: 5px 12px;
-    font-size: 0.82rem;
+    padding: 5px 2px;
+    font-size: 0.77rem;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 370px) {
+  .nav-rec-badge {
+    padding: 4px 5px;
+    gap: 3px;
+  }
+  .nav-rec-bars span:last-child {
+    display: none;
+  }
+  .nav-launch-btn {
+    padding: 6px 9px;
+    font-size: 0.73rem;
+  }
+  .mobile-tab-bar .nav-tab-btn {
+    font-size: 0.72rem;
+    padding: 5px 1px;
   }
 }
 
@@ -4718,15 +4959,10 @@ body {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 680px) {
   .landing-nav-wrap .brand-home-btn,
   .nav-launch-btn {
     flex-shrink: 0;
-  }
-  .mobile-tab-bar {
-    width: fit-content;
-    max-width: 100%;
-    margin: 8px auto 0;
   }
 }
 
