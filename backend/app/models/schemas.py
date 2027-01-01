@@ -255,3 +255,23 @@ class LetterResponse(BaseModel):
     within_window: bool
     letter_text: str
     disclaimer: str = DISCLAIMER_TEXT
+
+
+class RedFlagItem(BaseModel):
+    """One deterministic 'Before You Sign' key clause check from parsed pages."""
+
+    id: str
+    title_en: str
+    title_hi: str
+    found: bool
+    page_num: int | None = None
+    quote: str | None = None
+
+
+class RedFlagsResponse(BaseModel):
+    """5-point policy trap scan returned by GET /api/sessions/{id}/red-flags."""
+
+    session_id: str
+    document_pages: int
+    items: list[RedFlagItem] = Field(default_factory=list)
+    disclaimer: str = DISCLAIMER_TEXT

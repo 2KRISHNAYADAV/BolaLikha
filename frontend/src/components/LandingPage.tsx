@@ -434,7 +434,7 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
               </div>
               <div className="trust-sep" aria-hidden="true" />
               <div className="trust-item">
-                <strong>35 / 35 tests pass</strong>
+                <strong>37 / 37 tests pass</strong>
                 <span>Live APIs verified end-to-end</span>
               </div>
             </div>

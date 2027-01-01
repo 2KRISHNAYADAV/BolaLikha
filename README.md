@@ -202,7 +202,7 @@ unclear        0        0             2          5
 ```
 
 **Zero cross-confusion between `written` and `contradicted`.**  
-*Automated tests:* **`35 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, Sarvam Dictate + 10 MB cap, HEAD endpoints & security headers, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
+*Automated tests:* **`37 passed`** (`pytest` across Phases 1–4, multilingual routing, Sarvam Translate, Sarvam Dictate + 10 MB cap, HEAD endpoints & security headers, 5-clause policy scanner, wrapped-PDF quote joining, and sample PDF endpoint; mocks confined strictly to unit tests).  
 *End-to-end live speech, dictation & translation tests:*
 - Sync: Bulbul MP3 (`209,815 bytes`) → Saaras v4 (`hi-IN`, `prob=1.0`, `31` timestamped words) → Sarvam 105B (4 exact claims aligned to `2.95–5.20s`, `5.20–6.66s`, `7.02–9.53s`, `9.57–12.95s`).
 - Batch (`>30s`): Bulbul MP3 (`668,316 bytes`) → Saaras Batch API (`used_batch=True`, `lang=hi-IN`, diarized segments returned cleanly).
@@ -240,10 +240,11 @@ unclear        0        0             2          5
 | `PUT` | `/api/sessions/{id}/claims` | Edit/delete/add claims (refreshes `numbers[]` automatically) |
 | `POST` | `/api/sessions/{id}/check` | Run retrieval, Python number checks, Prism verdict, safety gates, questions |
 | `GET` | `/api/sessions/{id}/report` | Fetch full evidence report |
+| `GET` | `/api/sessions/{id}/red-flags` | Deterministic 5-clause "Before You Sign" scan (verbatim quotes & page numbers, zero extra API call) |
 | `POST` | `/api/sessions/{id}/speak` | Synthesize native-language question audio via Bulbul (`audio/mpeg`) |
 | `POST` | `/api/sessions/{id}/dictate` | Polish spoken recollection (<=30s, <=10 MB) via Sarvam Dictate (`dictate-v1`, custom financial vocabulary, temp audio deleted immediately) |
 | `POST` | `/api/sessions/{id}/translate` | Translate verified English quotes & draft letters via Sarvam Translate (`sarvam-translate:v1`, all 23 languages, PII masked) |
-| `POST` | `/api/sessions/{id}/letter` | Compute 30-day free-look deadline and draft cancellation letter |
+| `POST` | `/api/sessions/{id}/letter` | Compute 30-day free-look deadline, draft cancellation letter, `.ics` reminder & official escalation links |
 | `DELETE` | `/api/sessions/{id}` | Delete session row and uploaded files from disk |
 
 ---

@@ -18,6 +18,7 @@ import {
 import AudioTimeline from "./components/AudioTimeline";
 import EvidenceDrawer from "./components/EvidenceDrawer";
 import FreeLookPanel from "./components/FreeLookPanel";
+import RedFlagsPanel from "./components/RedFlagsPanel";
 import ShareFamilyButton from "./components/ShareFamilyButton";
 import IndiaLanguageMap3D from "./components/IndiaLanguageMap3D";
 import LandingPage from "./components/LandingPage";
@@ -1178,6 +1179,16 @@ export default function App() {
 
         {step === 5 && report && sessionId && (
           <section key="step-5" className={`card step-enter-${stepDir}`}>
+            <div className="print-only print-report-head">
+              <h1>BolaLikha — Evidence Report</h1>
+              <p>
+                Pages checked: {report.document_pages} · Source:{" "}
+                {report.audio_source === "memory" ? "Recollection" : "Recording"} · Generated:{" "}
+                {new Date().toISOString().slice(0, 10)}
+              </p>
+              <p>Information aid only — not legal or financial advice.</p>
+            </div>
+
             <div>
               <h2>{hi ? "4. जाँच रिपोर्ट" : "4. Evidence Report"}</h2>
               <p className="muted">
@@ -1223,6 +1234,22 @@ export default function App() {
                     </div>
                     <p className="claim-quote">“{v.claim_text_original}”</p>
                     <p className="reason">{v.reason}</p>
+                    {(v.evidence?.quote || v.number_check?.status === "mismatch") && (
+                      <div className="print-only print-proof-detail">
+                        {v.evidence?.quote && (
+                          <p>
+                            <strong>Page {v.evidence.page_num} quote:</strong> “{v.evidence.quote}”
+                          </p>
+                        )}
+                        {v.number_check?.status === "mismatch" && (
+                          <p>
+                            <strong>Number check (mismatch):</strong> Said{" "}
+                            {v.number_check.claim_values.join(", ")} vs Document{" "}
+                            {v.number_check.passage_values.join(", ")}
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <div className="verdict-footer">
                       <span className="meta-small">
                         {v.audio_start !== null && v.audio_end !== null
@@ -1318,6 +1345,8 @@ export default function App() {
                 </ul>
               </div>
             )}
+
+            <RedFlagsPanel sessionId={sessionId} hi={hi} />
 
             <button
               className="btn-secondary"

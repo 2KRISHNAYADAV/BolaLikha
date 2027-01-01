@@ -145,6 +145,22 @@ export interface DictateResponse {
   corrections: DictateCorrection[];
 }
 
+export interface RedFlagItem {
+  id: string;
+  title_en: string;
+  title_hi: string;
+  found: boolean;
+  page_num: number | null;
+  quote: string | null;
+}
+
+export interface RedFlagsResponse {
+  session_id: string;
+  document_pages: number;
+  items: RedFlagItem[];
+  disclaimer: string;
+}
+
 export interface LetterRequest {
   policy_type: "life" | "health";
   document_received_date: string;
@@ -304,6 +320,12 @@ export async function dictateMemoryAudio(
     method: "POST",
     body: form,
   });
+  if (!resp.ok) throw new Error(await parseError(resp));
+  return resp.json();
+}
+
+export async function getRedFlags(sessionId: string): Promise<RedFlagsResponse> {
+  const resp = await fetch(`/api/sessions/${sessionId}/red-flags`);
   if (!resp.ok) throw new Error(await parseError(resp));
   return resp.json();
 }

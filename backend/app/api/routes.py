@@ -15,6 +15,7 @@ from app.core.languages import BY_BCP47, SUPPORTED_LANGUAGES, get_language_by_bc
 from app.core.masking import mask_sensitive_text
 from app.core.numbers import extract_quantities
 from app.core.pipeline import run_claim_check_pipeline
+from app.core.redflags import scan_policy_red_flags
 from app.models.schemas import (
     Claim,
     ClaimSource,
@@ -25,6 +26,7 @@ from app.models.schemas import (
     LetterRequest,
     LetterResponse,
     ParsedDocument,
+    RedFlagsResponse,
     ReportResponse,
     SessionResponse,
     SpeakRequest,
@@ -621,6 +623,27 @@ def dictate_memory(
         language_code=result["language_code"],
         model=result["model"],
         corrections=result["corrections"],
+    )
+
+
+@router.get("/sessions/{session_id}/red-flags", response_model=RedFlagsResponse)
+def get_red_flags(
+    session_id: str,
+    store: SessionStore = Depends(get_store),
+) -> RedFlagsResponse:
+    """Scan parsed document pages for 5 commonly missed clauses (deterministic, no extra API call)."""
+    session = _load_session_or_404(store, session_id)
+    raw_doc = session.get("document")
+    if not raw_doc or not raw_doc.get("pages"):
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a policy document first to scan key clauses.",
+        )
+    doc = ParsedDocument.model_validate(raw_doc)
+    return RedFlagsResponse(
+        session_id=session_id,
+        document_pages=doc.total_pages,
+        items=scan_policy_red_flags(doc),
     )
 
 
